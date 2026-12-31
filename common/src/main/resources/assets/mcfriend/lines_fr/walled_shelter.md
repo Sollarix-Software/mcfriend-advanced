@@ -16,3 +16,5 @@
 13. Alors c'était pour ça, les murs. Merci de m'avoir caché. [взгляд радость] [тебе]
 14. On se cache ensemble ? Alors ça va. [взгляд обычный] [тебе]
 15. Compris, compris, c'est un abri. Je suis pas fâché. [взгляд обычный] [тебе]
+16. À deux on est serrés, mais en sécurité. [взгляд радость] [тебе]
+17. Ah, on se cache ensemble ? [взгляд удивление] [тебе]

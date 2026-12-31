@@ -16,3 +16,5 @@
 13. Now that's a gift! This one's active duty, old one's reserve. [взгляд радость] [тебе]
 14. Better than mine! No tree stands a chance now. [взгляд радость] [тебе]
 15. Thanks! Now I've got a proper axe. [взгляд радость] [тебе]
+16. This one will bite right into the wood! [взгляд радость] [тебе]
+17. Mine feels blunt next to this one. [взгляд удивление] [тебе]

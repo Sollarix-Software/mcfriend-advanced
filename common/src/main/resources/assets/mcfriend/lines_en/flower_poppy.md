@@ -11,3 +11,5 @@
 18. For me? You sure? [взгляд удивление] [тебе]
 19. It's beautiful! Thanks. [взгляд радость] [тебе]
 20. My poppy. No one's taking it! [взгляд радость] [тебе]
+21. That poppy's so delicate I'm scared to sneeze. [взгляд прищур] [тебе]
+22. A little black nose in the middle of the poppy! [взгляд радость] [тебе]

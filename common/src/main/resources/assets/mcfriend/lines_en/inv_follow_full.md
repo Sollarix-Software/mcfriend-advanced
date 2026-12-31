@@ -16,3 +16,5 @@
 13. Inventory's bursting. Gotta unload at home. [тебе]
 14. Zero space left. Back home, unload, then keep going. [тебе]
 15. Full inventory. If we don't hit home, I'm dumping gear. [взгляд недовольный] [тебе]
+16. Home's a long way off and my bag's splitting at the seams. [тебе]
+17. Can we free up one pocket first? [тебе]

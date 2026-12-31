@@ -13,3 +13,5 @@
 10. I'm in for the logs! [взгляд радость] [тебе]
 11. I'll help you with the logs. [взгляд обычный] [тебе]
 12. Bringing more logs right up. [взгляд обычный] [тебе]
+13. Want me to start at the other end? [взгляд вопрос] [тебе]
+14. Two axes are more fun! [взгляд радость] [тебе]

@@ -10,3 +10,5 @@
 6. Entschuldige dich erst mal fürs Einmauern.
 7. Ich geh nicht. Du mauerst mich ja doch nur wieder ein.
 8. Ich weiß noch, wie du mich eingemauert hast.
+9. Dir wieder in eine Kiste folgen? [взгляд обида]
+10. Geh allein, ich erinnere mich an die Wände.

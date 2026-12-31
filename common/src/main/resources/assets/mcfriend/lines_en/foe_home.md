@@ -63,3 +63,5 @@
 60. I didn't do anything! [взгляд испуг] [зверь]
 61. Don't bite! [взгляд испуг] [зверь]
 62. Back off, I'm friendly! [взгляд испуг] [зверь]
+63. Just let me get inside in time! [взгляд испуг]
+64. All four paws racing home! [взгляд испуг]

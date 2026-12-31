@@ -16,3 +16,5 @@
 13. De ouro? Desperdício cavar pedra boa com isso. Toma. [взгляд прищур] [золотая] [тебе]
 14. De diamante? Tenho medo até de segurar. Toma. [взгляд испуг] [алмазная] [тебе]
 15. Uau, que pesada! Não é pra essas patas. Toma. [взгляд удивление] [незеритовая] [тебе]
+16. Por enquanto só sei admirar uma dessas. [взгляд удивление] [тебе]
+17. Preciso treinar mais, pega a picareta de volta. [взгляд грусть] [тебе]

@@ -107,6 +107,7 @@ public final class LootrOrder implements WheelOrder {
         return true;
     }
 
+    @Override public UUID requester() { return owner; }
     @Override public String name() { return "собирает личный лут"; }
     @Override public int rank() { return 16; }
     @Override public boolean claims(BoryaEntity who) {

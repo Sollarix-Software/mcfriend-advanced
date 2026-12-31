@@ -14,3 +14,5 @@
 10. T'as fait exprès, hein ?
 11. Je suis censé dormir où ? Bon, je vais me trouver un coin.
 12. Génial. Je viens dormir — et t'es là.
+13. Il reste de la place pour le propriétaire du lit ?
+14. C’est moi qui ai fait ce creux pour dormir !

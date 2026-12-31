@@ -20,3 +20,5 @@
 17. Pas de problème ! [взгляд обычный] [тебе]
 18. À vos ordres, je coupe ! [взгляд обычный] [тебе]
 19. J'y suis dans une seconde. [взгляд обычный] [тебе]
+20. Fais de la place pour le bois ! [взгляд радость] [тебе]
+21. Je vais choisir un bon gros tronc. [взгляд прищур] [тебе]

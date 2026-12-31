@@ -87,6 +87,7 @@ final class TimedRescue {
         }
         CompanionRecovery.revive(who);
         who.relations().rescued(id);
+        LivingSocial.record(who, id, "rescue", "");
         world.sendParticles(red, who.getX(), who.getY() + 0.8, who.getZ(), 28, 0.4, 0.5, 0.4, 0.02);
         world.sendParticles(ParticleTypes.HEART, who.getX(), who.getY() + 1.2, who.getZ(), 6, 0.35, 0.3, 0.35, 0.02);
         world.playSound(null, who.getX(), who.getY(), who.getZ(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.PLAYERS, 1.0F, 1.2F);

@@ -28,3 +28,5 @@
 26. They haven't left yet! [взгляд испуг] [тебе] [много злых]
 27. Don't stand like that, he's close! [взгляд испуг] [тебе] [один злой]
 28. Don't stand like that, they're close! [взгляд испуг] [тебе] [много злых]
+29. He's stomping right above my burrow! [взгляд испуг] [тебе] [один злой]
+30. I hear them on both sides! [взгляд испуг] [тебе] [много злых]

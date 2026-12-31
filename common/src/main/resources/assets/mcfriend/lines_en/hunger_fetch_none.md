@@ -16,3 +16,5 @@
 13. came back with empty paws. [тебе]
 14. sorry, no luck. [тебе]
 15. next time for sure. [тебе]
+16. Nothing, not even a crumb. [тебе]
+17. I’d bring you a whiff if there was one. [тебе]

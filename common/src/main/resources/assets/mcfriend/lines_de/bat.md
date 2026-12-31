@@ -9,3 +9,5 @@
 6. Und wenn mich eine beißt, werde ich dann ein Vampir? Oder eine Fledermauskatze?
 7. Flattert wie eine Verrückte. [летает]
 8. Nachts gibt's davon jede Menge.
+9. Der schläft kopfüber, ich würde runterfallen.
+10. Maus, die Decke zählt nicht als Versteck!

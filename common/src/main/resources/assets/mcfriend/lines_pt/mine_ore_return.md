@@ -16,3 +16,5 @@
 13. Segura o espólio. [тебе]
 14. Você cavou tão rápido que deixou metade. Toma. [тебе] [взгляд прищур]
 15. É tudo seu. Não preciso das coisas dos outros. [тебе]
+16. Aqui o minério que recolhi atrás de você. [тебе]
+17. Quase levei seu minério pra casa. [тебе]

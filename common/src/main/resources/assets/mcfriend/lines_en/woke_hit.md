@@ -52,3 +52,5 @@
 48. Ow... I feel bad enough without you... [в обмороке]
 49. Ow... I'm not rested yet... [в обмороке]
 50. Ow... picked a fine time... [в обмороке]
+51. You can wake me with words! [бодрый] [взгляд злость]
+52. Everything already hurts… [без сил] [взгляд грусть]

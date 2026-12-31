@@ -7,3 +7,5 @@
 6. Und wo ist er? Wo ist der Besitzer? [без торговца]
 7. Muss hart sein, ein Lama zu sein. Muss alle anspucken.
 8. Versuch nur zu spucken, dann kriegst du eins auf den Kopf! [взгляд прищур] [голос ворчит]
+9. Lama, wirst du in Heu bezahlt?
+10. Schicke Decken bei der Lamakarawane.

@@ -15,3 +15,5 @@
 14. Wagging his tail. Why? Makes no sense. [ручной]
 15. Such an obedient boy. [ручной]
 16. Not sharing my fish. Not even with you. [ручной]
+17. That collar suits you. [ручной]
+18. You howl, I’ll sing along. [дикий]

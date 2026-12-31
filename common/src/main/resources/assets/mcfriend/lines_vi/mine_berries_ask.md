@@ -7,3 +7,5 @@
 4. Đây là quả mọng hay đèn lồng? [впервые]
 5. Mình thử một cái được không? Trông ngon quá. [тебе] [впервые]
 6. Chúng phát sáng… Nếu mình ăn một cái, liệu mình cũng sẽ phát sáng? [тебе] [впервые] [засвечусь]
+7. Đó là quả mọng hay đèn lồng nhỏ thế? [тебе] [впервые]
+8. Ăn xong lưỡi mình có sáng lên không? [тебе] [впервые]

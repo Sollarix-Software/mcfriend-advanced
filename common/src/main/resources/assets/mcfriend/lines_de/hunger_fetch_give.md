@@ -16,3 +16,5 @@
 13. Essen mitgebracht. Nimm. [тебе]
 14. Hier. Jetzt verhungern wir nicht. [тебе]
 15. Hier, ist roh, aber es ist Essen. [сырое] [тебе] [взгляд обычный] [голос спокойно]
+16. Abendessen direkt in die Pfoten geliefert! [тебе]
+17. Brat’s nur erst an. [сырое] [тебе]

@@ -10,3 +10,5 @@
 7. Not going. You'll probably just bury me again. [взгляд обида]
 8. What wood? I haven't recovered from your little stunt yet. [взгляд злость]
 9. Apologize first. Then we'll talk wood. [взгляд обида]
+10. No wood for your walls. [взгляд злость]
+11. After that cage, grab your own axe. [взгляд обида]

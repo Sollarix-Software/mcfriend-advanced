@@ -11,3 +11,5 @@
 68. Valeu! Vou guardar com carinho. [взгляд радость] [тебе]
 69. A flor mais alegre de todas! [взгляд радость] [тебе]
 70. Agora eu tenho uma tulipa! [взгляд радость] [тебе] [первый такой]
+71. Laranja como cauda de raposa! [взгляд радость] [тебе]
+72. Quem pôs o pôr do sol nessa tulipa? [взгляд удивление] [тебе]

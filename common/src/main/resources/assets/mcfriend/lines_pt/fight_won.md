@@ -61,3 +61,5 @@
 59. É difícil lutar com alguém que tem cheiro de casa. [взгляд грусть] [ведьма] [один злой]
 60. Ainda bem que a dona não viu isso. [взгляд грусть] [ведьма]
 61. Pronto. Sem ressentimentos, bruxa. [взгляд обычный] [ведьма] [один злой]
+62. Nem amassei os bigodes. [взгляд прищур] [уверенный]
+63. Já posso respirar de novo? [взгляд удивление] [неуверенный]

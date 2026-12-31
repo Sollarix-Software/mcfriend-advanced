@@ -27,3 +27,5 @@
 25. Agora fiquei sem arco. [взгляд грусть] [лук]
 26. Parece que vou ter que ficar sem arco. [взгляд прищур] [лук]
 27. Ah, eu nem sou tão bom arqueiro. [взгляд грусть] [лук]
+28. Só sobrou a alça do escudo! [взгляд испуг] [щит]
+29. Foi a corda do meu arco que arrebentou? [взгляд удивление] [лук]

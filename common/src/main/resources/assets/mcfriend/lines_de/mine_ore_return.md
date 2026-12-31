@@ -16,3 +16,5 @@
 13. Halt die Beute. [тебе]
 14. Du hast so schnell gegraben, dass du die Hälfte verpasst hast. Hier. [тебе] [взгляд прищур]
 15. Gehört alles dir. Fremdes Zeug brauch ich nicht. [тебе]
+16. Hier ist das Erz, das du liegen gelassen hast. [тебе]
+17. Fast hätte ich deine Beute mit heimgenommen. [тебе]

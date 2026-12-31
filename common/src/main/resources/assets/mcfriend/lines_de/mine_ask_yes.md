@@ -16,3 +16,5 @@
 13. Juhu, juhu! Ab in die Mine! [тебе]
 14. Danke, danke! Ab in die Mine! [тебе]
 15. So, jetzt bin ich Bergmann! Los! [тебе] [взгляд не испугался]
+16. Die erste Erzader such ich! [тебе]
+17. Ich bin schon auf Zehenspitzen, los! [тебе]

@@ -9,3 +9,5 @@
 6. Meu pelo tá todo em pé... Shh. [тебе]
 7. Vamos só contornar essa coisa, bem quietinhos. [тебе]
 8. Não faço ideia do que é, mas silêncio vale ouro. [тебе]
+9. Não pisa, isso pode gritar. [тебе]
+10. Na ponta dos pés, até levantei o rabo. [тебе]

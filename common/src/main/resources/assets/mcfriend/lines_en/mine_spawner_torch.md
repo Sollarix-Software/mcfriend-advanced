@@ -7,3 +7,5 @@
 4. Light! Put a torch on the spawner! [тебе]
 5. A torch on the spawner will stop 'em! [тебе]
 6. They need darkness, put a torch on the spawner! [тебе]
+7. Quick, a torch on the cage! [тебе]
+8. I'll distract them, you light up the spawner. [тебе]

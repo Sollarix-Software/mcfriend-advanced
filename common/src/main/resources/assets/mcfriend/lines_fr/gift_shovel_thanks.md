@@ -16,3 +16,5 @@
 13. Maintenant, je peux creuser un terrier bien plus vite. Merci ! [взгляд радость] [тебе]
 14. Le sable et le gravier, c'est plus un problème maintenant. Merci ! [взгляд радость] [тебе]
 15. Merci ! Je crois que je vais creuser tout de suite. [взгляд радость] [тебе]
+16. La pelle idéale pour déterrer un trésor ! [взгляд радость] [тебе]
+17. Je creuse où, chef ? [взгляд вопрос] [тебе]

@@ -16,3 +16,5 @@
 13. Et voilà. Moi qui en avais tellement envie. [тебе] [взгляд обида]
 14. Compris. Pas aujourd'hui. [тебе] [взгляд обычный]
 15. D'accord, je redemanderai un autre jour. [тебе] [взгляд обычный]
+16. Alors la pioche est en congé aujourd’hui. [тебе]
+17. Et si on manquait aux diamants là-dessous ? [тебе]

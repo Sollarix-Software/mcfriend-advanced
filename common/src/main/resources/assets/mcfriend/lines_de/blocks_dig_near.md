@@ -16,3 +16,5 @@
 13. Ich hol mir ein bisschen, dann gehen wir. [тебе]
 14. Etwas Erde wär schön... Eins, zwei, fertig. [тебе]
 15. Lass dich nicht stören, ich grab. [тебе]
+16. Hier hole ich mir etwas Erde. [тебе]
+17. Noch ein paar Schaufeln, dann bin ich fertig. [тебе]

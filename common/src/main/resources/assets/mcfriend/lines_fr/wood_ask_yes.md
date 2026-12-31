@@ -9,3 +9,5 @@
 6. Bon. T'as donné la permission. [взгляд прищур] [тебе]
 7. Super. J'y vais. [взгляд обычный] [тебе]
 8. Considère que c'est fait. [взгляд обычный] [тебе]
+9. Merci, au travail maintenant. [тебе] [взгляд радость]
+10. Avec l’accord du propriétaire, j’y vais ! [тебе]

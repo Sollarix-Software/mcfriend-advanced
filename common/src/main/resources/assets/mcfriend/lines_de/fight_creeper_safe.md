@@ -14,3 +14,5 @@
 12. [пауза 1] Fell ist heil. Schwanz ist noch dran. [взгляд радость]
 13. [пауза 1] Und der Creeper ist weg. [взгляд обычный]
 14. [пауза 1] Gerade rechtzeitig weggerannt! [взгляд радость]
+15. [пауза 1] Alle vier Pfoten noch dran! [взгляд радость]
+16. [пауза 1] Nur das Fell steht zu Berge. [взгляд не испугался]

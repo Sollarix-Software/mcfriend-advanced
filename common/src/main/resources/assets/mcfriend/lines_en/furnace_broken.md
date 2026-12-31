@@ -16,3 +16,5 @@
 13. Hey-hey-hey! What'd the furnace do to you? [взгляд недовольный] [тебе]
 14. Broke it? So where am I supposed to smelt? [взгляд недовольный] [тебе]
 15. I'm smelting here, you're breaking stuff! [взгляд злость] [голос злой] [тебе]
+16. What did my furnace ever do to you? [взгляд недовольный] [тебе]
+17. I wasn’t even done smelting! [взгляд злость] [голос злой] [тебе]

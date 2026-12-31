@@ -9,3 +9,5 @@
 6. Chưa bao giờ thấy nhiều màu xanh như thế này ở nhà chủ. [впервые] [взгляд радость]
 7. Tụi mình đang ở dưới lòng đất, nhưng có nhiều cây xanh hơn trên đỉnh! [впервые]
 8. Đây mới gọi là hang! Mèo ở đây được đấy. [впервые]
+9. Rêu ở đây còn êm hơn giường mình! [впервые]
+10. Ai tưới khu vườn này thế? [впервые]

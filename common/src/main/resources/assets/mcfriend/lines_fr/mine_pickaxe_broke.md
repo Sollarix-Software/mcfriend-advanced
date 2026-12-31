@@ -16,3 +16,5 @@
 13. De nouveau sans pioche.
 14. La pioche est finie. [взгляд обычный] [голос спокойно]
 15. Bon, elle a fait son travail et elle a démissionné. [взгляд обычный] [голос спокойно]
+16. Ma pioche s’est cassée entre mes pattes.
+17. Et moi qui croyais que la pierre avait craqué.

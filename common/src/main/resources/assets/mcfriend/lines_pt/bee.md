@@ -10,3 +10,5 @@
 6. Não! Não!
 7. Eu odeio abelhas!
 8. Quieta! Quieta!
+9. EU NÃO SOU FLOR! [пятится]
+10. Guarda o ferrão, nem toquei no mel!

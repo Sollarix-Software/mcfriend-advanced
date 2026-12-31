@@ -12,3 +12,5 @@
 9. On se réveillera et l'orage sera fini. Ce serait bien.
 10. Bonne... journée ? Bon, tu m'as compris [тебе]
 11. Bon, je m'allonge.
+12. Dormons jusqu’à la fin de l’orage. [тебе]
+13. Je cache mes oreilles sous l’oreiller.

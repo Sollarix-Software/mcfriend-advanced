@@ -11,3 +11,5 @@
 8. Mình ngủ trước rồi đi lấy củi sau nhé. [взгляд обычный] [тебе]
 9. Mình kiệt sức rồi. Xin lỗi nhé. [взгляд грусть] [тебе]
 10. Lúc khác nhé. Mình chẳng còn chút sức nào. [взгляд недовольный] [тебе]
+11. Giờ mình như khúc gỗ ấy, cho mình nằm tí. [взгляд грусть] [тебе]
+12. Phải tích sức cho nhát rìu đầu tiên đã. [взгляд грусть] [тебе]

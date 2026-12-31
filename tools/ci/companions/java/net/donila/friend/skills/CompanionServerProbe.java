@@ -3,10 +3,13 @@ package net.donila.friend.skills;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.EarStyle;
+import net.donila.friend.entity.StyleAccessProbe;
 import net.donila.friend.entity.BoryaBag;
 import net.donila.friend.entity.CompanionAi;
 import net.donila.friend.entity.Companions;
 import net.donila.friend.entity.ModEntities;
+import net.donila.friend.entity.SharedAccess;
 import net.donila.friend.glow.ActiveSearch;
 import net.donila.friend.glow.SearchPlayer;
 import net.donila.friend.okno.BoryaWindowServer;
@@ -101,7 +104,11 @@ public final class CompanionServerProbe {
             return;
         }
         ServerLevel world = server.overworld();
-        if ("shared".equals(MODE) || "upgrade".equals(MODE)) {
+        if ("household".equals(MODE)) {
+            household(server, world);
+            return;
+        }
+        if ("shared".equals(MODE) || "shared-restart".equals(MODE) || "upgrade".equals(MODE)) {
             shared(server, world);
             return;
         }
@@ -158,6 +165,8 @@ public final class CompanionServerProbe {
                 require(first.getName().getString().equals("Maple") && second.getName().getString().equals("Spruce"), "names lost on restart");
                 require("white".equals(first.scarf()) && "lime".equals(second.scarf()), "scarves lost on restart");
                 require(first.coat() == -1 && second.coat() == -1 && first.baseSkin() == 1 && second.baseSkin() == 2, "wrong skins after restart");
+                require(first.earStyle() == EarStyle.CLASSIC && second.earStyle() == EarStyle.SMALL,
+                    "ear styles lost on restart");
                 require(first.bag().getItem(35).getCount() == 7, "legacy bag changed after restart");
                 require(first.bag().countItem(Items.AMETHYST_SHARD) == 3 && second.bag().countItem(Items.AMETHYST_SHARD) == 0,
                     "bag edit lost or transferred to another owner on restart");
@@ -180,6 +189,7 @@ public final class CompanionServerProbe {
             System.out.println("CI_COMPANIONS_SKILL_COMMAND_OK");
             park(world, alpha, beta, first, second);
             require(Wheel.nearest2(alpha) == first && Wheel.nearest2(beta) == second, "R uses a foreign companion");
+            net.donila.friend.wheel.WheelAcceptance.visit(alpha, first, second);
             require(!second.startRevival(alpha) && !second.sendTo(first.blockPosition(), alpha),
                 "a guest can control somebody else's companion");
             try (var scope = WorldSkills.activate(alpha)) {
@@ -206,6 +216,11 @@ public final class CompanionServerProbe {
                 && WorldSkills.forOwner(server, beta.getUUID()).pointsFear == 0, "purchase did not spend one earned point");
             lockedAppearance(alpha, first, second, "white", 1);
             lockedAppearance(beta, second, first, "lime", 2);
+            require(first.earStyle() == EarStyle.CLASSIC && second.earStyle() == EarStyle.SMALL,
+                "wrong account ear styles");
+            StyleAccessProbe.denied(alpha, first);
+            StyleAccessProbe.denied(alpha, second);
+            StyleAccessProbe.denied(beta, first);
             stage++;
             System.out.println("CI_COMPANIONS_OWNER_ISOLATION_OK");
         }
@@ -225,6 +240,7 @@ public final class CompanionServerProbe {
                 actor.setOnGround(true);
                 actor.setNoAi(false);
             }
+            net.donila.friend.task.PastimeProbe.verify(alpha, beta, first, second);
             stage++;
             since = server.getTickCount();
         }
@@ -409,6 +425,9 @@ public final class CompanionServerProbe {
             require(previous.equals(foreign.scarf()) && color.equals(own.scarf()), "in-world scarf change");
             ItemStack dye = Items.RED_DYE.getDefaultInstance();
             owner.setItemInHand(InteractionHand.MAIN_HAND, dye);
+            int foreignCoat = foreign.coat();
+            foreign.interact(owner, InteractionHand.MAIN_HAND);
+            require(dye.getCount() == 1 && foreign.coat() == foreignCoat, "foreign dye change");
             own.interact(owner, InteractionHand.MAIN_HAND);
             require(dye.getCount() == 1 && own.coat() == -1, "in-world dye change");
         } finally {
@@ -417,14 +436,56 @@ public final class CompanionServerProbe {
         }
     }
 
+    private static void household(MinecraftServer server, ServerLevel world) {
+        if (stage == 0) {
+            require(!Companions.personal(server), "expected a shared world");
+            stage = 1;
+            System.out.println("CI_HOUSEHOLD_READY");
+        }
+        var players = server.getPlayerList();
+        var owner = players.getPlayerByName("Alpha");
+        var trusted = players.getPlayerByName("Beta");
+        var guest = players.getPlayerByName("Gamma");
+        if (owner == null || trusted == null || guest == null) return;
+        var at = world.getSharedSpawnPos().above(14);
+        for (BlockPos pos : BlockPos.betweenClosed(at.offset(-4, -1, -4), at.offset(4, -1, 4))) {
+            world.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
+        }
+        world.setBlockAndUpdate(at.north(), Blocks.CRAFTING_TABLE.defaultBlockState());
+        var who = world.getEntities(ModEntities.BORYA, b -> b.isAlive()).stream().findFirst().orElse(null);
+        if (who == null) {
+            who = ModEntities.BORYA.create(world);
+            who.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+            require(world.addFreshEntity(who), "could not spawn the shared companion");
+        }
+        who.setNoAi(true);
+        who.teleportTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5);
+        int x = -2;
+        for (var player : java.util.List.of(owner, trusted, guest)) {
+            player.connection.teleport(at.getX() + x + 0.5, at.getY(), at.getZ() + 2.5, 180, 0);
+            x += 2;
+        }
+        var home = new net.donila.friend.wheel.WheelPick("наш_дом", Long.MIN_VALUE);
+        require(Wheel.choice(owner, home) && !Wheel.choice(guest, home), "late manual claim accepted");
+        require(Wheel.choice(owner, new net.donila.friend.wheel.WheelPick("access_trust_" + trusted.getUUID(), Long.MIN_VALUE))
+            && SharedAccess.orders(who, trusted.getUUID()) && !SharedAccess.orders(who, guest.getUUID()),
+            "trusted and visitor roles");
+        net.donila.friend.wheel.WheelAcceptance.roles(owner, trusted, guest, who);
+        require(BoryaWindowServer.whose(guest) == null && BoryaWindowServer.whose(trusted) == who, "wrong H access");
+        var pet = new net.donila.friend.wheel.WheelPick("life_pet", Long.MIN_VALUE);
+        require(Wheel.choice(owner, pet) && Wheel.choice(trusted, pet) && !Wheel.choice(owner, pet),
+            "petting cooldown must apply only to the same player");
+        finish();
+    }
+
     private static void shared(MinecraftServer server, ServerLevel world) {
         require(net.donila.friend.mind.Settings.get().personalCompanions == "upgrade".equals(MODE),
             "shared fixture did not read expected config");
         require(!Companions.personal(server), "shared world changed mode");
         var first = new ServerPlayer(server, world, new com.mojang.authlib.GameProfile(
-            java.util.UUID.randomUUID(), "Alpha"), net.minecraft.server.level.ClientInformation.createDefault());
+            java.util.UUID.fromString("c777cec7-7824-4f4f-878d-37a284c4253c"), "Alpha"), net.minecraft.server.level.ClientInformation.createDefault());
         var second = new ServerPlayer(server, world, new com.mojang.authlib.GameProfile(
-            java.util.UUID.randomUUID(), "Beta"), net.minecraft.server.level.ClientInformation.createDefault());
+            java.util.UUID.fromString("b3cfba37-f12c-438f-866c-af205ad545ca"), "Beta"), net.minecraft.server.level.ClientInformation.createDefault());
         WorldSkills skills = WorldSkills.forOwner(server, first.getUUID());
         require(skills == WorldSkills.forOwner(server, second.getUUID()) && skills == WorldSkills.get(),
             "old skill record split by player");
@@ -444,7 +505,7 @@ public final class CompanionServerProbe {
                     "ordinary request bypassed a protected branch");
                 require(SkillPurchases.buy("borya", BoryaSkills.FRIENDSHIP_UNLOCK), "friendship unlock refused");
             }
-            try (var scope = WorldSkills.activate(second)) {
+            try (var scope = WorldSkills.activate(first)) {
                 require(SkillPurchases.buy("fight", "б1"), "second shared purchase failed");
                 require(!SkillPurchases.buy("fight", "м2"), "spent more points than available");
             }
@@ -468,6 +529,51 @@ public final class CompanionServerProbe {
         var borya = all.get(0);
         require(borya.ownerId().isEmpty() && borya.allowsControl(first) && borya.allowsControl(second)
             && borya.bag().getItem(35).getCount() == 7, "lost common access or inventory");
+        var guest = new ServerPlayer(server, world, new com.mojang.authlib.GameProfile(
+            java.util.UUID.randomUUID(), "Guest"), net.minecraft.server.level.ClientInformation.createDefault());
+        for (var player : java.util.List.of(first, second, guest)) {
+            player.moveTo(borya.getX() + 2, borya.getY(), borya.getZ(), 0, 0);
+        }
+        var owner = first.getUUID();
+        var trusted = second.getUUID();
+        if ("shared".equals(MODE)) {
+            require(SharedAccess.unclaimed(borya) && !SharedAccess.orders(borya, owner)
+                && !SharedAccess.skills(server, owner), "automatic access before manual home");
+            StyleAccessProbe.denied(first, borya);
+            BlockPos table = first.blockPosition().east();
+            world.setBlockAndUpdate(table, Blocks.CRAFTING_TABLE.defaultBlockState());
+            require(Wheel.choice(first, new net.donila.friend.wheel.WheelPick("наш_дом", Long.MIN_VALUE))
+                && !Wheel.choice(second, new net.donila.friend.wheel.WheelPick("наш_дом", Long.MIN_VALUE)),
+                "manual home must have exactly one first claimant");
+        } else if ("shared-restart".equals(MODE)) {
+            require("Beta".equals(SharedAccess.trusted(borya).get(trusted))
+                && SharedAccess.update(borya, owner, "revoke", trusted, "Beta")
+                && !SharedAccess.orders(borya, trusted), "trusted role lost across restart or persisted after revoke");
+        } else {
+            // The harness removed mcfriend_companions.dat to simulate a pre-mode save.
+            require(SharedAccess.trusted(borya).isEmpty(), "unrecorded trust survived legacy migration");
+        }
+        require(SharedAccess.manager(borya, owner) && owner.equals(borya.home().primaryHome().whose()),
+            "primary owner was not retained");
+        require(SharedAccess.update(borya, owner, "trust", trusted, "Beta")
+            && !SharedAccess.update(borya, trusted, "trust", guest.getUUID(), "Guest"), "trust delegation");
+        require(SharedAccess.skills(server, owner) && !SharedAccess.skills(server, trusted)
+            && !SharedAccess.skills(server, guest.getUUID()), "shared skill purchase authority");
+        StyleAccessProbe.denied(second, borya);
+        StyleAccessProbe.denied(guest, borya);
+        StyleAccessProbe.sharedOwner(first, borya);
+        require(BoryaWindowServer.whose(first) == borya && BoryaWindowServer.whose(second) == borya
+            && BoryaWindowServer.whose(guest) == null, "window exposed a shared companion to guests");
+        net.donila.friend.wheel.WheelAcceptance.roles(first, second, guest, borya);
+        require(SharedAccess.update(borya, owner, "invite", trusted, "Beta")
+            && !SharedAccess.update(borya, guest.getUUID(), "accept", null, "")
+            && SharedAccess.update(borya, trusted, "accept", null, "")
+            && trusted.equals(borya.home().primaryHome().whose()) && !SharedAccess.orders(borya, owner)
+            && SharedAccess.trusted(borya).isEmpty(), "handover confirmation or home bindings");
+        require(SharedAccess.setManager(server, owner) && owner.equals(borya.home().primaryHome().whose()),
+            "operator cannot recover the household");
+        require(SharedAccess.update(borya, owner, "trust", trusted, "Beta"), "restore trust fixture");
+        System.out.println("CI_SHARED_ROLES_OK " + MODE);
         net.donila.friend.wheel.WheelAcceptance.check(first, borya);
         finish();
     }

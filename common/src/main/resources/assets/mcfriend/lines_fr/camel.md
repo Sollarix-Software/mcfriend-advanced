@@ -7,3 +7,5 @@
 6. Sa bosse est un peu bizarre. Pas que les bosses des autres dromadaires ne soient pas bizarres. Mais la sienne est juste bizarre [взгляд прищур]
 7. Il va sûrement cracher comme un lama.
 8. La bosse est plutôt cool.
+9. On tient à deux sur cette bosse ? [тебе]
+10. Des pattes plus longues que mon lit !

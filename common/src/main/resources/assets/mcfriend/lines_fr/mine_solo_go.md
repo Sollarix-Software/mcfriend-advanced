@@ -9,3 +9,5 @@
 6. J'ai une pioche, je file. [тебе]
 7. Je vais creuser. Je reviens vite. [тебе]
 8. Le mineur Borya au rapport. [тебе] [взгляд радость]
+9. Pioche en patte et je descends ! [тебе]
+10. Allons voir ce qu’il y a dessous. [тебе]

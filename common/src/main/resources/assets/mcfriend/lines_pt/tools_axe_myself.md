@@ -12,3 +12,5 @@
 9. Com as mãos? Até parece. Vou fazer um machado. [взгляд прищур] [тебе]
 10. Ainda preciso das minhas patas. Vou fazer um machado. [взгляд радость] [тебе]
 11. Eu mesmo resolvo. [взгляд радость] [тебе]
+12. Não preciso de encomendar um machado, sei fazer um. [тебе]
+13. O meu machado começa com um pau. [тебе]

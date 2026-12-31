@@ -21,3 +21,5 @@
 18. Suỵt… Ngủ thôi. [тебе]
 19. Ngủ ngon, ngủ ngon. [тебе]
 20. Ngủ ngon. Cảm ơn cậu đã ở bên mình. [тебе]
+21. Ngủ đi, mình rừ rừ thêm chút nữa. [тебе]
+22. Gặp nhau trong mơ nhé? [тебе]

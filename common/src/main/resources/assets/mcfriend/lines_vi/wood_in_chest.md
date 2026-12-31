@@ -13,3 +13,5 @@
 10. Củi ở trong rương. Tự đi lấy nhé? [взгляд прищур] [тебе]
 11. Cậu đã ở đâu? Củi đã ở trong rương rồi. [взгляд удивление] [тебе]
 12. Tất cả vào rương. Mang nó cho cậu? [взгляд вопрос] [тебе]
+13. Để mình chạy ra rương lấy gỗ cho cậu nhé? [взгляд вопрос] [тебе]
+14. Mình cất vào rương rồi, lấy ra lại nhé? [взгляд вопрос] [тебе]

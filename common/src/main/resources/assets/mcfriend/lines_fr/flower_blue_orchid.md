@@ -11,3 +11,5 @@
 28. Ça sent le marais. Mais c'est joli ! [взгляд прищур] [голос спокойно] [тебе]
 29. Merci ! On n'en trouve pas tous les jours. [взгляд радость] [тебе]
 30. La couleur du ciel après la pluie. [взгляд радость] [тебе]
+31. Tu es allé au marais pour elle ? [взгляд удивление] [тебе]
+32. On dirait un papillon bleu posé sur la tige. [взгляд радость] [тебе]

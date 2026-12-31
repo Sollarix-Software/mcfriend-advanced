@@ -2,3 +2,5 @@
 1. L'automne a commencé. Faut penser aux réserves.
 2. Les feuilles changent. Voilà l'automne.
 3. C'est déjà l'automne. Faut finir les affaires avant le froid.
+4. Ça craque sous mes pattes. L’automne !
+5. Il est temps de faire pousser mon poil d’hiver.

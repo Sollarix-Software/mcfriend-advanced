@@ -16,3 +16,5 @@
 13. Maintenant, la réserve est digne de ce nom ! Garde l'ancienne. [взгляд радость] [тебе]
 14. Quand la mienne cassera, la tienne sera prête en réserve. Garde mon ancienne. [взгляд обычный] [тебе]
 15. Merci ! La tienne passe en réserve, tu récupères l'ancienne. Tiens. [взгляд радость] [тебе]
+16. Je garde la tienne en réserve, prends la mienne. [взгляд обычный] [тебе]
+17. Plus affûtée que ma deuxième pelle, tiens l’ancienne. [взгляд радость] [тебе]

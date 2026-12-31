@@ -16,3 +16,5 @@
 13. On échange ? Je te donne l'ancienne, tu me donnes la nouvelle. Tiens. [взгляд вопрос] [тебе]
 14. Merci ! Celle-là passe en réserve, l'ancienne est à toi. [взгляд радость] [тебе]
 15. Meilleure que ma réserve ! Garde l'ancienne, deux, ça me suffit. [взгляд радость] [тебе]
+16. Prends ma pioche de secours, cette pointe est moins usée. [взгляд обычный] [тебе]
+17. La tienne durera plus longtemps, voilà ma deuxième pioche. [взгляд радость] [тебе]

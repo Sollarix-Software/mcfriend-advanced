@@ -16,3 +16,5 @@
 13. Đây. Tụi mình sẽ giải quyết sau. [тебе]
 14. Mình có một ít giấu ở đây. Cầm lấy. [тебе]
 15. Cầm lấy, cậu cần nó hơn. [тебе]
+16. Mình có đồ ăn để dành, chia cậu nhé. [тебе]
+17. Mình để dành ăn sau đấy, cậu lấy đi. [тебе]

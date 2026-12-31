@@ -15,3 +15,5 @@
 12. Chà, mình đã thành công rồi! [взгляд удивление]
 13. Lại nữa! Mình muốn đào thêm nữa!
 14. Người đầu tiên bị hạ! Lại đây!
+15. Đào được than, mũi cũng đen luôn!
+16. Cây đuốc đầu tiên sẽ dùng than của mình.

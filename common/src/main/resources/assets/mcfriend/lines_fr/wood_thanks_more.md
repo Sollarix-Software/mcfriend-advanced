@@ -7,3 +7,5 @@
 4. Je prends. Mais je parlais de la hache. [взгляд прищур] [тебе]
 5. Merci ! Sauf qu'on coupe pas avec ça. [взгляд прищур] [тебе]
 6. Sympa. Mais elle est où, la hache ? [взгляд вопрос] [тебе]
+7. Merci, on abat l’arbre avec quoi ? [взгляд вопрос] [тебе]
+8. Il y a une hache avec le cadeau ? [взгляд прищур] [тебе]

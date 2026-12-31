@@ -9,3 +9,5 @@
 6. Tốt thôi. Cậu đã cho phép. [взгляд прищур] [тебе]
 7. Tuyệt. Đang trên đường tới. [взгляд обычный] [тебе]
 8. Cứ coi như xong. [взгляд обычный] [тебе]
+9. Cảm ơn, giờ bắt tay vào việc thôi. [тебе] [взгляд радость]
+10. Chủ cây cho phép rồi, bắt đầu thôi! [тебе]

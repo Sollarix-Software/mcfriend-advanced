@@ -13,3 +13,5 @@
 10. Lass mich schön ruhig raus. [взгляд прищур] [тебе]
 11. Findest du das witzig? Ich nicht. Lass mich raus! [взгляд недовольный] [тебе]
 12. Das ist nicht witzig! Lass mich raus! [взгляд злость] [тебе]
+13. Wo hast du den Ausgang gelassen?! [взгляд недовольный] [тебе]
+14. Bin ich etwa auch Baumaterial? [взгляд обида] [тебе]

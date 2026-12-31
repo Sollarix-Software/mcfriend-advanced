@@ -122,6 +122,10 @@ public class WheelScreen extends Screen implements WheelSession.Controls {
 
     private BoryaEntity centeredBorya() {
         if (client == null || client.world == null) return null;
+        if (session.visitorTarget != null) {
+            Object visitor = client.world.getEntityById(session.visitorTarget);
+            return visitor instanceof BoryaEntity ? (BoryaEntity)visitor : null;
+        }
         if (dollCenter == null || dollCenter.getEntityWorld() != client.world) {
             dollCenter = ModEntities.BORYA.create(client.world);
         }

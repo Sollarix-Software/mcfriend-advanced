@@ -11,3 +11,5 @@
 8. Cậu quá nhanh so với một con mèo mệt mỏi.
 9. Tìm thấy cậu rồi! Tưởng cậu mất cậu rồi. Hoặc là mình đã mất cô.
 10. Lần sau chạy chậm lại.
+11. Cậu bước một bước, mình phải bước ba!
+12. Mải tìm cậu mà mình mất cả dấu chân của mình.

@@ -13,3 +13,5 @@
 10. Das Brennholz ist in der Truhe. Holst du's selbst? [взгляд прищур] [тебе]
 11. Wo warst du? Das Brennholz ist schon in der Truhe. [взгляд удивление] [тебе]
 12. Alles in der Truhe. Soll ich's dir bringen? [взгляд вопрос] [тебе]
+13. Soll ich deine Stämme aus der Truhe holen? [взгляд вопрос] [тебе]
+14. Schon in der Truhe, soll ich’s wieder rausholen? [взгляд вопрос] [тебе]

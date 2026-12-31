@@ -11,3 +11,5 @@
 157. Die ist so fröhlich! [взгляд радость] [тебе]
 158. Jetzt hab ich eine Sonnenblume! [взгляд радость] [тебе] [первый такой]
 159. Sind da Kerne drin? [взгляд прищур] [голос спокойно] [тебе]
+160. Damit finde ich immer Osten. [взгляд радость] [тебе]
+161. Sieht mich die Sonnenblume von da oben? [взгляд прищур] [тебе]

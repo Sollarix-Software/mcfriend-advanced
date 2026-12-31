@@ -5,3 +5,5 @@
 2. Brennholz später. Ich bin bei dir. [взгляд обычный] [тебе]
 3. Keine Stämme. Du bist zu schnell. [взгляд недовольный] [тебе]
 4. Nächstes Mal hack ich welche. [взгляд обычный] [тебе]
+5. Kaum hol ich aus, gehen wir schon. [взгляд грусть] [тебе]
+6. Ich komm mit leeren Pfoten nach. [взгляд обычный] [тебе]

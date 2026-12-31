@@ -7,3 +7,5 @@
 6. Uma tartaruga. Respeito.
 7. Nada melhor que eu. Mas eu sou mais bonito.
 8. O que a tartaruga diz? [тебе]
+9. É cómodo levar a casa às costas?
+10. Já nasceu com armadura.

@@ -16,3 +16,5 @@
 13. Không tìm thấy đất ở đây. Có không? [тебе]
 14. Cần đất, chỉ một chút thôi. Không có chỗ để đào. [тебе]
 15. Ném cho mình ít đất? Mình không thể tự đào được. [тебе]
+16. Trong túi cậu còn đất thừa không? [тебе]
+17. Cho mình mượn vài khối làm bậc nhé? [тебе]

@@ -15,3 +15,5 @@
 12. Me presse pas, je joue ! [тебе]
 13. Ce cristal-là, c'est le plus sonore !
 14. Dziiing ! J'aime ce son.
+15. Ça tinte mieux de la patte gauche.
+16. Et maintenant, un solo de queue !

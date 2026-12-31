@@ -16,3 +16,5 @@
 13. Kann's kaum erwarten, nach Hause zu kommen.
 14. Die Beine tragen mich von allein nach Hause.
 15. Halt durch, Magen. Gleich da.
+16. Ein leerer Magen zeigt nach Hause. [взгляд обычный] [голос спокойно]
+17. Vielleicht liegt noch was in der Truhe.

@@ -16,3 +16,5 @@
 13. Je veux pas de trous sous les fenêtres. Je creuse plus loin. [тебе]
 14. La maison est tout près. Bon, je vais trouver un meilleur coin. [тебе]
 15. Je vais creuser plus loin pour ne pas abîmer la maison. [тебе]
+16. Manquerait plus que je creuse sous la maison. [тебе]
+17. Il faut aller plus loin chercher la terre maintenant. [тебе]

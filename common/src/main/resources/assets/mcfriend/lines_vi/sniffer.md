@@ -7,3 +7,5 @@
 6. Ai sống dưới đáy đại dương? [тебе]
 7. Đã bao giờ thử làm chó đánh hơi chưa?
 8. Cứ như nó từ thế giới khác đến.
+9. Cái mũi to bằng tớ!
+10. Mũi ấy đánh hơi được cả kho báu.

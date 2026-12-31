@@ -16,3 +16,5 @@
 13. Já? Eu nem terminei de juntar! Tá, correndo. [тебе]
 14. Espera! Te alcanço rapidinho. [тебе]
 15. A terra não vai sair do lugar. Tô te alcançando! [тебе]
+16. Ainda tô com terra nas patas! [тебе]
+17. Parei de cavar, vai mais devagar! [тебе]

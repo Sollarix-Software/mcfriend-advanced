@@ -8,3 +8,5 @@
 5. Faut le faire à l'ancienne. [взгляд недовольный]
 6. Ça va. Les pattes sont solides. [взгляд обычный]
 7. Mais t'attends pas à ce que ce soit rapide. [взгляд недовольный]
+8. Ma patte fait office de hache aujourd’hui.
+9. Échardes, épargnez mes coussinets ! [взгляд испуг]

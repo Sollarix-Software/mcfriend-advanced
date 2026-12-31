@@ -9,3 +9,5 @@
 6. Sem ar! Pra cima, rápido!
 7. Eu sou gato, não peixe!
 8. Eu odeio água. Agora mais ainda.
+9. Pra cima, depressa!
+10. Minha última bolha estourou!

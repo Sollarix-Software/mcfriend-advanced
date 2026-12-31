@@ -6,3 +6,5 @@
 3. A chave funcionou! [тебе]
 4. Nosso esforço valeu a pena! [тебе]
 5. Conseguimos! [тебе]
+6. A chave serviu! [тебе]
+7. Ouvi o clique da fechadura! [тебе]

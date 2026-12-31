@@ -7,3 +7,5 @@
 6. Ils sont mignons. Mais ils crachent. Alors plus mignons.
 7. Il regarde tout le monde de haut. Littéralement.
 8. Un jour, j'ai fait un concours de regard avec un lama. J'ai perdu. Parce qu'il s'est mis à cracher. Je suis presque sûr que c'est de la triche. Mais bon, qu'est-ce que j'en sais ? [тебе]
+9. Je peux me mettre derrière le lama ?
+10. Oups, elle gonfle les joues ! [взгляд испуг] [голос урон]

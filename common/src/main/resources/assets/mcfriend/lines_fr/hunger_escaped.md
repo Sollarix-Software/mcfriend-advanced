@@ -16,3 +16,5 @@
 13. Raté.
 14. Eh bah, zut.
 15. Bon, tant pis pour toi.
+16. Le dîner court vite ces temps-ci.
+17. Raté à une patte près !

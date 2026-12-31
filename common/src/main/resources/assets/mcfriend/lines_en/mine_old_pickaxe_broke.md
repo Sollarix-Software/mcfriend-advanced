@@ -16,3 +16,5 @@
 13. Cracked... Completely fell apart.
 14. Don't have the owner's pickaxe anymore...
 15. I'll remember this pickaxe.
+16. I tried so hard to save her pickaxe.
+17. Sorry, I couldn't keep it safe for you.

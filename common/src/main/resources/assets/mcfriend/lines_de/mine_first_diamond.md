@@ -13,3 +13,5 @@
 10. Daraus macht man Diamantspitzhacken!
 11. Der schönste Stein meines Lebens.
 12. Nur nicht schreien... Diamant!
+13. Den Diamanten versteck ich ganz tief im Beutel.
+14. Ich spiegel mich im Diamanten!

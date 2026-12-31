@@ -7,3 +7,5 @@
 6. Der Sumpf wimmelt von denen.
 7. Frösche fressen Insekten. Keinen Fisch...
 8. Klar, quak.
+9. Die springt höher als ich!
+10. Was für eine lange Zunge!

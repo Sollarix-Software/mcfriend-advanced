@@ -16,3 +16,5 @@
 13. T'es généreux ! [тебе]
 14. Sans rire. Merci énormément. [тебе]
 15. Je la mets dans ma poche la plus profonde. [тебе]
+16. Il va falloir me cacher cette pomme. [тебе]
+17. Ma réserve d’or à moi ! [тебе] [взгляд удивление] [голос радость]

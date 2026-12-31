@@ -11,3 +11,5 @@
 8. Jetzt schlafen, Brennholz später. [взгляд обычный] [тебе]
 9. Ich bin platt. Sorry. [взгляд грусть] [тебе]
 10. Nur... nicht jetzt. Null Energie. [взгляд недовольный] [тебе]
+11. Ich bin selbst schon ein Klotz, lass mich liegen. [взгляд грусть] [тебе]
+12. Ich brauch erst Kraft für den ersten Hieb. [взгляд грусть] [тебе]

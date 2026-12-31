@@ -5,3 +5,5 @@
 2. Firewood later. I'm with you. [взгляд обычный] [тебе]
 3. No logs. You're too fast. [взгляд недовольный] [тебе]
 4. I'll chop some next time. [взгляд обычный] [тебе]
+5. I’d just lined up my swing and we’re off. [взгляд грусть] [тебе]
+6. Catching up empty-pawed. [взгляд обычный] [тебе]

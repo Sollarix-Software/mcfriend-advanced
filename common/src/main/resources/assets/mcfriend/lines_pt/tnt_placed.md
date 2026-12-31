@@ -9,3 +9,5 @@
 6. Só não tira um isqueiro, tá?! [тебе]
 7. TNT?! Não-não-não, do lado disso eu não fico.
 8. Espero que você só esteja construindo... alguma coisa esquisita. [тебе]
+9. Nada de faíscas aí perto! [тебе] [взгляд испуг]
+10. É melhor ficar longe dessa dinamite. [взгляд настороженный]

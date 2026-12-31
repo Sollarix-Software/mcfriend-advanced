@@ -13,3 +13,5 @@
 10. Ich komm schon selbst raus, hör auf zu glotzen. [тебе] [взгляд обида]
 11. Toll, jetzt bin ich ganz klebrig. [взгляд грусть] [голос спокойно]
 12. Überall Spinnweben! Wie soll ich da laufen?
+13. Meine Schnurrhaare kleben zusammen!
+14. Ich hab mich als Geschenk für die Spinne eingewickelt.

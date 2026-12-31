@@ -9,3 +9,5 @@
 6. Zieh bloß kein Feuerzeug raus, okay?! [тебе]
 7. TNT?! Nein-nein-nein, neben dem steh ich nicht.
 8. Ich hoffe, du baust nur... was Komisches. [тебе]
+9. Keine Funken daneben! [тебе] [взгляд испуг]
+10. Ich halte lieber Abstand vom TNT. [взгляд настороженный]

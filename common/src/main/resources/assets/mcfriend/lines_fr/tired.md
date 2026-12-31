@@ -20,3 +20,5 @@
 17. Fatigué comme si j'avais porté des cailloux toute la journée.
 18. T'es pas fatigué ? Moi si. [тебе]
 19. Je dormirais jusqu'à demain. Ou après-demain.
+20. Ma queue pèse le double.
+21. Trop fatigué pour bâiller.

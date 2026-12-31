@@ -13,3 +13,5 @@
 10. Laisse-moi sortir gentiment. [взгляд прищур] [тебе]
 11. Tu trouves ça drôle ? Pas moi. Laisse-moi sortir ! [взгляд недовольный] [тебе]
 12. C'est pas drôle ! Laisse-moi sortir ! [взгляд злость] [тебе]
+13. Tu l’as mis où, le passage ?! [взгляд недовольный] [тебе]
+14. Je suis un matériau de construction, moi aussi ? [взгляд обида] [тебе]

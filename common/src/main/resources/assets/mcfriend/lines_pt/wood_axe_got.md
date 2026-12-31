@@ -10,3 +10,5 @@
 7. Peguei! Vou cortar. [взгляд радость] [тебе]
 8. Valeu! Mas não vou devolver. [взгляд прищур] [тебе]
 9. Muitíssimo grato! [взгляд радость] [тебе]
+10. Apanhei pelo cabo, obrigado! [тебе] [взгляд радость]
+11. As minhas patas agradecem. [тебе] [взгляд радость]

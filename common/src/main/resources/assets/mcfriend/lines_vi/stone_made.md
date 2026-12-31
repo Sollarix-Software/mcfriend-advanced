@@ -19,3 +19,5 @@
 16. Nhìn món đồ đẹp thế này xem! Đây là {item}. [взгляд радость]
 17. Đá có ích thật! Giờ có {item} rồi. [взгляд радость]
 18. Ô, nhìn xem này! Mình có {item} rồi! [взгляд удивление]
+19. Đá biến thành {item} rồi! [взгляд радость]
+20. Xong! Giờ tớ có {item} rồi. [взгляд радость]

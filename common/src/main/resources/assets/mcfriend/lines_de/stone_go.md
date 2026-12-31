@@ -12,3 +12,5 @@
 9. Ich hol Stein, solange es hell ist. [взгляд обычный] [тебе]
 10. Ich könnte Stein gebrauchen. Bin gleich da. [взгляд обычный] [тебе]
 11. Ich hol Stein. Werkzeug craftet sich nicht von selbst. [взгляд прищур] [тебе]
+12. Meine Spitzhacke will an den Stein. [тебе]
+13. Ich komm mit Bruchstein zurück. [тебе]

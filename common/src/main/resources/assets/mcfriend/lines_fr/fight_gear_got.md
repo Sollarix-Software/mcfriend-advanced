@@ -52,3 +52,5 @@
 50. Un bouclier ! Qu'ils tirent, maintenant. [взгляд радость] [тебе] [щит]
 51. Ils me voient même plus derrière ça ! [взгляд радость] [тебе] [щит]
 52. Ça, c'est de la protection ! Merci ! [взгляд радость] [тебе] [щит]
+53. Je vois mes moustaches dans la lame ! [взгляд радость] [тебе] [железный]
+54. J’arrive même à respirer là-dedans ! [взгляд радость] [тебе] [железная]

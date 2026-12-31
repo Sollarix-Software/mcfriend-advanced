@@ -16,3 +16,5 @@
 13. Dung nham sát bên quặng. Chủ cũ không cho làm vậy đâu. [тебе]
 14. {ore} {where}, nhưng ngay cạnh là dung nham. Cậu nghĩ ra cách gì không? [тебе] [взгляд вопрос] [голос вопрос]
 15. Thôi. Có dung nham đấy, mình còn muốn sống. [тебе] [взгляд испуг]
+16. Nhảy một cái là tới quặng, nhưng bên dưới có dung nham. [тебе]
+17. {ore} {where} cứ để đó, dọn dung nham trước đã. [тебе]

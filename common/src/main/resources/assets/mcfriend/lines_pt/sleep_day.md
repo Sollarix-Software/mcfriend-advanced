@@ -13,3 +13,5 @@
 10. Vou dormir até voltar a ser eu.
 11. Hora do silêncio. Minhas regras.
 12. A manhã é mais sábia que a noite. Mesmo que agora seja de dia.
+13. Sol, apaga-te um minuto.
+14. Declaro aberta a hora da sesta.

@@ -16,3 +16,5 @@
 13. Pra casa? Tá, já que você faz tanta questão. [взгляд вопрос] [голос вопрос] [тебе]
 14. Certo, fui. Eu sei o caminho! [взгляд радость] [тебе]
 15. Indo pra casa. Sozinho, né? [взгляд грусть] [голос спокойно] [тебе]
+16. Em casa, me procura na janela. [взгляд радость] [тебе]
+17. Vou correndo, tava com saudade de casa. [взгляд радость] [тебе]

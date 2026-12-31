@@ -7,3 +7,5 @@
 6. Si je mange une tonne de poisson, je deviendrai aussi grand ?
 7. Regarde comme il a l'air important.
 8. Un des nôtres. Enfin, presque.
+9. Son poing fait ma taille !
+10. Et qui le protège de la rouille ?

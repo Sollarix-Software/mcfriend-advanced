@@ -16,3 +16,5 @@
 13. Mes yeux se ferment tout seuls. J'y vais tant que je peux.
 14. Me touche pas. Je vais dormir.
 15. Fin. Dodo. D'urgence.
+16. J’arrive même plus à finir de bâiller.
+17. Je finirai demain, là il faut que je dorme.

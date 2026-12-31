@@ -16,3 +16,5 @@
 13. a piece. one tiny piece. [тебе]
 14. yo! food! [тебе]
 15. fine, asking again: anything to eat? [тебе]
+16. Hear my tummy asking for food again? [тебе]
+17. Remember my lunch? [тебе]

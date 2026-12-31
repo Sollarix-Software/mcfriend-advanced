@@ -13,3 +13,5 @@
 10. will nicht. [тебе]
 11. hau ab. ich bin beleidigt. [тебе]
 12. auf keinen Fall. keinen Schritt. [тебе]
+13. Dir folgen und wieder ohne Essen dastehen? [тебе]
+14. Gib’s zurück, dann kannst du vorangehen. [взгляд обида] [голос ворчит] [тебе]

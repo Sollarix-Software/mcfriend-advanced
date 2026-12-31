@@ -16,3 +16,5 @@
 13. Oh, nice. Stashing it deep. But got any snacks? [тебе]
 14. This is treasure, not dinner. Got the regular stuff? [тебе]
 15. Thanks, saving it. But no normal food to be found? [тебе]
+16. I’ll stash the gold, got bread? [тебе]
+17. Too precious for a snack, any fish? [тебе]

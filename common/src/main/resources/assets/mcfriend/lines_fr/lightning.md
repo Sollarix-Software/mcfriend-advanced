@@ -11,3 +11,5 @@
 9. [пауза 1] Mon poil est plein d'électricité statique. Touche pas, tu vas prendre une décharge. [тебе]
 12. Miaou ! [прячется] [есть укрытие]
 14. [пауза 1] Et si elle tombe sur un poisson ? Poisson grillé direct ?
+15. [пауза 1] Même mes moustaches ont sursauté !
+16. [пауза 1] Le ciel s’est fendu en deux ?!

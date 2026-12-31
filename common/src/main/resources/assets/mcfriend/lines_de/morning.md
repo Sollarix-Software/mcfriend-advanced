@@ -21,3 +21,5 @@
 18. Oh, geschlafen wie ein Stein.
 19. Sonnenschein! Gehen wir spazieren. [тебе]
 20. Morgen. Du schon wieder. Das ist gut. [тебе]
+21. Erst mal bis zur Sonne strecken.
+22. Ich bin wach, mein Schwanz schläft noch.

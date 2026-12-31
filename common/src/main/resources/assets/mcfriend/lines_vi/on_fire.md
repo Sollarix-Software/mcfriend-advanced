@@ -9,3 +9,5 @@
 6. Cứu với! Mình đang cháy! [тебе]
 7. Đuổi mình ra! Nhanh lên! [тебе]
 8. Mình nóng quá! Thật nóng bỏng!
+9. Nước đâu, mình cháy mất!
+10. Mình có phải đuốc đâu, dập lửa đi! [тебе]

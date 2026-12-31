@@ -16,3 +16,5 @@
 13. Hết chỗ rồi. Mình đem đồ thừa về nhà rồi đuổi theo cậu ngay. [тебе]
 14. Mình đã nạp đầy rồi. Nhảy về nhà, cậu cứ đi. [тебе]
 15. Nhà ở ngay đó. Đổ rác, rồi đi thẳng tới chỗ cậu. [тебе]
+16. Cậu đi trước đi, mình chạy ra rương rồi về ngay. [тебе]
+17. Cất đồ xong mình đuổi kịp ngay. [тебе]

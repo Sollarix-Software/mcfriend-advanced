@@ -16,3 +16,5 @@
 12. Don't wanna. What if there's water there too?
 13. No. Think about what you did first. [взгляд прищур]
 14. After the water? I'm not going anywhere.
+15. I followed you once and got soaked.
+16. I'm not budging while I'm dripping.

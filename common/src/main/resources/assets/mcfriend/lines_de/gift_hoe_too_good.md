@@ -16,3 +16,5 @@
 13. Diamant? Ach komm, die mach ich nur kaputt. Hier. [взгляд испуг] [алмазная] [тебе]
 14. Eine Netherithacke? Die macht mir Angst. Hier. [взгляд испуг] [незеритовая] [тебе]
 15. Mit so einer arbeiten nur Meister. Hier. [взгляд прищур] [незеритовая] [тебе]
+16. Für die Hacke muss ich noch wachsen. [взгляд грусть] [тебе]
+17. Zeig’s mir erst, bis dahin behalt sie. [взгляд обычный] [тебе]

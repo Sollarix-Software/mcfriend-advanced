@@ -16,6 +16,23 @@ final class WindowSession {
     private int historyOffset;
     private int historyRows;
     boolean historyOpen;
+    int tab;
+    private java.util.List<String> traits = java.util.Collections.emptyList();
+    private java.util.List<String> friends = java.util.Collections.emptyList();
+    private java.util.List<String> album = java.util.Collections.emptyList();
+
+    void profile(net.donila.friend.platform.CompanionTag tag) {
+        traits = tag.strings("Character");
+        friends = tag.strings("Friends");
+        album = tag.strings("Memories");
+    }
+
+    java.util.List<String> rows() {
+        return tab == 1 ? traits : tab == 2 ? friends : album;
+    }
+
+    int count(int speech) { return tab == 0 ? speech : rows().size(); }
+    static int start(int index) { return 16 + 338 * index / 4; }
     long close = -1L;
     float k = 1.0F;
     int pixelsPerUnit = 1;
@@ -63,7 +80,11 @@ final class WindowSession {
         double y = (mouseY - y0) / k;
         if (left && x >= 16 && x < 354 && y >= 212 && y < 230) {
             release(true);
-            historyOpen = !historyOpen;
+            int pixel = (int)x;
+            int next = 0;
+            while (next < 3 && pixel >= start(next + 1)) next++;
+            historyOpen = !historyOpen || tab != next;
+            tab = next;
             historyOffset = 0;
             return true;
         }

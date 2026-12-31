@@ -181,6 +181,7 @@ public final class MiningAcceptance implements ClientModInitializer {
         require(level.addFreshEntity(borya), "could not spawn Borya");
         OwnMine mine = borya.ownMine();
         var owner = player.getUUID();
+        require(net.donila.friend.entity.SharedAccess.claim(borya, owner), "mining fixture requires task access");
         OwnMine.Goal goal = OwnMine.Goal.TOP;
         Wheel.prepareMine(borya, owner, level, goal);
         require(!mine.preparing() && mine.trip() == null, "left without a pickaxe");

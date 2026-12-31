@@ -319,3 +319,5 @@
 6. Bleuté.
 7. Il tintinnabule.
 8. Utile, à ce qu'on dit.
+9. J’aimerais avoir les mêmes ailes !
+10. Une clochette bleue à pattes !

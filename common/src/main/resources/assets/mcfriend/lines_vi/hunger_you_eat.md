@@ -16,3 +16,5 @@
 13. Để mình cắn một miếng? [тебе]
 14. Mình đang nhìn với đôi mắt rất đói. [тебе] [взгляд прищур] [голос спокойно]
 15. Ít nhất là một mẩu vụn. [тебе]
+16. Cậu định chừa đầu nào thế? [тебе]
+17. Để mình miếng cuối nhé? [тебе]

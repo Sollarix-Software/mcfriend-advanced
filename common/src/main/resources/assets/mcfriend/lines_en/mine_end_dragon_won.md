@@ -9,3 +9,5 @@
 6. Yay! We won! Well, you won. But I waited! [тебе]
 7. I was so worried! But you beat the dragon! [тебе]
 8. What was it like, that dragon? Big? [тебе] [взгляд вопрос] [голос вопрос]
+9. Can I tell everyone who beat the dragon? [тебе]
+10. My friend beat a whole dragon! [тебе]

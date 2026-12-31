@@ -11,3 +11,5 @@
 8. Regarde cette profondeur ! [тебе] [впервые]
 9. On voit même pas où ça finit d'ici. [впервые]
 10. Une chute d'ici et c'est fini... [впервые] [взгляд настороженный]
+11. Le sol s’arrête sous mes pattes ! [впервые]
+12. L’écho met longtemps à revenir ? [впервые]

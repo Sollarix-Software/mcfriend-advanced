@@ -65,7 +65,7 @@ public final class BoryaBag extends AbstractContainerMenu {
 
     public static boolean canEdit(Player player, BoryaEntity borya) {
         return BagLayout.mayEdit(player.getAbilities().instabuild, player.isSpectator(), player.isAlive(), borya.isAlive(),
-                player.level() == borya.level(), player.distanceToSqr(borya), borya.allowsControl(player));
+                player.level() == borya.level(), player.distanceToSqr(borya), SharedAccess.manager(borya, player.getUUID()));
     }
 
     public static void opens2(Player player, BoryaEntity borya) {

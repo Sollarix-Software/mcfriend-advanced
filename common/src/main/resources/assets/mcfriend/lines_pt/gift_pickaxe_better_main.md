@@ -16,3 +16,5 @@
 13. Isso sim é presente! Essa vai pro trabalho, a minha pro estoque. [взгляд радость] [тебе]
 14. Melhor que a minha! Vou cavar com essa. [взгляд радость] [тебе]
 15. Valeu! Agora tenho uma picareta de verdade. [взгляд радость] [тебе]
+16. Essa picareta corta pedra feito manteiga! [взгляд радость] [тебе]
+17. Com essa picareta até esqueço da minha. [взгляд радость] [тебе]

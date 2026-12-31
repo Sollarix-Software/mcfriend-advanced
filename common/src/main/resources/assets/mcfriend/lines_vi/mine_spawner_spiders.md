@@ -13,3 +13,5 @@
 10. Lồng triệu hồi nhện hang. Phá được thì phá đi. [тебе]
 11. Đằng kia có lồng triệu hồi. Nhện tuy nhỏ nhưng có độc. [тебе]
 12. Cẩn thận! Lồng triệu hồi nhện độc đấy. [тебе]
+13. Có mạng nhện quanh lồng, coi chừng bị cắn trúng độc! [тебе]
+14. Mấy con nhỏ có độc bò ra từ đó! [тебе]

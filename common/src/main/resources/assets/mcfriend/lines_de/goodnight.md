@@ -21,3 +21,5 @@
 18. Pst... ich schlafe. [тебе]
 19. Schlaf schön. [тебе]
 20. Nacht. Danke, dass du da bist. [тебе]
+21. Schlaf, ich schnurre noch ein bisschen. [тебе]
+22. Sehen wir uns im Traum? [тебе]

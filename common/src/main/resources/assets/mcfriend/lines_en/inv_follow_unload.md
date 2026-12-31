@@ -16,3 +16,5 @@
 13. Zero space. Hauling the extra home, then I'm right behind ya. [тебе]
 14. I'm totally loaded. Ducking home, you keep moving. [тебе]
 15. Home's right there. Dumping the junk, then straight to you. [тебе]
+16. Go ahead, I'll dash to the chest and back. [тебе]
+17. I'll catch up in no time once I drop this off. [тебе]

@@ -9,3 +9,5 @@
 7. Tá, vou chegar mais perto. [взгляд прищур]
 8. Acabaram as flechas! [взгляд недовольный]
 9. Devia ter trazido mais. [взгляд грусть]
+10. Só sobrou uma pena na aljava! [взгляд удивление]
+11. Por que tô puxando a corda sem flechas? [взгляд прищур]

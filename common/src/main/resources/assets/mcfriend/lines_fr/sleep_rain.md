@@ -12,3 +12,5 @@
 9. Tellement fatigué que même l'eau me fait pas peur. Presque.
 10. Qu'il pleuve. Je m'en fiche.
 11. Mouillé... mais un lit, c'est un lit.
+12. Je sécherai en dormant.
+13. Trop fatigué pour me secouer, au lit.

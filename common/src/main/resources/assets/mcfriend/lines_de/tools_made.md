@@ -31,3 +31,5 @@
 28. Jetzt hab ich {item}. Praktisch. [взгляд обычный] [тебе]
 29. Ist ganz gut geworden: {item}. [взгляд обычный] [тебе]
 30. Ich hab's noch drauf: {item}! [взгляд прищур] [тебе]
+31. Frisch aus meinen Pfoten — {item}! [взгляд радость] [тебе]
+32. Mein neues Werk — {item}! [взгляд радость] [тебе]

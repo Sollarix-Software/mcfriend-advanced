@@ -16,3 +16,5 @@
 13. j'ai abandonné la chasse pour toi. tiens. [тебе]
 14. j'ai eu un peu. prends. [тебе]
 15. tiens, garde ça. j'ai pris ce que j'ai pu. [тебе]
+16. Tiens pour la route, je te suis. [тебе]
+17. Prends tout et en route ! [взгляд радость] [тебе]

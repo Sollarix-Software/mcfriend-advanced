@@ -11,3 +11,5 @@
 8. você já tá comendo a minha comida. [тебе]
 9. quem sabe depois. agora tô ofendido. [тебе]
 10. nem pensar. você mesmo. [тебе]
+11. Cadê a última presa que peguei? [тебе]
+12. Agora é sua vez de me alimentar. [тебе]

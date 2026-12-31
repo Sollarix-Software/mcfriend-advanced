@@ -16,3 +16,5 @@
 13. Grab it! [тебе]
 14. Oop! [тебе] [взгляд обычный]
 15. All yours! [тебе]
+16. Hold out your hands! [тебе]
+17. Straight from the mine to you! [тебе]

@@ -15,3 +15,5 @@
 13. Passé juste à côté. Merci. [взгляд обида] [тебе]
 14. Bon. Je sortirai tout seul. Plus tard. [взгляд обида] [тебе]
 15. Il y a quelqu'un ?.. [взгляд грусть] [тебе]
+16. Tes pas s’éloignent ! [взгляд грусть] [тебе]
+17. Qui va me faire sortir de mon trou ? [взгляд обида] [тебе]

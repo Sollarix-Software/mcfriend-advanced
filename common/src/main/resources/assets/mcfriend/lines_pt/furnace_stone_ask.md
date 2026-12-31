@@ -16,3 +16,5 @@
 13. Preciso de uma fornalha pra fundir ferro. Me passa o pedregulho? [взгляд вопрос] [тебе]
 14. Eu mesmo construo a fornalha, só preciso do pedregulho. Combinado? [взгляд вопрос] [тебе]
 15. Me arruma um pouco de pedregulho? Preciso de uma fornalha, tenho ferro pra fundir. [взгляд вопрос] [тебе]
+16. Dá uma olhada nos bolsos, tem pedregulho aí? [взгляд вопрос] [тебе]
+17. Você traz pedregulho, eu faço a fornalha, combinado? [взгляд вопрос] [тебе]

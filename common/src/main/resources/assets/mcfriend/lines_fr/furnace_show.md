@@ -16,3 +16,5 @@
 13. Montre-moi, je le poserai. [взгляд обычный] [тебе]
 14. D'accord, c'est toi le chef. [взгляд радость] [тебе]
 15. Vas-y, surprends-moi. [взгляд прищур] [тебе]
+16. Montre-moi l’endroit avec ta patte. [взгляд обычный] [тебе]
+17. Bon, je regarde bien. [взгляд прищур] [тебе]

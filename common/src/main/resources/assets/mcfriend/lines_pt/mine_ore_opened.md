@@ -14,3 +14,5 @@
 11. Diamantes! Você achou diamantes! [тебе] [алмаз] [взгляд удивление]
 12. Isso é... um diamante? É um diamante! [тебе] [алмаз] [взгляд удивление]
 13. Esmeralda! Os aldeões vendiam a avó por isso. [тебе] [изумруд]
+14. Olha, tinha ouro escondido atrás da pedra! [тебе] [золото]
+15. Achou carvão, agora dá pra fazer tochas! [тебе] [уголь]

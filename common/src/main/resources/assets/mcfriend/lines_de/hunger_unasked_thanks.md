@@ -16,3 +16,5 @@
 13. Ich schnapp's mir, danke! Dann bleib ich nicht hungrig. [тебе]
 14. Danke! Praktisch für unterwegs. [тебе]
 15. Das ist mal ein Freund! Danke für das Essen. [тебе]
+16. Woher wusstest du, dass ich Hunger kriege? [тебе]
+17. Ein kleiner Imbiss für mich, ja? [тебе]

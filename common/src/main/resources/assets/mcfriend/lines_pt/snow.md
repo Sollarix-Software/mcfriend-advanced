@@ -16,3 +16,5 @@
 177. O inverno chegou e nem me perguntou.
 179. Frio, mas bom.
 180. Se a neve derrete, vira água. [пауза 1] [взгляд прищур] Neve suspeita.
+181. A neve range, não dá para andar sem fazer barulho.
+182. Apanhei um floco com a língua! [взгляд радость]

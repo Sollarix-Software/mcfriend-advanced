@@ -34,6 +34,7 @@ final class TaskRoster {
 
     private static List<Task> complete(List<Task> tasks, boolean legacyOrder) {
         Collections.addAll(tasks,
+                new LeisureTask(),
                 new LearnsToDig(),
                 new PickaxeGrief(),
                 new NewPickaxe(),

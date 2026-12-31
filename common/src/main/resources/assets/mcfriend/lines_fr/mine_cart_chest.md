@@ -16,3 +16,5 @@
 13. Encore un wagonnet avec un coffre ! [тебе] [снова]
 14. Encore un wagonnet. On vérifie ? [тебе] [снова] [взгляд вопрос] [голос вопрос]
 15. Encore un coffre sur roues ! [тебе] [снова] [взгляд удивление]
+16. Ils transportaient quoi dans ce coffre ? [тебе] [взгляд вопрос] [голос вопрос]
+17. On a attrapé le coffre avant qu’il roule plus loin ! [тебе]

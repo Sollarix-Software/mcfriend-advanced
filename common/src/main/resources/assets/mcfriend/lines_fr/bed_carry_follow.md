@@ -10,3 +10,5 @@
 7. Je te rattrape ! Faut juste que je range le lit. [тебе]
 8. D'abord le lit, l'aventure après. [тебе]
 9. Ne pars pas trop loin ! J'arrive avec le lit. [тебе]
+10. Doucement, le lit n’a pas de pattes ! [тебе]
+11. Je pose le lit et je te suis. [тебе]

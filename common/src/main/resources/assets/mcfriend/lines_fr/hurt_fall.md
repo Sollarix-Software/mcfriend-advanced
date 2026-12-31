@@ -9,3 +9,5 @@
 6. Me regarde pas comme ça. C'était voulu !
 7. Aïe, mes genoux ! J'ai des genoux, d'ailleurs ?
 8. Je suis tombé. Quelqu'un a vu ? [тебе]
+9. Le sol, tu pourrais être un peu plus mou ?
+10. Vu d’en haut, ça semblait moins haut.

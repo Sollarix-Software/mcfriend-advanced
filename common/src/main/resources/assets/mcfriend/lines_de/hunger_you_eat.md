@@ -16,3 +16,5 @@
 13. Lässt du mich mal abbeißen? [тебе]
 14. Ich gucke mit ganz hungrigen Augen. [тебе] [взгляд прищур] [голос спокойно]
 15. Wenigstens einen Krümel. [тебе]
+16. Welches Ende isst du nicht? [тебе]
+17. Lässt du mir den letzten Haps? [тебе]

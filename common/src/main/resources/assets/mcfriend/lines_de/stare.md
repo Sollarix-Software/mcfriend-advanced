@@ -20,3 +20,5 @@
 18. Du starrst mich an. Ich starr dich an. Und jetzt?
 19. Soll ich auch zurückstarren? [пауза 1] So. Zufrieden?
 20. Hör auf zu starren. Das ist mir unangenehm
+21. Hab ich was auf der Nase? [тебе]
+22. Zählst du meine Schnurrhaare? [тебе]

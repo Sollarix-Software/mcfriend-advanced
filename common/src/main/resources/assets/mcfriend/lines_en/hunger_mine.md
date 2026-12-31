@@ -16,3 +16,5 @@
 13. Not cool. That's my food! [тебе]
 14. Hey! I'm starving here! [тебе]
 15. Give me back my loot! [тебе]
+16. Who did the chasing and who picked it up? [охота] [тебе]
+17. Hand my lunch back now! [тебе] [взгляд злость] [голос злой]

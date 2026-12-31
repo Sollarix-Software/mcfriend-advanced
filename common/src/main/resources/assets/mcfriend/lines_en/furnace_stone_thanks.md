@@ -16,3 +16,5 @@
 13. Thanks! I'll have a furnace now. [взгляд радость] [тебе]
 14. Thanks! This is for my furnace. [взгляд радость] [тебе]
 15. Thanks! I'll remember this. [взгляд радость] [тебе]
+16. We’re getting a furnace, thanks! [взгляд радость] [тебе]
+17. That makes enough for a furnace. [взгляд радость] [тебе]

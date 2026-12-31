@@ -14,3 +14,5 @@
 11. Này, này! Đi bộ nhiều năm để đạt được cậu! [тебе]
 12. Đến nơi rồi! Phù! Đường xa thật đấy! [тебе]
 13. Tốt quá, mình tìm thấy cậu rồi! Mình rất hạnh phúc! [тебе]
+14. Nghe tiếng bước là mình nhận ra cậu ngay! [тебе]
+15. Tìm cậu mỏi nhừ cả bốn chân. [тебе]

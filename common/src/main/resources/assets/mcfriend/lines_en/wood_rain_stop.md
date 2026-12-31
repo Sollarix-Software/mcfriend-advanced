@@ -11,3 +11,5 @@
 8. Ow, water! Leaving. [взгляд испуг]
 9. Under a roof! Now! [взгляд испуг]
 10. Can't stand rain. [взгляд недовольный]
+11. A drop on my nose, I'm packing up! [взгляд недовольный]
+12. Let the forest drink, I'm off somewhere dry. [взгляд обычный]

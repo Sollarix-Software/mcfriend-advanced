@@ -87,3 +87,5 @@
 84. Quanto tempo, hein. [взгляд прищур] [уверенный]
 85. Vem, vem, tô esperando. [взгляд прищур] [уверенный]
 86. Finalmente. Tava ficando entediado. [взгляд радость] [уверенный]
+87. Tá farejando meu cheiro? [взгляд настороженный] [неуверенный]
+88. Acabei de afiar as garras. [взгляд прищур] [уверенный]

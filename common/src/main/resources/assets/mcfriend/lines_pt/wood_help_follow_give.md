@@ -11,3 +11,5 @@
 8. Você foi tão rápido! Toma o que eu consegui. [взгляд удивление] [тебе]
 9. Te alcancei! Não é muito, mas pega. [взгляд радость] [тебе]
 10. Queria mais, mas você foi embora. Toma. [взгляд обида] [тебе]
+11. Últimos troncos, agora vou com você. [взгляд обычный] [тебе]
+12. Ainda bem que deu tempo de cortar isso! [взгляд радость] [тебе]

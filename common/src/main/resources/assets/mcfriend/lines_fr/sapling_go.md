@@ -16,3 +16,5 @@
 13. Pour info, je vais chercher des pousses. [тебе] [роща есть]
 14. Je vais vers cet arbre. Les pousses sont là-bas. [тебе] [роща есть]
 15. Je vais ramasser des pousses. Ça pourra servir. [тебе] [роща есть]
+16. Je vais sauver les arbres de demain. [тебе] [роща есть]
+17. Je ramasse les pousses avant qu’elles disparaissent. [тебе] [рощи нет]

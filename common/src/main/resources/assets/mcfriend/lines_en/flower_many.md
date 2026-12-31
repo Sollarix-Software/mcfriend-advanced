@@ -11,3 +11,5 @@
 197. I've got a whole flower bed now! [взгляд радость] [тебе]
 198. My pocket's gonna be full of flowers! [взгляд радость] [тебе]
 199. You trying to bury me in flowers? [взгляд прищур] [голос спокойно] [тебе]
+200. Can you still see me behind all these? [взгляд удивление] [тебе]
+201. The bees will follow me everywhere now. [взгляд прищур] [тебе]

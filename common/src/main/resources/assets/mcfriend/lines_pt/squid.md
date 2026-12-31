@@ -7,3 +7,5 @@
 6. É gostosa? Nunca provei.
 7. Tanta aberração debaixo d'água. É por isso que eu odeio água!
 8. Pensando bem, assar não é difícil. Só tem que descobrir como enfiar na fornalha
+9. Tantas patas e nem um passo em terra.
+10. Leva a própria tinta?

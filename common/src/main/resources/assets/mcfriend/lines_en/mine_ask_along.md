@@ -14,3 +14,5 @@
 11. I wanna do the mine runs with you too. Can I? [тебе]
 12. You don't mind if I come to the mine with you, right? [тебе] [взгляд радость]
 13. Taking me to the mine? I've never been this deep. [тебе] [взгляд удивление]
+14. Can I follow your torch trail? [тебе]
+15. Room for a cat in that mine? [тебе]

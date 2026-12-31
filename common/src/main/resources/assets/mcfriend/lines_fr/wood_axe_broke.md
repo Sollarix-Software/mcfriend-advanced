@@ -9,3 +9,5 @@
 6. J'avais une hache, maintenant j'en ai plus. [взгляд прищур] [тебе]
 7. La hache a lâché avant les arbres. [взгляд прищур] [тебе]
 8. Tiens. Plus de hache pour moi. [взгляд грусть] [тебе]
+9. Un dernier coup et la hache a cassé. [тебе] [взгляд грусть]
+10. Pas de hache de rechange, voilà toute la récolte. [тебе] [взгляд грусть]

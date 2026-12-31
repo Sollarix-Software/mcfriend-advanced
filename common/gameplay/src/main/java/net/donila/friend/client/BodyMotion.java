@@ -1,5 +1,6 @@
 package net.donila.friend.client;
 
+import net.donila.friend.entity.EarStyle;
 import net.donila.friend.module.emotecraft.BoryaGesture;
 import net.donila.friend.platform.ClientOnly;
 
@@ -59,7 +60,7 @@ final class BodyMotion {
         }
     }
 
-    void tail(float step2, float span, float time, float t, boolean sleeping, boolean replaceRoll) {
+    void tail(float step2, float span, float time, float t, boolean sleeping, boolean replaceRoll, int expression) {
         float amount = clamp(span, 0.0F, 1.0F);
         float idle = time * IDLE_STEP;
         float walk = step2 * WALK_SWING;
@@ -85,7 +86,27 @@ final class BodyMotion {
             this.tail3X += BoryaModel.sin(breath - 0.9F) * 2.5F * DEG * t;
             if (replaceRoll) this.tail3Z = 0;
             this.tail3Z += BoryaModel.sin(breath - 1.4F) * 1.5F * DEG * t;
+            dream(time, breath, expression);
         }
+    }
+
+    /** Gentle breathing between short running movements. A nightmare accelerates the paws and tail. */
+    private void dream(float time, float breath, int expression) {
+        boolean startled = expression == EarStyle.NIGHTMARE;
+        float phase = time * (startled ? 1.12F : 0.48F);
+        float pulse = Math.max(0F, BoryaModel.sin(breath * 0.65F));
+        float amount = startled ? 13F : expression == EarStyle.PET ? 6F : 2.8F * pulse * pulse;
+        float right = (1F + BoryaModel.sin(phase)) * amount;
+        float left = (1F + BoryaModel.sin(phase - 2.7F)) * amount;
+        float curl = 4F + BoryaModel.sin(breath) * 1.6F;
+        rightArmX = -(curl + right) * DEG;
+        leftArmX = -(curl + left) * DEG;
+        rightArmZ = -(1F + right * 0.25F) * DEG;
+        leftArmZ = (1F + left * 0.25F) * DEG;
+        rightLegX = -(1F + left * 0.68F) * DEG;
+        leftLegX = -(1F + right * 0.68F) * DEG;
+        tail2Z += BoryaModel.sin(phase - 1F) * amount * 0.55F * DEG;
+        tail3Z += BoryaModel.sin(phase - 1.8F) * amount * DEG;
     }
 
     private static float degrees(float amount, float idleDeg, float walkDeg) {

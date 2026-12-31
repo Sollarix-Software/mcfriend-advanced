@@ -7,3 +7,5 @@
 6. Sao cậu ở đây một mình thế? [нет других]
 7. Bò kìa! Mình thích bò lắm.
 8. Hay thật! Kết bạn với bò được không nhỉ? Nhưng thế thì chẳng ăn thịt nó được. Chán ghê.
+9. Mỗi con bò có hoa văn riêng à?
+10. Cho mình cốc sữa thì mình gãi tai cho.

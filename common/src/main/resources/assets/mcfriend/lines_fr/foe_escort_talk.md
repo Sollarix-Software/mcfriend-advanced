@@ -14,3 +14,5 @@
 12. Je suis plus calme avec toi. [взгляд радость] [тебе]
 13. C'est quoi ce bruissement ? [взгляд настороженный]
 14. C'est bien d'avoir un ami. [взгляд радость] [тебе]
+15. Marchons du même pas, ça fait moins de bruit. [взгляд настороженный] [тебе]
+16. C’est ton ombre ou la mienne ? [взгляд настороженный] [тебе]

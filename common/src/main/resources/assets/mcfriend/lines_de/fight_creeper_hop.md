@@ -14,3 +14,5 @@
 12. Absprung! [взгляд настороженный]
 13. Explodier ohne mich! [взгляд прищур]
 14. Au, heiß! [взгляд испуг]
+15. Es zischt, ich spring zurück! [взгляд настороженный]
+16. Schwanz, komm mit! [взгляд испуг]

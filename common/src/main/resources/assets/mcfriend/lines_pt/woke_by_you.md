@@ -51,3 +51,5 @@
 48. Lá se foi o melhor cochilo de todos. Tá, não era o melhor. [энергия 9-10]
 49. Descansei pra semana inteira. [энергия 9-10]
 50. Acordei! Cheio de energia! [энергия 9-10]
+51. Devolve-me o fim do sonho. [вена] [энергия 3-5]
+52. Está bem, já abri um olho. [энергия 9-10] [взгляд прищур]

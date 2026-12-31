@@ -16,3 +16,5 @@
 13. Giờ mình có cả xẻng dự phòng xịn rồi! Cái cũ cho cậu. [взгляд радость] [тебе]
 14. Lỡ cái của mình hỏng thì đã có cái của cậu. Cậu lấy cái dự phòng cũ nhé. [взгляд обычный] [тебе]
 15. Cảm ơn! Cái này mình để dành, cái cũ cho cậu. Cầm lấy này. [взгляд радость] [тебе]
+16. Mình để xẻng cậu cho làm dự phòng, cậu lấy cái cũ nhé. [взгляд обычный] [тебе]
+17. Bén hơn xẻng thứ hai của mình, cậu cầm cái cũ đi. [взгляд радость] [тебе]

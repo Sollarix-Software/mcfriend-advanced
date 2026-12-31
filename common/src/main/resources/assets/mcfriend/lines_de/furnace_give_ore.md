@@ -16,3 +16,5 @@
 13. Gib das Erz zurück, das wird mein Eisen. [взгляд недовольный] [тебе]
 14. Das ist übrigens mein Erz. Gib's zurück. [взгляд недовольный] [тебе]
 15. Hey! Das schmilzt noch! Leg's zurück. [взгляд недовольный] [тебе]
+16. He, jetzt verfeuer ich meinen Brennstoff umsonst! [взгляд злость] [голос злой] [тебе]
+17. Was soll ich ohne Erz schmelzen? [взгляд недовольный] [тебе]

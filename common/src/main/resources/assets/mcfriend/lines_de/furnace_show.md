@@ -16,3 +16,5 @@
 13. Zeig's mir, ich stell ihn hin. [взгляд обычный] [тебе]
 14. Gut, du bist der Boss. [взгляд радость] [тебе]
 15. Los, überrasch mich. [взгляд прищур] [тебе]
+16. Zeig mit der Pfote, wo er hin soll. [взгляд обычный] [тебе]
+17. So, ich schau genau hin. [взгляд прищур] [тебе]

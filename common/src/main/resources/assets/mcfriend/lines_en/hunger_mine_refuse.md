@@ -13,3 +13,5 @@
 10. don't wanna. [тебе]
 11. buzz off. i'm offended. [тебе]
 12. no way. not a step. [тебе]
+13. Follow you and lose my lunch again? [тебе]
+14. Give it back, then you can lead the way. [взгляд обида] [голос ворчит] [тебе]

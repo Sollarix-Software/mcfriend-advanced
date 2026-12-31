@@ -43,3 +43,5 @@
 41. Well then, miner's home is almost ready! [заброшенная шахта] [смотрит на вещи]
 42. Home's almost ready, portal's right there. Perfect! [взгляд радость] [разрушенный портал] [смотрит на вещи]
 43. Just don't go in the portal without me. They won't let me in anyway. [взгляд прищур] [разрушенный портал]
+44. I’m already picking my sleeping spot. [взгляд радость] [строит сам] [смотрит на вещи]
+45. A bit more and the echo will be gone. [пещера]

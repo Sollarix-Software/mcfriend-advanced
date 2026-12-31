@@ -10,3 +10,5 @@
 8. Phew, that was close. [взгляд удивление]
 9. Try again! [взгляд прищур]
 10. Barely dodged it! [взгляд испуг]
+11. I'm over here now! [взгляд прищур]
+12. Right between my whiskers! [взгляд удивление]

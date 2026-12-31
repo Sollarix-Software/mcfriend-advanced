@@ -8,3 +8,5 @@
 6. Vẹt. Hiếm khi thấy lắm.
 7. Không bánh quy cho hắn. Chắc chắn là không.
 8. Nó kêu lên một cách khó chịu. [взгляд прищур] [голос ворчит]
+9. Biết kêu meo meo không?
+10. Vẹt ơi, đừng nhại mình! [взгляд прищур] [голос ворчит]

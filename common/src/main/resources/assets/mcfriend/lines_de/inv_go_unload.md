@@ -16,3 +16,5 @@
 13. Hab einen ganzen Berg Zeug aufgesammelt. Ich bring's heim und komm zurück. [тебе]
 14. Inventar voll. Geht schnell, nur nach Hause und zurück. [тебе]
 15. Wohin damit? Ich spring kurz nach Hause und lad den Kram ab. [тебе]
+16. Zeit, die Beute heimzubringen. [тебе]
+17. Ich lad daheim ab und mach weiter. [тебе]

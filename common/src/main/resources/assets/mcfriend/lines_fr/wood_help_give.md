@@ -8,3 +8,5 @@
 5. Tiens. C'était sympa de bosser avec toi. [взгляд радость] [тебе]
 6. Tiens, j'ai coupé ça pendant que tu coupais. [взгляд обычный] [тебе]
 7. On est géniaux ! [взгляд радость] [тебе]
+8. Ajoute mes bûches aux tiennes. [взгляд обычный] [тебе]
+9. Regarde tout ce qu’on a coupé à deux ! [взгляд радость] [тебе]

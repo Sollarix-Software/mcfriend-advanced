@@ -9,3 +9,5 @@
 6. Plus rien ne pousse. Prends ce qu'il y a. [взгляд обычный] [тебе]
 7. La forêt est finie. Tiens. [взгляд грусть] [тебе]
 8. Tout ce qu'il y avait autour est ici. [взгляд обычный] [тебе]
+9. Tiens, il ne reste rien à couper. [взгляд обычный] [тебе]
+10. Même la dernière bûche du coin est là. [взгляд обычный] [тебе]

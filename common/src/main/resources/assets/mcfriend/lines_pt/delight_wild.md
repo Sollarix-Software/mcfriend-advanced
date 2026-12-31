@@ -2,3 +2,5 @@
 1. Achei uma planta selvagem.
 2. Olha, cresceu sozinha!
 3. Tem uma planta selvagem aqui. Vamos ver?
+4. Quem plantou essas verduras aqui?
+5. Uma horta selvagem sem hortelão!

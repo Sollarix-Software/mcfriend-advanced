@@ -7,3 +7,5 @@
 4. Me achou! Toma. [взгляд радость] [тебе]
 5. Pega. Daqui eu não saio. [взгляд недовольный] [тебе]
 6. Aqui a lenha. Por acaso você tem um guarda-chuva? [взгляд вопрос] [тебе]
+7. Vem pegar a madeira aqui no abrigo. [взгляд обычный] [тебе]
+8. Toma, protegi os troncos da chuva. [взгляд радость] [тебе]

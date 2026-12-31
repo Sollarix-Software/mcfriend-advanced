@@ -11,3 +11,5 @@
 8. Okay. Wie viel ich auch gehackt hab, alles deins. [взгляд радость] [тебе]
 9. Stopp heißt Stopp. [взгляд прищур] [тебе]
 10. Na gut. Der Baum kann warten. [взгляд обычный] [тебе]
+11. Verstanden, Schluss mit der Holzfällerei. [взгляд прищур] [тебе]
+12. Ich pack die Stämme ein und komm zu dir! [взгляд радость] [тебе]

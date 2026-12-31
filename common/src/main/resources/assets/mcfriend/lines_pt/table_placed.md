@@ -16,3 +16,5 @@
 13. Temos bancada de trabalho! [взгляд радость] [тебе]
 14. Pronto. Não tá atrapalhando? [взгляд вопрос] [тебе]
 15. Coloquei. Ficou bonito. [взгляд радость] [тебе]
+16. Bancada no lugar, já podemos trabalhar. [тебе]
+17. A bancada já tem o seu canto. [тебе] [взгляд радость]

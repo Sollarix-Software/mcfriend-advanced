@@ -20,3 +20,5 @@
 37. Abrigo! Bem ali!
 38. Só mais um pouquinho!
 40. Não me rendo molhado!
+41. Corrida contra as gotas!
+42. Abre caminho pro gato molhado! [тебе]

@@ -16,3 +16,5 @@
 13. Wirfst du mir Bruchstein rüber? Ich bin's wert. [взгляд обычный] [тебе]
 14. Ich könnte Stein gebrauchen. Hast du welchen? [взгляд обычный] [тебе]
 15. Teilst du etwas Stein? Ich brauch nur ein bisschen. [взгляд обычный] [тебе]
+16. Bruchstein zum Basteln übrig? [тебе] [взгляд вопрос]
+17. Mein Bruchsteinfach ist leer. [тебе]

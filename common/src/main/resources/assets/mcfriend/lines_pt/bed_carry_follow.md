@@ -10,3 +10,5 @@
 7. Eu te alcanço! Só preciso guardar a cama. [тебе]
 8. Primeiro a cama, depois a aventura. [тебе]
 9. Não vai longe! Tô indo com a cama. [тебе]
+10. Devagar, a cama não tem patinhas! [тебе]
+11. Primeiro ajeito a cama, depois te sigo. [тебе]

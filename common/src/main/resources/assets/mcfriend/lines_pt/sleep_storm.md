@@ -12,3 +12,5 @@
 9. A gente acorda e a tempestade já passou. Não seria ótimo?
 10. Tenha um bom... dia? É, você entendeu [тебе]
 11. Tá, tô deitando.
+12. Vamos dormir até passar a trovoada. [тебе]
+13. Vou esconder as orelhas debaixo da almofada.

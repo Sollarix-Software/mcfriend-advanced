@@ -9,3 +9,5 @@
 6. Don't lose me, getting logs. [взгляд радость] [тебе]
 7. Plenty of trees there. Be right back. [взгляд радость] [тебе]
 8. Darting over there. Logs on me! [взгляд радость] [тебе]
+9. I’ll run over to those trees there. [взгляд обычный] [тебе]
+10. Looks like a bit of a run for those logs! [взгляд радость] [тебе]

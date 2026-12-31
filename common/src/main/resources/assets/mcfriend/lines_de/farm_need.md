@@ -6,3 +6,5 @@
 3. Hier ist nichts reif, und Samen zum Pflanzen hab ich auch nicht. [тебе]
 4. Meine Tasche ist leer, und in den Truhen hab ich keine Samen gesehen. [тебе]
 5. Wirf mir Samen oder eine Hacke rüber, und ich mach gleich mit dem Feld weiter! [взгляд радость] [тебе]
+6. Mit Krallen komme ich nicht weit, ich brauche eine Hacke. [тебе]
+7. Hast du Saatgut für die leeren Reihen? [тебе]

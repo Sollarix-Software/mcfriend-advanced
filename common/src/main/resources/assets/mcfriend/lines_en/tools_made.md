@@ -31,3 +31,5 @@
 28. Now I've got {item}. Handy. [взгляд обычный] [тебе]
 29. Turned out alright: {item}. [взгляд обычный] [тебе]
 30. Still got powder: {item}! [взгляд прищур] [тебе]
+31. Fresh from my paws — {item}! [взгляд радость] [тебе]
+32. My latest creation — {item}! [взгляд радость] [тебе]

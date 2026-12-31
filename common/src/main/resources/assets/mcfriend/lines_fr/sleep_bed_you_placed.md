@@ -16,3 +16,5 @@
 13. T'as pensé à moi ! Merci ! [тебе]
 14. Merci ! Mais t'éloigne pas trop. [тебе]
 15. Je me repose et je retourne au travail. Merci ! [тебе]
+16. Pile à ma taille, merci ! [тебе]
+17. Même ma queue tient dessus ! [тебе]

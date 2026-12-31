@@ -16,3 +16,5 @@
 13. Mmm… mình ngủ lâu chưa? [тебе] [взгляд вопрос] [голос вопрос]
 14. Cảm ơn cậu đã cho mình giường! Ngủ ngon thật. [тебе]
 15. Lại tràn đầy năng lượng rồi! [тебе]
+16. Mở mắt ra là thấy cậu! [тебе]
+17. Có cậu bên cạnh tớ ngủ ngon hơn. [тебе]

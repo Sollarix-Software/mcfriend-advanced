@@ -11,3 +11,5 @@
 8. Regarde-moi ça, tout un bâtiment sous terre ! [впервые]
 9. Regarde ces beaux pots ! [тебе] [впервые] [взгляд радость] [голос радость]
 10. Quel endroit bizarre... [впервые] [взгляд настороженный]
+11. Qui a fait briller tout ce cuivre ? [впервые]
+12. C’est ici qu’on teste notre courage ? [впервые] [взгляд вопрос] [голос вопрос]

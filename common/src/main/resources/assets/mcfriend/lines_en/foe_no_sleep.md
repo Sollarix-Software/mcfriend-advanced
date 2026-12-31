@@ -8,3 +8,5 @@
 6. Let them leave first. [взгляд недовольный]
 7. Sleep with monsters nearby? No thanks. [взгляд злость]
 8. Can't lie down. Too scared. [взгляд грусть]
+9. I'm counting monsters instead of sheep. [взгляд недовольный]
+10. What if they sneak up when I close my eyes? [взгляд настороженный]

@@ -16,3 +16,5 @@
 13. Caught it! Thanks. [взгляд радость] [тебе]
 14. Thanks! Now I'll get it done faster. [взгляд радость] [тебе]
 15. Whoa, for me? Thanks a lot! [взгляд удивление] [тебе]
+16. There’s my handle material, thanks! [тебе] [взгляд радость]
+17. You saved me a whole forest trip! [тебе] [взгляд радость]

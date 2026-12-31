@@ -9,3 +9,5 @@
 6. No more trees. I'll wait while you finish up. [взгляд обычный] [тебе]
 7. Logs are on me. You finish, I'll wait. [взгляд радость] [тебе]
 8. You finish up, then I'll give you what I chopped. [взгляд обычный] [тебе]
+9. My side’s done, take your time. [взгляд обычный] [тебе]
+10. I’ll shake off the wood chips while you chop. [взгляд радость] [тебе]

@@ -9,3 +9,5 @@
 6. Sombre et étouffant ! J'aime pas ici !
 7. Kof-kof ! Il me faut de l'air !
 8. À l'aide, je suis dans la pierre !
+9. J’ai le museau coincé !
+10. Casse le bloc, je suis dessous ! [тебе]

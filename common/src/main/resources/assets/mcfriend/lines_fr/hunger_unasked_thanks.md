@@ -16,3 +16,5 @@
 13. Je le prends, merci ! Je resterai pas affamé. [тебе]
 14. Merci ! Pratique pour la route. [тебе]
 15. Ça, c'est un ami ! Merci pour la nourriture. [тебе]
+16. Comment t’as deviné que j’avais faim ? [тебе]
+17. C’est pour mon goûter, ça ? [тебе]

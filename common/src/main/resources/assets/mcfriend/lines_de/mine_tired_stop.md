@@ -16,3 +16,5 @@
 13. Graben ist so anstrengend... [тебе]
 14. Das war's, die Pfoten machen schlapp. [тебе]
 15. Ein Nickerchen wär gut... Keinen Block mehr. [тебе]
+16. Ich bin platt, schaffst du den Rest? [тебе]
+17. Für einen Schlag reicht's nicht mehr. [тебе]

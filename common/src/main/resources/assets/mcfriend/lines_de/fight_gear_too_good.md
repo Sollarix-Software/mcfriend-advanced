@@ -44,3 +44,5 @@
 42. Wie versteckt man sich überhaupt dahinter? [взгляд вопрос] [тебе] [щит]
 43. Schwer. Ich weiß noch nicht, wie. [взгляд вопрос] [тебе] [щит]
 44. Erst lern ich's, dann nehm ich ihn. [взгляд вопрос] [тебе] [щит]
+45. Meine Pfote zittert schon beim Halten. [взгляд обычный] [тебе] [железный]
+46. Zeigst du mir, wie ich über den Schild gucke? [взгляд вопрос] [тебе] [щит]

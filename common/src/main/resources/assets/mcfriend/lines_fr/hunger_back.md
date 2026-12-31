@@ -16,3 +16,5 @@
 13. Me voilà. C'est quoi le plan ? [тебе] [взгляд вопрос] [голос вопрос]
 14. Rassasié. Merci d'avoir attendu. [тебе]
 15. Bon. Je suis de retour en action. [тебе]
+16. Me revoilà avec un déjeuner de plus dans le ventre. [тебе]
+17. Je te suis à nouveau, au pas du chat repu. [тебе]

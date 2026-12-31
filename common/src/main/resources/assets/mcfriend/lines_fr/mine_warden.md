@@ -9,3 +9,5 @@
 6. Il est énorme... Sortons d'ici ! [тебе]
 7. Allez, on y va ! [тебе]
 8. J'ai peur, sortons d'ici ! [тебе]
+9. Il va nous repérer au bruit, chut ! [тебе]
+10. Recule avant qu’il nous flaire ! [тебе]

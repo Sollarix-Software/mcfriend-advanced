@@ -11,3 +11,5 @@
 8. Lauf ja nicht weg, verstanden? [тебе] [впервые]
 9. Huch, ist das gruselig... [впервые]
 10. Ich hab das Gefühl, wir sollten nicht hier sein. [тебе] [впервые]
+11. Hier ist sogar Schnurren laut. [впервые]
+12. Ich glaub, der Boden hört uns. [впервые]

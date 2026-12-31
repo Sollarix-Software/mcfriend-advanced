@@ -16,3 +16,5 @@
 13. Não cabe mais nada aqui. Toma. [взгляд обычный] [тебе]
 14. Valeu, mas eu mal tô carregando tudo do jeito que tá. Toma. [взгляд обычный] [тебе]
 15. Sem espaço, senão eu pegava. Toma. [взгляд радость] [тебе]
+16. Não cabe nem um bigode, pega de volta. [взгляд грусть] [тебе]
+17. Se eu pegar isso, minha sacola estoura! [взгляд удивление] [тебе]

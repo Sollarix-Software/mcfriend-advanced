@@ -10,3 +10,5 @@
 8. I'll just stand here quietly. [взгляд настороженный]
 9. Don't move, I'm right behind you! [взгляд испуг] [тебе]
 10. Not scared with you around. Well, mostly. [взгляд не испугался] [тебе]
+11. I'm right on your heels! [взгляд испуг] [тебе]
+12. Don't move, you're my cover! [взгляд испуг] [тебе]

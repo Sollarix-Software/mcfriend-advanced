@@ -21,3 +21,5 @@
 18. That's it. Bye, fluffiness.
 19. Rain started, and no one bought me an umbrella. [тебе]
 20. Damn. [пауза 1] Wet.
+21. First drop right on my nose!
+22. So much for grooming myself just now.

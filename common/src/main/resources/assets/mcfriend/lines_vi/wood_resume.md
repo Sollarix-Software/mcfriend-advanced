@@ -10,3 +10,5 @@
 7. Nới lỏng. Bây giờ - hoàn thành công việc. [взгляд радость]
 8. Mình nhớ đống củi. [взгляд обычный]
 9. Chào buổi sáng! Hãy tiếp tục đi. [взгляд радость]
+10. Cầm rìu lên làm tiếp! [взгляд радость]
+11. Chân hết mỏi rồi, đi chặt củi tiếp. [взгляд обычный]

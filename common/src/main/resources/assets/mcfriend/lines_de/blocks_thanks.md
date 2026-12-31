@@ -16,3 +16,5 @@
 13. Danke! Mit Blöcken bleib ich nicht stecken. [тебе]
 14. Danke! Hast mir Zeit gespart. [тебе]
 15. Danke! Jetzt komm ich auch den Hügel da hoch. [тебе]
+16. Danke, weniger Arbeit für meine Pfoten! [тебе]
+17. Daraus wird eine feine kleine Brücke! [тебе]

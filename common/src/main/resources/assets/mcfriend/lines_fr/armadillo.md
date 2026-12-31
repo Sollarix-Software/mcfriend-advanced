@@ -7,3 +7,5 @@
 6. Cool. Le petit bougre.
 7. Il a peur et se roule en boule.
 8. Ses écailles sont géniales.
+9. Il cache son nez où ?
+10. Moi, quand je me roule en boule, ma queue dépasse.

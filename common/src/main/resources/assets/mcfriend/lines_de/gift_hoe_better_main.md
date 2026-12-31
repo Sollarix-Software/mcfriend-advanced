@@ -16,3 +16,5 @@
 13. Das ist mal ein Geschenk! Die ist im Einsatz, meine in Reserve. [взгляд радость] [тебе]
 14. Besser als meine! Da würde jede Bäuerin neidisch werden. [взгляд радость] [тебе]
 15. Danke! Jetzt hab ich eine Hacke, die wirklich was taugt. [взгляд радость] [тебе]
+16. Die Hacke will ja von selbst ins Beet! [взгляд радость] [тебе]
+17. Meine leg ich weg, die hier liegt besser in der Pfote. [взгляд обычный] [тебе]

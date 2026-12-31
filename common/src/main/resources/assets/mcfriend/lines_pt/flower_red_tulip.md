@@ -11,3 +11,5 @@
 58. Valeu! Você tem olho bom pra flores. [взгляд радость] [тебе]
 59. Você é demais! Valeu! [взгляд радость] [тебе]
 60. Fico olhando pra ela e sorrindo que nem bobo. [взгляд радость] [тебе]
+61. Uma cereja madura no cabinho! [взгляд радость] [тебе]
+62. Olha como as pétalas brilham na luz! [взгляд удивление] [тебе]

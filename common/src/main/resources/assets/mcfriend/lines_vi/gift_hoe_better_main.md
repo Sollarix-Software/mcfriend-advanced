@@ -16,3 +16,5 @@
 13. Quà tuyệt quá! Mình sẽ dùng cái này, còn cái cũ thì để dự phòng. [взгляд радость] [тебе]
 14. Tốt hơn cái của mình! Cô chủ cũ mà thấy chắc sẽ ghen tị lắm. [взгляд радость] [тебе]
 15. Cảm ơn nhé! Giờ mình có cái cuốc đúng ý rồi. [взгляд радость] [тебе]
+16. Cái cuốc này nóng lòng muốn xới đất rồi! [взгляд радость] [тебе]
+17. Cất cuốc cũ thôi, cái này thuận tay hơn. [взгляд обычный] [тебе]

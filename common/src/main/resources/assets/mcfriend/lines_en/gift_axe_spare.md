@@ -15,3 +15,5 @@
 12. You gave me another axe? Thanks, taking it for a rainy day. [взгляд вопрос] [тебе]
 13. A spare axe, look at that! Thanks. [взгляд радость] [тебе]
 14. Thanks! When mine breaks, I'm taking yours. [взгляд обычный] [тебе]
+15. I’ll save it for a really thick oak. [взгляд радость] [тебе]
+16. No running home for another axe now. [взгляд радость] [тебе]

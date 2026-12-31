@@ -13,3 +13,5 @@
 10. Mèo không bơi. Đặc biệt là những con kiệt sức.
 11. Nếu mình chết đuối, đó là lỗi của cậu. [тебе]
 12. Chờ chút… Chỉ vừa đủ giữ…
+13. Chân hết sức bơi rồi, kéo tớ lên! [взгляд страх]
+14. Tớ không tự bơi vào bờ nổi! [взгляд страх]

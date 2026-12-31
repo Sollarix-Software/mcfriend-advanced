@@ -16,3 +16,5 @@
 13. Cảm ơn! Thêm nữa à? Không đủ cho lò nung. [взгляд вопрос] [голос вопрос] [тебе]
 14. Cảm ơn. Cái này không đủ cho lò nung. [взгляд обычный] [тебе]
 15. Cảm ơn! Thêm đá cuội và tụi mình sẽ có một lò nung. [взгляд радость] [голос радость] [тебе]
+16. Cảm ơn, nhưng vẫn chưa đủ tám viên. [взгляд обычный] [тебе]
+17. Còn chút nào cho lò của mình không? [взгляд вопрос] [тебе]

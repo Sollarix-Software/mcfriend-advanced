@@ -10,3 +10,5 @@
 6. Non ! Non !
 7. Je déteste les abeilles !
 8. Chut ! Chut !
+9. JE NE SUIS PAS UNE FLEUR ! [пятится]
+10. Range ton dard, j’ai pas touché au miel !

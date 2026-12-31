@@ -43,3 +43,5 @@
 41. Eh bien, la maison du mineur est presque prête ! [заброшенная шахта] [смотрит на вещи]
 42. La maison est presque prête, le portail est juste là. Parfait ! [взгляд радость] [разрушенный портал] [смотрит на вещи]
 43. Surtout, entre pas dans le portail sans moi. De toute façon, ils me laisseront pas entrer. [взгляд прищур] [разрушенный портал]
+44. Je choisis déjà mon coin pour dormir. [взгляд радость] [строит сам] [смотрит на вещи]
+45. Encore un peu et fini l’écho. [пещера]

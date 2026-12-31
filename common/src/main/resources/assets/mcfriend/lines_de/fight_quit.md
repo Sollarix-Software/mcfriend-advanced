@@ -15,3 +15,5 @@
 13. Ein andermal! [взгляд испуг]
 14. Unentschieden! Unentschieden! [взгляд испуг]
 15. Das war eine blöde Idee! [взгляд испуг]
+16. Mein Bein knickt ein, ich bin weg! [взгляд испуг] [ранен]
+17. Wo kommt ihr bloß alle her? [взгляд недовольный] [ещё]

@@ -13,3 +13,5 @@
 10. You took my stuff, and I get you wood? No way. [взгляд злость] [тебе]
 11. Chop it yourself. I'm busy: being offended. [взгляд прищур] [тебе]
 12. No logs till you apologize. [взгляд обида] [тебе]
+13. Get your firewood out of my furnace too! [взгляд злость] [тебе]
+14. Axe is resting, I’m still sulking. [взгляд обида] [тебе]

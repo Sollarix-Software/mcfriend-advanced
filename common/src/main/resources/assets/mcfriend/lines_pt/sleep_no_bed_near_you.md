@@ -16,3 +16,5 @@
 13. Eu não durmo no chão. Preciso de cama. [тебе] [взгляд недовольный] [голос ворчит]
 14. Noite... Eu também queria uma cama. [тебе]
 15. Eu também preciso de cama. Vai fazer uma? [тебе] [взгляд вопрос] [голос вопрос]
+16. Pões outra cama ao lado? [тебе] [взгляд вопрос]
+17. Só me sobrou o chão. [тебе]

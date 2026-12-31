@@ -18,7 +18,7 @@ final class FriendshipCare {
 
     static UUID ownerId(BoryaEntity who) {
         if (who == null) return null;
-        UUID personal = who.ownerId().orElse(null);
+        UUID personal = net.donila.friend.entity.SharedAccess.owner(who);
         HomeMemory.Home home = personal == null ? who.home().home() : null;
         return chooseOwner(personal, home == null ? null : home.whose(), () -> FriendshipOwner.nearestId(who, 64.0));
     }
@@ -29,7 +29,7 @@ final class FriendshipCare {
 
     static UUID deathOwner(BoryaEntity who, UUID last) {
         HomeMemory.Home home = who.home().home();
-        return chooseOwner(who.ownerId().orElse(null), home == null ? null : home.whose(), () -> last);
+        return chooseOwner(net.donila.friend.entity.SharedAccess.owner(who), home == null ? null : home.whose(), () -> last);
     }
 
     static void recovered(BoryaEntity who, FriendshipView view, UUID owner, boolean returned) {

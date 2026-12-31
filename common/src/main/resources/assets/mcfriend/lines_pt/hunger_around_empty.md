@@ -15,3 +15,5 @@
 12. Ninguém por perto. Tô morrendo de fome. [тебе] [взгляд грусть] [голос ворчит]
 13. Andei e andei, não achei nada. [тебе] [взгляд грусть] [голос ворчит]
 14. Tá, eu desisto. Me dá comida, por favor. [тебе]
+15. Só tem capim aqui, tem um lanchinho? [тебе]
+16. Todo mundo se escondeu, vai alimentar o caçador? [тебе] [взгляд грусть]

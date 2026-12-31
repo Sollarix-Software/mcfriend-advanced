@@ -7,3 +7,5 @@
 4. Oje, so grün und glitschig! [впервые]
 5. Ein Schleim! Nur nicht an mir kleben bleiben! [впервые] [взгляд страх]
 6. Lustiger kleiner Hüpfer! Aber gemein. [впервые]
+7. Der Würfel wackelt wie Wackelpudding! [впервые]
+8. Steckt da noch ein Würfel drin? [впервые]

@@ -16,3 +16,5 @@
 13. Entra e sai: pega a comida dos aldeões e volta pra casa.
 14. Quietinho... os aldeões não vão perceber se eu pegar um pouco de comida.
 15. Puxa, olha só pra mim: roubando comida de aldeões.
+16. Pode se servir, Borya, sem cerimônia.
+17. Aldeão, posso te pagar em peixe depois?

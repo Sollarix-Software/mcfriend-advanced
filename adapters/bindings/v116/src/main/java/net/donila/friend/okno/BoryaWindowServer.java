@@ -37,7 +37,9 @@ public final class BoryaWindowServer {
     }
 
     static void opens2(ServerPlayerEntity player) {
-        WindowSync.open(new Viewer(player, Platform.get()::sendToPlayer));
+        if (!net.donila.friend.wheel.Wheel.guestProfile(player)) {
+            WindowSync.open(new Viewer(player, Platform.get()::sendToPlayer));
+        }
     }
 
     static final class Viewer {
@@ -51,6 +53,10 @@ public final class BoryaWindowServer {
 
         void send(net.donila.friend.net.CustomPayload packet) { output.accept(player, packet); }
         WorldAroundBorya.Sent sent(BoryaWindow window) { return window.sent; }
+        boolean mayWatch(BoryaEntity who) {
+            return net.donila.friend.entity.SharedAccess.orders(who, player.getUuid())
+                && !net.donila.friend.task.Pastimes.hidden(who, player);
+        }
         boolean valid(BoryaWindow window) { return window.canUse(player); }
         BoryaWindow window() {
             return player.currentScreenHandler instanceof BoryaWindow ? (BoryaWindow)player.currentScreenHandler : null;
@@ -63,7 +69,9 @@ public final class BoryaWindowServer {
         }
         void history(BoryaEntity borya) {
             NbtCompound snapshot = new NbtCompound();
-            snapshot.put("entries", borya.bubble().historySnapshot());
+            snapshot.put("entries", borya.bubble().historyFor(player.getUuid()));
+            net.donila.friend.entity.LivingSocial.profile(borya, player.getUuid(),
+                new net.donila.friend.platform.CompanionTag(snapshot));
             send(new SpeechHistoryPacket(snapshot));
         }
     }

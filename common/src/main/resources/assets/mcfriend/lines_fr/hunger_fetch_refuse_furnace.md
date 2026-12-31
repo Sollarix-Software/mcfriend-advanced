@@ -16,3 +16,5 @@
 13. J'ai pas envie. Je suis blessé. [взгляд обида] [тебе]
 14. Non. Va le chercher toi-même. [взгляд обида] [тебе]
 15. Plus tard. Là, je suis fâché contre toi. [взгляд обида] [тебе]
+16. Fouille mon four, t’as l’habitude. [взгляд прищур] [тебе]
+17. On règle d’abord cette histoire de four. [взгляд обида] [тебе]

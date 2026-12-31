@@ -2,3 +2,5 @@
 1. Oh, monte le son ! Mon passage préféré arrive.
 2. Oh, c’est celle-là ! Laisse le disque, le meilleur passage arrive.
 3. Je la connais ! Au prochain passage, mes pattes vont danser toutes seules.
+4. Je l’ai reconnue dès la première note !
+5. Tu le remets quand c’est fini ?

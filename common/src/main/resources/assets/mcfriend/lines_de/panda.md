@@ -7,3 +7,5 @@
 6. Junge oder Mädchen?
 7. Mögen die Fisch? Das sind doch Bären, oder?
 8. Traurige Augen.
+9. Das Bambusknacken hört man meilenweit.
+10. Der Panda hat schon den Schlafanzug an.

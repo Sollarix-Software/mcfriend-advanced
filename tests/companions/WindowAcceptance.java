@@ -20,6 +20,17 @@ public final class WindowAcceptance {
         state.historyRows(2);
         if (state.rowY(0) != 34) throw new AssertionError("shorter history");
 
+        for (int tab = 1; tab < 4; tab++) {
+            double x = state.x0 + WindowSession.start(tab) * state.k;
+            double y = state.y0 + 218 * state.k;
+            if (!state.click(x - 0.25, y, true) || state.tab != tab - 1) {
+                throw new AssertionError("left of tab boundary " + tab);
+            }
+            if (!state.click(x, y, true) || state.tab != tab || !state.historyOpen || state.count(10) != 0) {
+                throw new AssertionError("profile tab / speech isolation " + tab);
+            }
+            if (!state.click(x, y, true) || state.historyOpen) throw new AssertionError("close profile");
+        }
         int[] sounds = new int[2];
         for (int i = 0; i <= 400; i++) {
             double elapsed = state.moment(100 + i, () -> sounds[0]++, () -> sounds[1]++);

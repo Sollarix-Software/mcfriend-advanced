@@ -16,3 +16,5 @@
 13. Troca? Eu dou a velha, você dá a nova. Toma. [взгляд вопрос] [тебе]
 14. Valeu! Essa vai pra reserva, a velha é sua. [взгляд радость] [тебе]
 15. Melhor que minha reserva! Fica com a velha, duas pra mim já bastam. [взгляд радость] [тебе]
+16. Leva minha reserva, essa tá com a ponta melhor. [взгляд обычный] [тебе]
+17. A sua vai durar mais, toma minha segunda picareta. [взгляд радость] [тебе]

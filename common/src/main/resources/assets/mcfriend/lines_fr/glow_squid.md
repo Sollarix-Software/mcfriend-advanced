@@ -7,3 +7,5 @@
 6. Tu crois qu'il est radioactif ?
 7. Son encre brille aussi ?
 8. Comme une lanterne. Mais qui nage.
+9. Il a des étoiles sur les flancs !
+10. Comment il s’éteint pour dormir ?

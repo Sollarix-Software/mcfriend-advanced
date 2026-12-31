@@ -9,3 +9,5 @@
 6. Plus d'air ! Vite, en haut !
 7. Je suis un chat, pas un poisson !
 8. Je déteste l'eau. Encore plus maintenant.
+9. Vite, à la surface !
+10. Ma dernière bulle a éclaté !

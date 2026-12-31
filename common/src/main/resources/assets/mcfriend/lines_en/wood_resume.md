@@ -10,3 +10,5 @@
 7. Rested up. Now — finish the job. [взгляд радость]
 8. I remember the firewood. [взгляд обычный]
 9. Morning! Let's keep going. [взгляд радость]
+10. Back to the axe! [взгляд радость]
+11. Paws rested, back to chopping. [взгляд обычный]

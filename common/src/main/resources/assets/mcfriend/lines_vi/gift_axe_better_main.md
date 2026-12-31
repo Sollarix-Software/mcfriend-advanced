@@ -16,3 +16,5 @@
 13. Quà tuyệt quá! Mình sẽ dùng cái này, còn cái cũ thì để dự phòng. [взгляд радость] [тебе]
 14. Tốt hơn cái của mình! Giờ thì chẳng cây nào trụ nổi nữa. [взгляд радость] [тебе]
 15. Cảm ơn nhé! Giờ mình có cái rìu đúng ý rồi. [взгляд радость] [тебе]
+16. Rìu này bổ ngập vào gỗ luôn! [взгляд радость] [тебе]
+17. So với cây này, rìu mình cùn hẳn. [взгляд удивление] [тебе]

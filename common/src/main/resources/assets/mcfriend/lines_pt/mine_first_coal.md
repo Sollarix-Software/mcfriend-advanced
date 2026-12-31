@@ -15,3 +15,5 @@
 12. Uau, eu consegui mesmo! [взгляд удивление]
 13. De novo! Quero cavar mais!
 14. O primeiro já foi! Vem mais!
+15. Consegui carvão e um nariz preto!
+16. A primeira tocha vai ser do meu carvão.

@@ -15,3 +15,5 @@
 12. Não me apressa, tô brincando! [тебе]
 13. Esse cristal é o mais alto!
 14. Dlin! Gosto desse som.
+15. A pata esquerda faz um som mais claro.
+16. Agora vou tocar com o rabo!

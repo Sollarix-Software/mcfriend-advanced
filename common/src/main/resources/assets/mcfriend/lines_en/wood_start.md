@@ -20,3 +20,5 @@
 17. No problem! [взгляд обычный] [тебе]
 18. Aye aye, chopping! [взгляд обычный] [тебе]
 19. Be there in a sec. [взгляд обычный] [тебе]
+20. Make room for some logs! [взгляд радость] [тебе]
+21. I'll pick a nice thick trunk. [взгляд прищур] [тебе]

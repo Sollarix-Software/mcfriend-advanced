@@ -16,3 +16,5 @@
 13. Ich spür die Hitze. Das Erz lass ich in Ruhe. [тебе]
 14. Da ist Lava, direkt hinter dem Erz. Mach ich nicht. [тебе] [взгляд страх]
 15. Die Besitzerin hat's mir beigebracht: warmer Stein heißt Lava in der Nähe. [тебе]
+16. Hau ich das Erz raus, strömt hier Lava rein! [тебе] [взгляд испуг]
+17. {ore} {where} hält die Lava noch zurück. [тебе]

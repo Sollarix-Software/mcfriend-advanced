@@ -14,3 +14,5 @@
 11. Merci ! Je me sens plus en sécurité avec une pioche. [взгляд обычный] [тебе]
 12. Tu m'as donné une pioche ? Merci ! [взгляд вопрос] [тебе]
 13. Une pioche ! Ça, c'est une idée lumineuse. [взгляд радость] [тебе]
+14. Merci, la pierre abîme les griffes. [взгляд радость] [тебе]
+15. Tu l’entends tinter ? [взгляд удивление] [тебе]

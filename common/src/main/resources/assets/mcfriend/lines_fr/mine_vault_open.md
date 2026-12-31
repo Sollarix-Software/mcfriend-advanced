@@ -6,3 +6,5 @@
 3. La clé a marché ! [тебе]
 4. Nos efforts ont payé ! [тебе]
 5. On a réussi ! [тебе]
+6. La clé est la bonne ! [тебе]
+7. J’ai entendu le déclic de la serrure ! [тебе]

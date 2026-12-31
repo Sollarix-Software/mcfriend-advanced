@@ -11,3 +11,5 @@
 108. Valeu! Gostei muito. [взгляд радость] [тебе]
 109. Você sabe como me animar. [взгляд прищур] [голос спокойно] [тебе]
 110. Agora eu tenho uma centáurea! [взгляд радость] [тебе] [первый такой]
+111. As pétalas da centáurea têm dentinhos! [взгляд удивление] [тебе]
+112. Com esse azul eu pintava um rio inteiro. [взгляд радость] [тебе]

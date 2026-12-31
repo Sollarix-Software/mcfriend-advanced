@@ -57,3 +57,5 @@
 40. Meio perigoso morar aqui, não acha? [заброшенная шахта] [смотрит на вещи]
 41. Bom lugar pra uma casa. E um portal bem do lado! [разрушенный портал] [смотрит на вещи]
 42. [взгляд прищур] [голос ворчит] A gente vai morar do lado de um portal do Nether quebrado?! [взгляд радость] [голос спокойно] DEMAIS! [разрушенный портал] [смотрит на вещи]
+43. Vai guardar um cantinho pra mim? [строит сам] [смотрит на вещи]
+44. Será que somos os primeiros moradores daqui? [взгляд настороженный] [пещера]

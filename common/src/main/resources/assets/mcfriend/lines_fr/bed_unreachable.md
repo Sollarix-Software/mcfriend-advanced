@@ -12,3 +12,5 @@
 9. Bon. Je dormirai ailleurs.
 10. Mon lit est derrière un mur. Génial.
 11. Tu me fais un chemin jusqu'au lit, s'il te plaît ? [тебе]
+12. Je vois mon lit, mais pas de passage.
+13. Tu me dégages un chemin vers l’oreiller ? [тебе]

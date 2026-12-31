@@ -16,3 +16,5 @@
 13. Cái rìu thứ ba thì thừa rồi. Cậu giữ đi, sẽ có lúc cần đấy. [взгляд обычный] [тебе]
 14. Cậu cho mình thêm rìu nữa à? Mình có hai cái rồi. Cậu cầm lấy nhé. [взгляд вопрос] [тебе]
 15. Mình đủ rìu rồi! Cái này cậu giữ đi. [взгляд радость] [тебе]
+16. Rìu thứ ba chắc phải dùng đuôi cầm. [взгляд прищур] [тебе]
+17. Cầm cây này đốn gỗ cùng mình nhé! [взгляд радость] [тебе]

@@ -7,3 +7,5 @@
 6. What are you doing here all alone? [нет других]
 7. Cow! I love cows.
 8. Interesting! Can you even make friends with a cow? But then you couldn't eat her. dang.
+9. Does every cow have its own pattern?
+10. An ear scratch for a mug of milk.

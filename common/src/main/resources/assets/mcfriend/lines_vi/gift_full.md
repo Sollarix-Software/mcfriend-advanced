@@ -16,3 +16,5 @@
 13. Không còn gì khác vừa trong này. Đây. [взгляд обычный] [тебе]
 14. Cảm ơn, nhưng mình hầu như không mang theo mọi thứ. Đây. [взгляд обычный] [тебе]
 15. Không có chỗ trống, nếu không mình sẽ lấy nó. Đây. [взгляд радость] [тебе]
+16. Một sợi râu cũng chẳng nhét vừa, cậu lấy lại nhé. [взгляд грусть] [тебе]
+17. Nhận thêm là bục túi mất! [взгляд удивление] [тебе]

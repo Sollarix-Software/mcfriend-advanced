@@ -16,3 +16,5 @@
 13. Brought food. Take it. [тебе]
 14. Here. Now we won't starve. [тебе]
 15. Here, it's raw, but it's food. [сырое] [тебе] [взгляд обычный] [голос спокойно]
+16. Dinner delivered right to your paws! [тебе]
+17. Just cook it first. [сырое] [тебе]

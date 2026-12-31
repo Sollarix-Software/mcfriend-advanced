@@ -11,3 +11,5 @@
 187. Just don't prick yourself! [взгляд радость] [тебе]
 188. Smell these things! [взгляд радость] [тебе]
 189. Now I've got roses! [взгляд радость] [тебе] [первый такой]
+190. Do I grab the stem or go straight for the thorns? [взгляд прищур] [тебе]
+191. The whole bush just for me? [взгляд удивление] [тебе]

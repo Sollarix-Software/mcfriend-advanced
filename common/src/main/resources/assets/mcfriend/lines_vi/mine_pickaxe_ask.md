@@ -16,3 +16,5 @@
 13. Cần cuốc chim… Cậu đang làm à? [тебе]
 14. Thiếu cuốc chim thì mình chẳng làm gì được. Có cái mới không? [тебе]
 15. Cuốc chim cũ cũng được mà, nhỉ? [тебе]
+16. Cậu có cuốc chim dự phòng không? [тебе]
+17. Dùng móng lâu lắm, cho mình mượn cuốc chim nhé? [тебе]

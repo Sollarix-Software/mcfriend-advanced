@@ -9,3 +9,5 @@
 6. not going till you apologize. [тебе]
 7. maybe later. offended right now. [тебе]
 8. no way. you do it. [тебе]
+9. What if you wall me in again? [тебе]
+10. Go look behind that wall yourself! [тебе] [взгляд злость] [голос злой]

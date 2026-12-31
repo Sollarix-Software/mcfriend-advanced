@@ -165,3 +165,5 @@
 163. Inimigo! HA! [взгляд прищур] [уверенный]
 164. Inimigo, sai da frente, deixa comigo! [взгляд прищур] [тебе] [уверенный]
 165. Inimigo, vou espantar ele agora! [взгляд прищур] [тебе] [уверенный]
+166. Vou cobrir suas costas! [взгляд настороженный] [тебе] [нейтральный]
+167. Ei, dentuço, tenta me pegar! [взгляд прищур] [уверенный]

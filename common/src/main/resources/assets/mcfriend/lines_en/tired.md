@@ -20,3 +20,5 @@
 17. Tired like I hauled rocks all day.
 18. You not tired? I am. [тебе]
 19. I'd sleep till tomorrow. Or the day after.
+20. My tail weighs twice as much.
+21. Too tired even to yawn.

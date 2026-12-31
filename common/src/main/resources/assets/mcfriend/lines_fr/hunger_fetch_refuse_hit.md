@@ -16,3 +16,5 @@
 13. peut-être plus tard. là, je suis vexé. [тебе]
 14. je me souviens de qui m'a frappé. [тебе]
 15. hors de question. toi-même. [тебе]
+16. J’ai encore mal au flanc et tu veux manger ? [тебе]
+17. C’est à celui qui m’a tapé de chercher ! [тебе] [взгляд злость] [голос злой]

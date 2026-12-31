@@ -14,3 +14,5 @@
 11. Warm! Getting warmer! [взгляд прищур] [тебе]
 12. Hid pretty good, huh? [взгляд прищур] [тебе]
 13. Come closer, I'll come out! [взгляд радость] [тебе]
+14. Hear me meowing down here? [взгляд вопрос] [тебе]
+15. There's a cat waiting underground! [взгляд радость] [тебе]

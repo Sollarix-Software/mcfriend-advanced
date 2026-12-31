@@ -16,3 +16,5 @@
 13. Sors de là, enfin ! Je suis à la maison. [взгляд грусть] [голос спокойно] [тебе]
 14. Je vais attendre à la maison. Au moins, il fait clair. [взгляд обычный] [голос спокойно] [тебе]
 15. Je veux pas du noir. Je rentre. [взгляд испуг] [голос спокойно] [тебе]
+16. À toi la mine, à moi le coin du feu. [взгляд обычный] [голос спокойно] [тебе]
+17. Au moins, de la maison on ne voit pas ce trou. [взгляд испуг] [голос ворчит] [тебе]

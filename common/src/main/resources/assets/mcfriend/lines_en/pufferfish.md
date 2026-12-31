@@ -7,3 +7,5 @@
 6. Spikes are out.
 7. Deflated back down.
 8. Better steer clear.
+9. A fish with spikes on the outside!
+10. Looks like a cactus is guarding my fish.

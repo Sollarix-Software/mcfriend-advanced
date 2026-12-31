@@ -16,3 +16,5 @@
 13. Une deuxième pioche, ça tombe pile. Merci ! [взгляд радость] [тебе]
 14. Tu m'as donné une autre pioche ? Merci, je la garde en réserve. [взгляд вопрос] [тебе]
 15. Merci ! Une pour bosser, une sur le banc. [взгляд обычный] [тебе]
+16. Je ne resterai plus coincé sous terre sans pioche ! [взгляд радость] [тебе]
+17. Une pour descendre, une pour remonter. [взгляд обычный] [тебе]

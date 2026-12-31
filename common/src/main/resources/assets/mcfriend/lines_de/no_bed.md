@@ -22,3 +22,5 @@
 19. Ich vermisse mein Zuhause. Mein Bett noch mehr. [дом далеко]
 20. Drei Nächte Fußmarsch bis nach Hause. Aber ich will *jetzt* schlafen. [дом далеко]
 21. Ein tragbares Bett ist eine solide Idee. Denk mal drüber nach. [дом далеко]
+22. Ein Bett wär gut, das Kissen krieg ich hin. [кровати нет]
+23. Bis zu meinem Bett schaff ich's nicht mal im Traum. [дом далеко]

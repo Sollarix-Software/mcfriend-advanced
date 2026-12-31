@@ -14,3 +14,5 @@
 11. Uff. Lass mich essen, bitte. [тебе]
 12. Da bin ich. Hungrig wie eine Katze. Fütterst du mich? [тебе]
 13. Gefunden! Jetzt noch Essen finden. [тебе] [взгляд радость] [голос вопрос]
+14. Zu Hause kein Krümel, und bei dir? [тебе]
+15. Den ganzen Weg zu dir hab ich an Fisch gedacht. [тебе]

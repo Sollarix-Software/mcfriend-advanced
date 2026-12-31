@@ -16,3 +16,5 @@
 13. Je grignoterais bien, mais marcher, c'est un effort. [тебе]
 14. D'ami à ami : t'as à manger ? [тебе]
 15. J'y serais bien allé moi-même, mais si t'en as ? Tu dirais pas non, hein ? [тебе]
+16. Vous faites les livraisons de repas ? [тебе] [взгляд радость] [голос спокойно]
+17. La flemme de me lever, tu me lances un morceau ? [тебе]

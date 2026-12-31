@@ -16,3 +16,5 @@
 13. I'll grab a bit, then we go. [тебе]
 14. Some dirt would be nice... One, two, done. [тебе]
 15. Don't mind me, I'm digging. [тебе]
+16. I'll scoop up some dirt right here. [тебе]
+17. A few scoops and I'm ready. [тебе]

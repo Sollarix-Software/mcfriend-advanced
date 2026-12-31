@@ -16,3 +16,5 @@
 13. Không sao, mình mang đủ đồ rồi. [взгляд прищур]
 14. Làm cuốc chim xong là mình bắt tay vào việc ngay. [взгляд радость]
 15. Mình luôn mang theo bàn chế tạo mà. Chờ tí nhé! [взгляд прищур]
+16. Tớ làm cuốc chim ngay đây.
+17. Tiếc cái cuốc chim, tớ làm cái mới vậy.

@@ -8,3 +8,5 @@
 5. Ai, meu lado tá doendo... Preciso me esconder. [взгляд грусть]
 6. Mais um golpe e eu tô acabado! [взгляд испуг]
 7. Preciso ficar na moita um pouco! [взгляд грусть]
+8. Dói até mexer a cauda. [взгляд грусть]
+9. Mais um golpe e eu caio! [взгляд испуг]

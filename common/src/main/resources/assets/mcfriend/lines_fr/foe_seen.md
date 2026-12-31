@@ -87,3 +87,5 @@
 84. Ça faisait longtemps. [взгляд прищур] [уверенный]
 85. Allez, allez, j'attends. [взгляд прищур] [уверенный]
 86. Enfin. Je commençais à m'ennuyer. [взгляд радость] [уверенный]
+87. Il essaie de me flairer ? [взгляд настороженный] [неуверенный]
+88. Je viens de faire mes griffes. [взгляд прищур] [уверенный]

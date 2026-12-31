@@ -319,3 +319,5 @@
 6. Bluish.
 7. Jingles.
 8. Useful, they say.
+9. Wish I had wings like those!
+10. A blue bell with paws!

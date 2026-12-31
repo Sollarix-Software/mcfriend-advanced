@@ -16,3 +16,5 @@
 13. Ai... Volta logo! [тебе]
 14. Então tá. Vou subir. [тебе] [взгляд обычный]
 15. Ai. A mina pode esperar. [тебе] [взгляд обычный]
+16. Então me conta depois o que tem lá embaixo? [тебе]
+17. Vou contar os minutos até você voltar. [тебе]

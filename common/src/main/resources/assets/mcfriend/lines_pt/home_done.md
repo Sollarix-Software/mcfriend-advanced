@@ -45,3 +45,5 @@
 43. Casa do lado do portal. [пауза 1] [взгляд радость] O endereço mais maneiro do bairro! [разрушенный портал] [смотрит на вещи]
 44. Qualquer coisa, o portal é logo ali. [пауза 1] [взгляд обычный] Mas eu gosto daqui do jeito que tá. [разрушенный портал] [смотрит на вещи]
 45. Você vai pro portal, eu cuido da casa. [взгляд вопрос] Combinado? [разрушенный портал]
+46. Aqui até ronronar é melhor! [взгляд радость] [строит сам] [смотрит на вещи]
+47. Nosso teto agora é uma montanha inteira! [взгляд радость] [пещера]

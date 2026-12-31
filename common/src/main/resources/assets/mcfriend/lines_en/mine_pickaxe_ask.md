@@ -16,3 +16,5 @@
 13. Need a pickaxe... You crafting one? [тебе]
 14. Without a pickaxe I'm useless. New one? [тебе]
 15. Any old pickaxe will do, right? [тебе]
+16. Got a spare pickaxe? [тебе]
+17. Claws take ages, can I borrow a pickaxe? [тебе]

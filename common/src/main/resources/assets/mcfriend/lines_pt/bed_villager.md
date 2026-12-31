@@ -10,3 +10,5 @@
 7. Quem deixou você entrar?
 8. Levanta!
 9. Você tem sua própria casa! Vai pra lá.
+10. Seu nariz ocupa meu travesseiro inteiro!
+11. Não alugo minha cama por uma esmeralda.

@@ -16,3 +16,5 @@
 13. Genau genommen war das mein Brennstoff. [взгляд недовольный]
 14. Meine Güte. Dann verbrenn ich eben meinen. [взгляд недовольный]
 15. Na gut, ich füttere ihn. Nimm aber nichts mehr weg. [взгляд недовольный]
+16. Gut, dass ich Brennstoff gebunkert hab. [взгляд недовольный]
+17. Wieder im Beutel nach Brennstoff wühlen. [взгляд недовольный]

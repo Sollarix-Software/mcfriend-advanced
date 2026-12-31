@@ -15,3 +15,5 @@
 12. Oh, j'ai vraiment réussi ! [взгляд удивление]
 13. Encore ! Je veux creuser encore !
 14. Et un de fait ! D'autres arrivent !
+15. J’ai du charbon et le nez tout noir !
+16. La première torche sera faite avec mon charbon.

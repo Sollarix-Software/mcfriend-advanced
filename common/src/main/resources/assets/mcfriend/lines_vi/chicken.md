@@ -9,3 +9,5 @@
 6. Gà. Gà thì cũng là gà.
 7. Nó rơi từ trên cao xuống và không vỡ. Mình đã thử nó. Đừng hỏi tại sao… [тебе]
 8. Lông vũ.
+9. Cái gối biết đi lại còn có mỏ.
+10. Không biết có trứng chưa nhỉ? [тебе]

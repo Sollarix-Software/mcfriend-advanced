@@ -11,3 +11,5 @@
 8. So müde, dass ich nicht mal meckere. Fast.
 9. Wasser oben, Wasser unten, mir egal. Ich schlafe.
 10. Stellst du das Bett um? Ich kann nicht.
+11. Der Schlaf ist stärker als der Regen…
+12. Den Schwanz wringe ich morgen früh aus.

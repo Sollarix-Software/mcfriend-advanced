@@ -16,3 +16,5 @@
 13. Não cabe. Jogando fora o que eu não ligo. [тебе]
 14. Deixa apodrecer aqui. Preciso mais do espaço. [тебе]
 15. É tudo tralha mesmo. Jogando fora. [взгляд обычный] [голос спокойно] [тебе]
+16. Pega aí se precisar. [тебе]
+17. O saco venceu, isso fica aqui. [тебе]

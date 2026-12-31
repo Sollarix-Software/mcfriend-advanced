@@ -11,3 +11,5 @@
 68. Danke! Ich werd sie hüten wie einen Schatz. [взгляд радость] [тебе]
 69. Die fröhlichste Blume! [взгляд радость] [тебе]
 70. Jetzt hab ich eine Tulpe! [взгляд радость] [тебе] [первый такой]
+71. Orange wie ein Fuchsschwanz! [взгляд радость] [тебе]
+72. Wer hat den Abendhimmel in die Tulpe gegossen? [взгляд удивление] [тебе]

@@ -16,3 +16,5 @@
 13. Haiz. Hôm nay mình chẳng học đánh nhau được rồi. [тебе]
 14. Móng vuốt chẳng được dùng đến. Mình đang muốn đánh nhau mà. [тебе] [взгляд обида]
 15. Quái đi loanh quanh ngoài kia mà thiếu mình. Mình cũng muốn ra đánh một trận. [тебе] [взгляд обида]
+16. Vậy mình tập với cái gối vậy. [тебе]
+17. Mình nghĩ ra cả tiếng hô xung trận rồi mà! [тебе] [взгляд обида]

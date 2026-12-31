@@ -11,3 +11,5 @@
 8. Nimm's. Ich brauch ein Nickerchen. [взгляд обычный] [тебе]
 9. Alles, was ich hacken konnte, ist genau hier. [взгляд обычный] [тебе]
 10. Hundemüde. Heh, kapiert? Katze? Hund? Wortspiel? [взгляд прищур] [тебе]
+11. Nimm das Holz, meine Pfoten zittern schon. [взгляд грусть] [тебе]
+12. Für dich die Stämme, für mich ein Kissen. [взгляд прищур] [тебе]

@@ -7,3 +7,5 @@
 6. Ob der radioaktiv ist?
 7. Leuchtet seine Tinte auch?
 8. Wie eine Laterne. Nur dass sie schwimmt.
+9. Der hat Sterne an den Seiten!
+10. Wie geht der nachts aus?

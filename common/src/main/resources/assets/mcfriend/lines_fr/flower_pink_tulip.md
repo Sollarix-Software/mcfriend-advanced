@@ -11,3 +11,5 @@
 88. Merci ! J'y tiendrai beaucoup. [взгляд радость] [тебе]
 89. La fleur la plus mignonne du monde ! [взгляд радость] [тебе]
 90. Le rose, ça me va ? [взгляд радость] [тебе]
+91. Pile la couleur de mes coussinets ! [взгляд удивление] [тебе]
+92. Je crois qu’on rougit tous les deux, la tulipe et moi. [взгляд радость] [тебе]

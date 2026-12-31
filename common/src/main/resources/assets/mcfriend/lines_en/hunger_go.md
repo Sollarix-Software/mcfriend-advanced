@@ -16,3 +16,5 @@
 13. Won't be long. Hungry. [тебе]
 14. Wait or walk, I'll catch up. [тебе]
 15. Right, lunch break. [тебе] [взгляд радость] [голос радость]
+16. I’ll fall a couple of bites behind. [тебе]
+17. One snack and I’ll be after you like an arrow! [тебе] [взгляд радость] [голос радость]

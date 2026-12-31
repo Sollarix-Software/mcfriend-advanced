@@ -16,3 +16,5 @@
 13. Giờ mình đào hang cũng nhanh hơn rồi. Cảm ơn cậu! [взгляд радость] [тебе]
 14. Giờ cát với sỏi chẳng là gì với mình nữa. Cảm ơn nhé! [взгляд радость] [тебе]
 15. Cảm ơn! Giờ bắt tay vào đào luôn cũng được. [взгляд радость] [тебе]
+16. Xẻng này đào kho báu thì tuyệt! [взгляд радость] [тебе]
+17. Đào chỗ nào đây, sếp? [взгляд вопрос] [тебе]

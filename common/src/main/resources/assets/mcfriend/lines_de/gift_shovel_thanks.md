@@ -16,3 +16,5 @@
 13. Jetzt kann ich viel schneller einen Bau graben. Danke! [взгляд радость] [тебе]
 14. Sand und Kies sind jetzt kein Problem. Danke! [взгляд радость] [тебе]
 15. Danke! Ich geh glaub ich gleich graben. [взгляд радость] [тебе]
+16. Genau die Schaufel zum Schatzgraben! [взгляд радость] [тебе]
+17. Wo soll ich graben, Chef? [взгляд вопрос] [тебе]

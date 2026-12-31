@@ -9,3 +9,5 @@
 6. Essas não crescem aqui. Trago o que cresce. [взгляд обычный] [тебе]
 7. A árvore tá vindo. Só não é a *sua* árvore. [взгляд прищур] [тебе]
 8. As suas não tão aqui. Ah, madeira é madeira. [взгляд обычный] [тебе]
+9. Não tem a que você quer, vou escolher. [взгляд обычный] [тебе]
+10. Madeira de outra cor serve? [взгляд вопрос] [тебе]

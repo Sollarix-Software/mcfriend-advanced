@@ -7,3 +7,5 @@
 6. Nghĩ nó có phóng xạ không?
 7. Mực của nó cũng phát sáng chứ?
 8. Như một cái đèn lồng. Nhưng nó bơi.
+9. Hai bên mình nó có sao kìa!
+10. Đi ngủ thì nó tắt đèn kiểu gì?

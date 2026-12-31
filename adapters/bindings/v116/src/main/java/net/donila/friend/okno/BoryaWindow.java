@@ -71,7 +71,8 @@ extends ScreenHandler {
 
     public boolean canUse(PlayerEntity player) {
         return this.whose == null || this.whose.isAlive() && !this.whose.removed
-                && this.whose.allowsControl(player) && player.isAlive() && !player.removed && player.getEntityWorld() == this.whose.getEntityWorld();
+                && net.donila.friend.entity.SharedAccess.orders(this.whose, player.getUuid())
+                && !net.donila.friend.task.Pastimes.hidden(this.whose, player) && player.isAlive() && !player.removed && player.getEntityWorld() == this.whose.getEntityWorld();
     }
 
     public static final class Armor

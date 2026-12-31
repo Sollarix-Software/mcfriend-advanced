@@ -12,3 +12,5 @@
 9. Tá sonâmbulo? Vou logo atrás, por via das dúvidas. [тебе]
 10. Não me larga! [тебе]
 11. Eu tava tendo um sonho tão bom... deixa, termino depois. Vamos. [тебе]
+12. Já te sigo, só preciso abrir os olhos. [тебе]
+13. Não me esquece debaixo da coberta! [тебе]

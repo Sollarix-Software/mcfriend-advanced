@@ -9,3 +9,5 @@
 6. Genau rechtzeitig zum Ernten. [взгляд обычный]
 7. Den Beeten geht's gut – ich bin ja da. [тебе]
 8. Ich pflanz noch fertig, warte. [взгляд обычный]
+9. Ich kümmere mich um die Beete, ruh dich aus. [тебе]
+10. Hier passt noch eine Reihe hin! [взгляд радость]

@@ -16,3 +16,5 @@
 13. Nothing but ore here. I'll handle food topside. [тебе]
 14. Hold your horses till the surface. [тебе]
 15. Out first, food after. [тебе]
+16. Can’t chisel lunch out of stone. [тебе]
+17. Only bats to hunt down here. [охота] [тебе]

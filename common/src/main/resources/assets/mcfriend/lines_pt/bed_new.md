@@ -21,3 +21,5 @@
 18. Lugar bom. Vou dormir aqui. [сам]
 19. Valeu pela cama. Eu percebi. [тебе] [сам]
 20. Agora tenho onde dormir. [сам]
+21. Aqui vou esticar as patinhas! [колесом]
+22. Vou marcar essa cama com pelos. [сам]

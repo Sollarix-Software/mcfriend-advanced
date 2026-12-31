@@ -16,3 +16,5 @@
 13. Au cas où, je suis parti chercher de la terre. [тебе]
 14. Je vais creuser un peu. C'est pour la bonne cause. [тебе]
 15. Je vais chercher de la terre tant qu'il fait jour. [тебе]
+16. Je pars chercher où creuser la terre. [тебе]
+17. Je reviens les pattes pleines de terre ! [тебе]

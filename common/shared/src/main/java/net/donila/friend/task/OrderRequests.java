@@ -25,9 +25,9 @@ final class OrderRequests {
         boolean refuses(BoryaEntity who, ServerPlayer player) { return who.refusesHelp(player); }
         void refund(CraftingOrder order, UUID owner, ServerPlayer player) { order.claimRefund(owner, player.getInventory()); }
         void collect(CraftingOrder order, ServerPlayer player) { order.collect(player); }
-        boolean start(CraftingOrder order, UUID owner, UUID resident, String item, int count) {
+        boolean start(CraftingOrder order, UUID owner, String item, int count) {
             ResourceLocation id = ResourceLocation.tryParse(item);
-            return order.startForHome(owner, resident, id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id), count);
+            return order.startAuthorized(owner, true, id == null ? Items.AIR : BuiltInRegistries.ITEM.get(id), count);
         }
         void respond(ServerPlayer player, String key) { player.sendSystemMessage(Component.translatable(key)); }
         void status(ServerPlayer player, CraftingOrder order) { player.sendSystemMessage(order.status()); }

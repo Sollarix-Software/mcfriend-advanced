@@ -7,3 +7,5 @@
 4. Tu m'as trouvé ! Tiens. [взгляд радость] [тебе]
 5. Prends. Je bouge pas d'ici. [взгляд недовольный] [тебе]
 6. Voilà le bois. T'aurais pas un parapluie, par hasard ? [взгляд вопрос] [тебе]
+7. Viens à l’abri chercher le bois. [взгляд обычный] [тебе]
+8. Tiens, je les ai protégées de la pluie. [взгляд радость] [тебе]

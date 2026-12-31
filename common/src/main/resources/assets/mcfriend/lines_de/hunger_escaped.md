@@ -16,3 +16,5 @@
 13. Verfehlt.
 14. Na, verdammt.
 15. Na gut, dein Pech.
+16. Das Abendessen ist heute aber flott.
+17. Um eine Pfotenlänge verpasst!

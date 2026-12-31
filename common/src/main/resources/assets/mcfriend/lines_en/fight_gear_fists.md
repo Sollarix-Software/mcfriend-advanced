@@ -8,3 +8,5 @@
 6. Fine, I'll walk around like this. [взгляд обычный] [броня]
 7. Fur keeps you warm too. [взгляд обычный] [броня]
 8. It's not bad like this. [взгляд обычный] [броня]
+9. At least I can sharpen my claws. [взгляд обычный] [меч]
+10. Guess I'll have to dodge more. [взгляд недовольный] [броня]

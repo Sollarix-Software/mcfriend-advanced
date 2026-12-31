@@ -9,3 +9,5 @@
 6. Going without me, huh? Just come back soon. [тебе]
 7. If you go there, I'm going home. [тебе] [дом]
 8. No road there for me... Just come back, okay? [тебе]
+9. I'll wait at home all night if I have to. [тебе] [дом]
+10. Promise you'll come back from the End. [тебе]

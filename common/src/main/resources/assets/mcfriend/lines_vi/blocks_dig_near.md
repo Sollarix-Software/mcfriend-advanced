@@ -16,3 +16,5 @@
 13. Để mình lấy một ít, rồi tụi mình đi. [тебе]
 14. Một ít đất cũng tốt… Một, hai, xong. [тебе]
 15. Đừng bận tâm, mình đang đào. [тебе]
+16. Mình lấy ít đất ngay đây. [тебе]
+17. Xúc vài xẻng nữa là mình xong. [тебе]

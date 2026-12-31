@@ -16,3 +16,5 @@
 13. Could use logs. Even a few. [взгляд грусть] [тебе]
 14. You got spare logs? [взгляд вопрос] [тебе]
 15. Help out, zero trees here. [взгляд грусть] [тебе]
+16. Got even one log lying around? [тебе] [взгляд вопрос]
+17. Not even a stump, got any wood? [тебе] [взгляд вопрос]

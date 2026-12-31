@@ -12,3 +12,5 @@
 8. Da próxima vez eu te pego.
 9. Aham. Apareceu. Ainda tô bravo com você.
 10. Amarelou e fugiu. Anotado.
+11. Corro mais devagar com sono.
+12. Da próxima vez eu acordo você!

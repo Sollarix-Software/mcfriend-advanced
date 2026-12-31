@@ -11,3 +11,5 @@
 8. Hoan hô, lại gặp nhau! [тебе]
 9. Cậu đây rồi! [тебе]
 10. Cuối cùng! Hãy tiếp tục đi cùng nhau! [тебе]
+11. Mùi khói, đúng là cậu rồi! [тебе]
+12. Nghe động chút là mình tưởng tiếng chân cậu. [тебе]

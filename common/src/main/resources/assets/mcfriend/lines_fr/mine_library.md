@@ -11,3 +11,5 @@
 8. Ça sent le vieux papier ici. [взгляд обычный]
 9. Regarde toutes ces toiles d'araignée sur les étagères... [взгляд настороженный]
 10. Toute une salle de livres sous terre !
+11. Y a un livre sur les chats ici ?
+12. Quelqu’un ici savait lire dans le noir ?

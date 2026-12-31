@@ -11,3 +11,5 @@
 98. Cảm ơn! Cậu thật tốt bụng. [взгляд радость] [тебе]
 99. Mình sẽ bỏ nó vào túi. Giữ nó với mình. [взгляд радость] [тебе]
 100. Một bông cúc! Hoa yêu thích của mình. [взгляд радость] [тебе]
+101. Bứt cánh hoa bói xem tối nay có cá không? [взгляд радость] [тебе]
+102. Hoa cúc có lông mi dài hơn cả mình! [взгляд удивление] [тебе]

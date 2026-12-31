@@ -10,3 +10,5 @@
 6. Primeiro pede desculpa por me emparedar.
 7. Não vou. Você vai me emparedar de novo.
 8. Eu lembro como você me emparedou.
+9. Seguir-te para outra caixa? [взгляд обида]
+10. Vai sem mim, ainda me lembro das paredes.

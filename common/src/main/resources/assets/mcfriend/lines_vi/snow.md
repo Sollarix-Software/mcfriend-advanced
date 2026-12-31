@@ -16,3 +16,5 @@
 177. Mùa đông đến mà chẳng thèm hỏi ý mình.
 179. Lạnh, nhưng tốt.
 180. Nếu tuyết tan, nó sẽ biến thành nước. [пауза 1] [взгляд прищур] Tuyết đáng ngờ.
+181. Tuyết kêu lạo xạo, chẳng lẻn đi được.
+182. Hứng được bông tuyết bằng lưỡi rồi! [взгляд радость]

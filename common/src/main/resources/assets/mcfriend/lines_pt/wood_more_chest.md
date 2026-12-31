@@ -7,3 +7,5 @@
 4. De novo? E os que tão no baú? Tá, eu corto. [взгляд вопрос] [тебе]
 5. Não é suficiente pra você? Tem no baú. Mas tá. [взгляд прищур] [тебе]
 6. De novo? Tão no baú. Você tá construindo um palácio, é? [взгляд прищур] [тебе]
+7. E os do baú são pro inverno? [взгляд вопрос] [тебе]
+8. Então vamos precisar de outro baú também! [взгляд удивление] [тебе]

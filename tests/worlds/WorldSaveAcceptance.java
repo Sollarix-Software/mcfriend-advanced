@@ -4,6 +4,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.UUID;
 import net.donila.friend.box.HomeStorage;
+import net.donila.friend.platform.CompanionTag;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtAccounter;
@@ -88,14 +89,89 @@ public final class WorldSaveAcceptance {
         require(old.equals(write.invoke(storage, new CompoundTag())), "owner's denied storage");
     }
 
+    private static void friendship(Path folder) throws Exception {
+        CompanionLife before = new CompanionLife();
+        CompanionTag tag = new CompanionTag();
+        before.read(tag);
+        before.write(tag);
+        require(tag.isEmpty(), "uninitialized pre-friendship entity");
+        before.story.start(BORYA, 42);
+        before.story.encounter(PLAYER, "Player", false, 50);
+        before.story.change(PLAYER, "gift", 50);
+        before.story.encounter(BORYA, "Friend", true, 55);
+        before.story.change(BORYA, "meeting", 55);
+        before.story.remember(55, "meeting", "Friend", PLAYER, "minecraft:overworld", -17);
+        require(before.story.pin(1), "pin before saving");
+        UUID spectator = UUID.fromString("abcdef01-4567-4123-8abc-123456789abc");
+        before.story.memories().get(0).include(spectator);
+        before.story.rememberRound(56, java.util.List.of(PLAYER), "tag", "Alex", false, false, "home", 3);
+        before.story.rememberRound(57, java.util.List.of(PLAYER, spectator), "tag", "Sam", false, false, "home", 4);
+        before.story.soothed = true;
+        before.story.dreamFriend = PLAYER;
+        before.story.dream = 5;
+        before.asleep = true;
+        CompanionTag room = new CompanionTag();
+        room.putString("Dimension", "minecraft:overworld");
+        room.putLong("Bed", 17);
+        room.putLong("Personal", 22);
+        room.putLong("Supplies", 24);
+        room.putBoolean("Decorating", true);
+        room.putLong("Keepsakes", 8L);
+        room.putInt("Comfort", 4);
+        before.room.read(room);
+        before.write(tag);
+        room.putUuid("Companion", BORYA);
+        tag.putChildren("Rooms", java.util.List.of(room));
+        var household = new SharedHousehold();
+        household.initialize(PLAYER);
+        require(household.trust(PLAYER, BORYA, "Alex"), "trust");
+        SharedAccess.write(household, tag);
+        var path = folder.resolve("friendship.dat");
+        NbtIo.writeCompressed(tag.value(), path);
+        CompanionTag data = new CompanionTag(NbtIo.readCompressed(path, NbtAccounter.create(1L << 20)));
+        CompanionLife after = new CompanionLife();
+        after.read(data);
+        require(java.util.Arrays.equals(before.story.traits, after.story.traits), "stable personality");
+        require(after.story.contact(PLAYER).points() == 4 && after.story.contact(BORYA).companion
+            && after.story.contact(BORYA).points() == 3, "separate relationships");
+        var first = after.story.memories().get(0);
+        require(first.pinned && first.position == -17 && !first.visible(BORYA, false)
+            && first.visible(PLAYER, false) && first.visible(spectator, false), "album privacy, position and pin");
+        var rounds = after.story.memories();
+        require(rounds.size() == 3 && !rounds.get(1).visible(spectator, false) && rounds.get(2).visible(spectator, false)
+            && rounds.get(1).winners.equals("Alex") && rounds.get(2).winners.equals("Sam"), "same-day rematch results");
+        require(after.asleep && after.story.soothed && PLAYER.equals(after.story.dreamFriend), "interrupted dream");
+        require(after.room.bed() == 17 && after.room.comfort == 4, "room");
+        var saved = new CompanionTag();
+        after.write(saved);
+        require(data.child("CompanionLife").value().equals(saved.child("CompanionLife").value()), "entity round trip");
+        require(!after.room.take(24, 3) && after.room.take(22, 3) && !after.room.take(22, 3),
+            "one removal from the right chest");
+        var claims = new RoomClaims();
+        claims.read(data);
+        claims.write(saved);
+        claims = new RoomClaims();
+        claims.read(saved);
+        for (long pos : new long[] {17, 22, 24}) {
+            require(claims.occupied(PLAYER, "minecraft:overworld", java.util.Set.of(pos))
+                && !claims.occupied(BORYA, "minecraft:overworld", java.util.Set.of(pos))
+                && !claims.occupied(PLAYER, "minecraft:the_nether", java.util.Set.of(pos)), "unloaded room");
+        }
+        var restored = new SharedHousehold();
+        SharedAccess.read(restored, data);
+        require(restored.manager(PLAYER) && restored.orders(BORYA) && !restored.manager(BORYA), "shared access");
+    }
+
     public static void main(String[] args) throws Exception {
         var folder = Files.createTempDirectory(Path.of(args[0]), "world-");
         try {
             ownership(folder);
             settings();
+            friendship(folder);
             System.out.println("CI_WORLD_SAVE_OK");
         } finally {
             Files.deleteIfExists(folder.resolve("mcfriend_companions.dat"));
+            Files.deleteIfExists(folder.resolve("friendship.dat"));
             Files.delete(folder);
         }
     }

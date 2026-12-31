@@ -14,3 +14,5 @@
 12. Nowhere to run! [взгляд испуг]
 13. Come on, come on, shield! [взгляд настороженный]
 14. It's about to blow! [взгляд испуг]
+15. No room to run, shield up! [взгляд настороженный]
+16. Hope my tail fits behind the shield! [взгляд испуг]

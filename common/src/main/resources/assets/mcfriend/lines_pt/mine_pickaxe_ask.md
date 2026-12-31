@@ -16,3 +16,5 @@
 13. Preciso de uma picareta... Vai fabricar uma? [тебе]
 14. Sem picareta eu não sirvo pra nada. Uma nova? [тебе]
 15. Qualquer picareta velha serve, né? [тебе]
+16. Tem uma picareta sobrando? [тебе]
+17. Com as garras demora, me empresta uma picareta? [тебе]

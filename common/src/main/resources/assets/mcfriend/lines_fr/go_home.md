@@ -16,3 +16,5 @@
 13. À la maison ? Bon, puisque t'y tiens. [взгляд вопрос] [голос вопрос] [тебе]
 14. Bon, j'y vais. Je connais le chemin ! [взгляд радость] [тебе]
 15. Je rentre. Tout seul, hein ? [взгляд грусть] [голос спокойно] [тебе]
+16. À la maison, cherche-moi près de la fenêtre. [взгляд радость] [тебе]
+17. J’y file, la maison me manquait. [взгляд радость] [тебе]

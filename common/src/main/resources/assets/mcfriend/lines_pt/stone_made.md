@@ -19,3 +19,5 @@
 16. Olha só essa belezura! É {item}. [взгляд радость]
 17. A pedra foi útil! Agora tem {item}. [взгляд радость]
 18. Olha só isso! Eu tenho {item}! [взгляд удивление]
+19. Olha o que fiz de pedra — {item}! [взгляд радость]
+20. Pronto! Já tenho {item}. [взгляд радость]

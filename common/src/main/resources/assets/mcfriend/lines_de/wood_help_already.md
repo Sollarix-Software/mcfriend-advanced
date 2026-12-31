@@ -9,3 +9,5 @@
 6. Was glaubst du, was ich mache? [взгляд вопрос] [тебе]
 7. Helf schon, guck! [взгляд радость] [тебе]
 8. Siehst du's nicht? Ich hack. [взгляд прищур] [тебе]
+9. Was glaubst du, wer da hackt? [взгляд вопрос] [тебе]
+10. Ich bin doch schon voller Holzspäne! [взгляд удивление] [тебе]

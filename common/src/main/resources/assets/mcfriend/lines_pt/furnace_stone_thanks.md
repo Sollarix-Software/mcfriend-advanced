@@ -16,3 +16,5 @@
 13. Valeu! Agora vou ter uma fornalha. [взгляд радость] [тебе]
 14. Valeu! Isso é pra minha fornalha. [взгляд радость] [тебе]
 15. Valeu! Não vou esquecer. [взгляд радость] [тебе]
+16. Vai sair uma fornalha, valeu! [взгляд радость] [тебе]
+17. Já juntou o suficiente pra fornalha. [взгляд радость] [тебе]

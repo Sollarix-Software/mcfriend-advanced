@@ -16,3 +16,5 @@
 13. Nichts Essbares in deinen Taschen? [тебе]
 14. Noch ein paar Minuten, und ich fress Gras. Wirf mir was rüber, ja? [тебе]
 15. Essen. Ich. Jetzt. [тебе]
+16. Hast du ein Häppchen für mich? [тебе]
+17. Mein Bauch fragt, wann’s Mittag gibt. [тебе]

@@ -16,3 +16,5 @@
 13. Mais um carrinho com baú! [тебе] [снова]
 14. Mais um carrinho. Vamos ver? [тебе] [снова] [взгляд вопрос] [голос вопрос]
 15. Mais um baú sobre rodas! [тебе] [снова] [взгляд удивление]
+16. O que levavam naquele baú? [тебе] [взгляд вопрос] [голос вопрос]
+17. Pegamos o baú antes que saísse rolando! [тебе]

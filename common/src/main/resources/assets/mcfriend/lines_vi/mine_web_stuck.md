@@ -13,3 +13,5 @@
 10. Mình sẽ ra ngoài, đừng nhìn chằm chằm nữa. [тебе] [взгляд обида]
 11. Tuyệt, bây giờ mình dính hết rồi. [взгляд грусть] [голос спокойно]
 12. Mạng nhện ở khắp nơi! Làm sao mình có thể đi được?
+13. Râu dính vào nhau rồi!
+14. Mình tự gói thành quà cho nhện rồi.

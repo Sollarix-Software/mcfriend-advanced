@@ -7,3 +7,5 @@
 6. [взгляд прищур] Acha que eu vou comprar esse graveto por 3 esmeraldas? Não sou doido! Faz por duas!
 7. [взгляд прищур] Você é meio suspeito. [взгляд удивление] Eu gosto!
 8. [взгляд прищур] Andam por aqui. Tipos importantes. Burocratas.
+9. Novidades das aldeias distantes?
+10. Vendes um mapa das tuas viagens?

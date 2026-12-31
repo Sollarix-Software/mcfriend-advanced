@@ -19,3 +19,5 @@
 138. On sort ? [тебе]
 139. Le monde est mouillé, moi je suis sec. Bien caché. [сухой]
 140. Bon, je crois que je peux travailler maintenant. [пауза 1] Ou pas.
+141. Je peux secouer la dernière goutte de mes moustaches !
+142. C’est drôlement calme sans la pluie.

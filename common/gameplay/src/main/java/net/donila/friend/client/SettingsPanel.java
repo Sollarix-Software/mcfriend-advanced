@@ -10,6 +10,7 @@ import java.util.function.Supplier;
 import net.donila.friend.client.SettingsFlow.View;
 import net.donila.friend.client.glow.GlowPalette;
 import net.donila.friend.entity.CompanionLooks;
+import net.donila.friend.entity.EarStyle;
 import net.donila.friend.glow.GlowSettings;
 import net.donila.friend.mind.Settings;
 import net.donila.friend.platform.ClientOnly;
@@ -38,7 +39,8 @@ final class SettingsPanel {
     private int integrationPage, guidePage;
     private int x, y, w, h, top, left, split, right, pane, bottom, body;
     private float rotation = -32;
-    private boolean dragging;
+    private boolean dragging, zoom;
+    private int expression;
     private String error, hint;
 
     SettingsPanel(ModSettingsScreen screen) {
@@ -86,6 +88,8 @@ final class SettingsPanel {
         int footer = y + h - 29;
         if (dressing) button(left, footer, third, 20, tr("reset"), false, () -> {
             flow.reset();
+            expression = EarStyle.IDLE;
+            zoom = false;
             open(View.APPEARANCE);
         });
         button(left + third + 6, footer, third, 20, ui.tr("gui.cancel"), false, ui::onClose);
@@ -148,22 +152,39 @@ final class SettingsPanel {
     private void appearance() {
         int preview = split - left;
         paint.add(() -> {
-            ui.preview(left, top, preview, body, flow.skin, flow.scarf, rotation);
+            ui.preview(left, top, preview, body - 14, flow.skin, flow.scarf, rotation, flow.ears, expression, zoom);
             art.tag(name(), left, top + 5, preview);
         });
         button(left + 4, bottom - 22, 18, 18, "◀", false, () -> rotation -= 30);
         button(split - 22, bottom - 22, 18, 18, "▶", false, () -> rotation += 30);
+        control(left + 25, bottom - 22, preview - 50, 18, () -> ui.tr("mcfriend.ears.mood." + expression),
+            () -> false, false, null, () -> expression = (expression + 1) % EarStyle.EXPRESSIONS);
+        control(right, bottom - 18, pane - 42, 18,
+            () -> ui.tr("mcfriend.ears.shape", ui.tr("mcfriend.ears." + EarStyle.shape(flow.ears))),
+            () -> false, false, null, () -> flow.ears(EarStyle.encode(
+                (EarStyle.shape(flow.ears) + 1) % EarStyle.COUNT, EarStyle.moving(flow.ears))));
+        control(right + pane - 39, bottom - 18, 18, 18, () -> EarStyle.moving(flow.ears) ? "▶" : "Ⅱ",
+            () -> EarStyle.moving(flow.ears), false, ui.tr(EarStyle.moving(flow.ears)
+                ? "mcfriend.ears.moving" : "mcfriend.ears.still"), () -> {
+                flow.ears(EarStyle.encode(EarStyle.shape(flow.ears), !EarStyle.moving(flow.ears)));
+                open(View.APPEARANCE);
+            });
+        control(right + pane - 18, bottom - 18, 18, 18, () -> zoom ? "−" : "+",
+            () -> zoom, false, ui.tr(zoom ? "mcfriend.ears.full" : "mcfriend.ears.zoom"), () -> {
+                zoom = !zoom;
+                open(View.APPEARANCE);
+            });
         title(top + 1, tr("name"), () -> flow.name.codePointCount(0, flow.name.length()) + "/24");
         ui.field(right, top + 13, pane, 18, tr("name"), flow.name, 48, false, true, flow::rename);
 
         int gap = 3;
         int minRemove = 0;
         for (String word : tr("none").split(" ")) minRemove = Math.max(minRemove, ui.measure(word) + 6);
-        int size = Math.min(Math.min((pane - 5 * gap) / 6, (pane - 5 * gap - minRemove) / 5), (body - 74) / 3);
+        int size = Math.min(Math.min((pane - 5 * gap) / 6, (pane - 5 * gap - minRemove) / 5), (body - 95) / 3);
         int removeWidth = Math.max(size, minRemove);
         int step = (pane - removeWidth) / 5;
         int skins = top + 49;
-        int scarves = bottom - size * 2 - gap;
+        int scarves = bottom - 21 - size * 2 - gap;
         title(skins - 12, tr("skin"), () -> ui.tr(LocalCoats.label(flow.skin)));
         title(scarves - 12, tr("scarf"), () -> scarfName(flow.scarf));
         for (int i = 0; i < CompanionLooks.SKINS; i++) {
@@ -213,7 +234,7 @@ final class SettingsPanel {
         int height = body - 69;
         paint.add(() -> {
             art.center(tr("where"), right, top + 2, pane, WHITE);
-            ui.preview(right, top + 15, pane, height, flow.skin, flow.scarf, -12);
+            ui.preview(right, top + 15, pane, height, flow.skin, flow.scarf, -12, flow.ears, EarStyle.IDLE, false);
             String example = tr("example");
             if (speech == SpeechDisplay.Where.ABOVE_HEAD || speech == SpeechDisplay.Where.AND_THERE_AND_THERE)
                 art.tag(example, right, top + 18, pane);

@@ -10,3 +10,5 @@
 7. Lông ướt. Buổi sáng chán quá.
 8. Không nghe gì cả. Mình đã tìm ra tất cả.
 9. Mưa không mời mà tới. Ngay trên giường mình.
+10. Gối đang nhỏ nước. [взгляд недовольный]
+11. Ai tưới nước lên tớ lúc ngủ vậy? [взгляд вопрос]

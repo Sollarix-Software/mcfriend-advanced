@@ -16,3 +16,5 @@
 13. Na gut, aber beschwer dich später nicht. [взгляд прищур] [тебе]
 14. Ich stell ihn bei mir auf, der stört dich nicht. [взгляд обычный] [тебе]
 15. Super, mein kleines Eckchen. [взгляд радость] [тебе]
+16. Dann stell ich ihn in Pfotenreichweite. [взгляд радость] [тебе]
+17. Ich such ein warmes Plätzchen aus. [взгляд прищур] [тебе]

@@ -4,3 +4,5 @@
 1. Ich hab nicht genug geschlafen...
 2. Mies geschlafen.
 3. Kaum ein Auge zugetan.
+4. Kissen, ich komme wieder.
+5. Ich bin auf, die Augen schlafen noch.

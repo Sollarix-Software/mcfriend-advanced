@@ -16,3 +16,5 @@
 13. Bon, peut-être plus tard. [тебе]
 14. C'est pas grave, je trouverai quelque chose. [тебе] [взгляд обычный] [голос спокойно]
 15. Oh. Bon, d'accord. [тебе]
+16. Bon, mon nez me trouvera à manger. [тебе]
+17. Je retire la question, mon ventre proteste. [тебе] [взгляд прищур] [голос ворчит]

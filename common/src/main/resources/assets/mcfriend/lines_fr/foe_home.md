@@ -63,3 +63,5 @@
 60. J'ai rien fait ! [взгляд испуг] [зверь]
 61. Mords pas ! [взгляд испуг] [зверь]
 62. Recule, je suis gentil ! [взгляд испуг] [зверь]
+63. Pourvu que j’arrive à rentrer à temps ! [взгляд испуг]
+64. Mes quatre pattes filent à la maison ! [взгляд испуг]

@@ -15,3 +15,5 @@
 13. Ich renn nach Hause! Danke, dass du gekommen bist! [тебе]
 14. Keine Sorge, nach Hause ist es nicht weit. [тебе]
 15. Ich geh nach Hause! Und du treib dich auch nicht zu lange rum. [тебе]
+16. Zwei Sprünge bis nach Hause, das schaff ich. [тебе]
+17. Danke, ich riech schon unser Zuhause. [тебе]

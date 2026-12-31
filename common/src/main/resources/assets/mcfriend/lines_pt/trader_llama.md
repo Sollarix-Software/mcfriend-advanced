@@ -7,3 +7,5 @@
 6. Então cadê ele? Cadê o dono? [без торговца]
 7. Deve ser difícil ser lhama. Tem que cuspir em todo mundo.
 8. Experimenta cuspir, que eu te dou um cascudo! [взгляд прищур] [голос ворчит]
+9. Lhama, pagam-te em feno?
+10. Belas mantas nessa caravana de lhamas.

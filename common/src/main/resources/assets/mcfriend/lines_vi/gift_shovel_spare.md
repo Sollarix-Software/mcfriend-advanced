@@ -16,3 +16,5 @@
 13. Đào thì đào cho đã! Mình sẽ giữ cái này để dự phòng. Cảm ơn nhé! [взгляд радость] [тебе]
 14. Cảm ơn cậu! Khi nào cái của mình hỏng, mình sẽ dùng cái của cậu. [взгляд обычный] [тебе]
 15. Có xẻng dự phòng thì hố nào mình cũng chẳng sợ. Cảm ơn nhé! [взгляд радость] [тебе]
+16. Mình để dành cái này xúc cát. [взгляд обычный] [тебе]
+17. Giờ đào liền hai hố cũng được! [взгляд радость] [тебе]

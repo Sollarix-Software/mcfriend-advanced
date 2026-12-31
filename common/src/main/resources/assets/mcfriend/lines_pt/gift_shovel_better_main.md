@@ -16,3 +16,5 @@
 13. Isso *sim* é presente! Essa vai pro trabalho, a minha pra reserva. [взгляд радость] [тебе]
 14. Melhor que a minha! Agora eu cavava uma montanha inteira. [взгляд радость] [тебе]
 15. Valeu! Agora tenho uma pá de verdade. [взгляд радость] [тебе]
+16. A minha não pega terra tão bem. [взгляд удивление] [тебе]
+17. É com essa que vou cavar! [взгляд радость] [тебе]

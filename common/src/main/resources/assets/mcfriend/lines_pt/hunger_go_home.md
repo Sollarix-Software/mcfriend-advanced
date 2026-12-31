@@ -16,3 +16,5 @@
 13. Não vejo a hora de chegar em casa.
 14. As pernas tão me levando pra casa sozinhas.
 15. Aguenta, barriga. Tá quase.
+16. De barriga vazia só tem um rumo, casa. [взгляд обычный] [голос спокойно]
+17. Vai que sobrou algo no baú.

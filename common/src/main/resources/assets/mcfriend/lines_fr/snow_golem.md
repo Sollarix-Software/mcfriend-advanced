@@ -7,3 +7,5 @@
 6. Pourquoi un bonhomme de neige est vivant, d'abord ?
 7. Sérieusement. Si on plisse les yeux... t'es un peu... en fait, non. Toujours un givré.
 8. Il a un regard froid et vide.
+9. La neige se lance toute seule !
+10. L’hiver le suit à la trace.

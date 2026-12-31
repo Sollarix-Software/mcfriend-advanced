@@ -9,3 +9,5 @@
 6. Je vais rester fâché longtemps, je te préviens ! [взгляд обида]
 7. Je vais me sauver moi-même, puisque tu veux pas ! [взгляд обида]
 8. Amuse-toi bien à être amis après ça ! [взгляд обида]
+9. Pas de porte, je vais en faire une. [взгляд злость]
+10. Je vais ouvrir un passage ! [взгляд недовольный]

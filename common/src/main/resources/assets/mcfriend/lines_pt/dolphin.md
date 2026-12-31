@@ -8,3 +8,5 @@
 6. Que bobão!
 7. Não dá peixe pra ele! Dá pra mim!
 8. Ele tá brincando.
+9. Golfinho, quem te ensinou a mergulhar assim?
+10. Respingou até nos meus bigodes!

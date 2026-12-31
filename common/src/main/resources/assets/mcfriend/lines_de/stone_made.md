@@ -19,3 +19,5 @@
 16. Guck dir dieses Prachtstück an! Das ist {item}. [взгляд радость]
 17. Der Stein war nützlich! Jetzt gibt's {item}. [взгляд радость]
 18. Na sieh mal einer an! Ich hab {item}! [взгляд удивление]
+19. Aus Stein gemacht — {item}! [взгляд радость]
+20. Fertig! Jetzt hab ich {item}. [взгляд радость]

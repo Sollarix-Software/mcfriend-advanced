@@ -16,3 +16,5 @@
 13. I'm hungry, not poor. Give food. [тебе]
 14. Won't fill up on this. [тебе]
 15. Thanks, sure. But I'm still hungry. [тебе] [взгляд вопрос] [голос спокойно]
+16. What do I chew this with, a pickaxe? [тебе]
+17. I'd break a tooth on that. [тебе]

@@ -11,3 +11,5 @@
 8. J'aime vraiment pas cet endroit. [впервые]
 9. Chut... Pas de bruit ici. [тебе] [впервые]
 10. Qui pourrait vivre dans un endroit pareil ? [впервые]
+11. Même les pas font peur dans cette ville. [впервые]
+12. Ils sont tous partis où ? [впервые]

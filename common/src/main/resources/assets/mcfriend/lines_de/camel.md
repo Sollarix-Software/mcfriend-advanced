@@ -7,3 +7,5 @@
 6. Seine Höcker sind irgendwie komisch. Nicht dass die Höcker anderer Kamele nicht komisch wären. Aber seine sind einfach komisch [взгляд прищур]
 7. Der spuckt bestimmt wie ein Lama.
 8. Die Höcker sind ziemlich cool.
+9. Passen wir beide auf den Höcker? [тебе]
+10. Beine länger als mein Bett!

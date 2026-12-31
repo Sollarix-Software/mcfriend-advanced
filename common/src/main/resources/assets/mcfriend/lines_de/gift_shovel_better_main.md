@@ -16,3 +16,5 @@
 13. Das ist mal ein Geschenk! Die ist im Einsatz, meine ist Ersatz. [взгляд радость] [тебе]
 14. Besser als meine! Jetzt könnte ich einen ganzen Berg abtragen. [взгляд радость] [тебе]
 15. Danke! Jetzt hab ich eine richtige Schaufel. [взгляд радость] [тебе]
+16. Meine schaufelt Erde nicht so gut. [взгляд удивление] [тебе]
+17. Mit der hier grab ich ab jetzt! [взгляд радость] [тебе]

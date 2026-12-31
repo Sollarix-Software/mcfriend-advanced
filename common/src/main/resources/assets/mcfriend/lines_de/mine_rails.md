@@ -10,3 +10,5 @@
 7. Wär lustig, darauf zu fahren! [взгляд радость] [голос радость]
 8. Wo die Schienen enden, wird's bestimmt spannend. [взгляд радость] [голос радость]
 9. Irgendwo da drüben ist wohl das Ende der Mine. [взгляд обычный] [голос спокойно]
+10. Laufen wir auf den Schienen weiter? [тебе]
+11. Hier würd ich gern langsausen.

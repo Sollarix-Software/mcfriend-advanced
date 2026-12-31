@@ -13,3 +13,5 @@
 10. Laisse-moi me reposer. S'il te plaît.
 11. Je veux juste arriver à mon oreiller, et toi : « suis-moi ».
 12. Plus tard. Promis. Mais plus tard.
+13. J’arriverais à peine à la porte. [взгляд грусть]
+14. Rendez-moi d’abord mes forces.

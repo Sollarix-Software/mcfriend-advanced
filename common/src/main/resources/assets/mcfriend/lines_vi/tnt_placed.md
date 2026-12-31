@@ -9,3 +9,5 @@
 6. Đừng có lôi đá lửa và thép ra, được chứ? [тебе]
 7. TNT? Không, không, mình sẽ không đứng kế bên đâu.
 8. Mình hy vọng cậu đang xây dựng… Một cái gì đó kỳ lạ. [тебе]
+9. Đừng để tia lửa gần đó! [тебе] [взгляд испуг]
+10. Tớ cứ tránh xa thuốc nổ cho chắc. [взгляд настороженный]

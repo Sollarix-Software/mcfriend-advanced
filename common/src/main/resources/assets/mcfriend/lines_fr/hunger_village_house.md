@@ -16,3 +16,5 @@
 13. J'entre et je sors : je prends la nourriture des villageois et je rentre.
 14. Doucement... les villageois verront rien si je chipe un peu à manger.
 15. Pff, regarde-moi : je vole de la nourriture aux villageois.
+16. Servez-vous, Borya, faites comme chez vous.
+17. Villageois, je peux te rembourser en poisson ?

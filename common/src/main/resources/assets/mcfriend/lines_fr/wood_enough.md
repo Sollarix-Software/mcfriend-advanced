@@ -11,3 +11,5 @@
 8. D'accord. Tout ce que j'ai coupé est à toi. [взгляд радость] [тебе]
 9. Stop, c'est stop. [взгляд прищур] [тебе]
 10. Bon. L'arbre peut attendre. [взгляд обычный] [тебе]
+11. Compris, on ferme le chantier forestier. [взгляд прищур] [тебе]
+12. Je ramasse les bûches et j’arrive ! [взгляд радость] [тебе]

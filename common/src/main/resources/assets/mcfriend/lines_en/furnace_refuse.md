@@ -16,3 +16,5 @@
 12. No. Think about what you did first. [взгляд прищур] [тебе]
 13. Not going. Still mad. [взгляд обида] [тебе]
 14. If you'd put it back yourself, I'd go. [взгляд обида] [тебе]
+15. Then who’ll guard the furnace from you? [взгляд прищур] [тебе]
+16. Give it back before you call me. [взгляд обида] [тебе]

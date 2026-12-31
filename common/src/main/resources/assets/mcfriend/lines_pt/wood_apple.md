@@ -5,3 +5,5 @@
 2. Uma maçãzinha! Que sorte! [взгляд радость]
 3. Maçã! Um presente. [взгляд радость]
 4. Maçã! Vai ser útil. [взгляд радость]
+5. A árvore deu-me um prémio! [взгляд радость]
+6. Um petisco crocante! [взгляд радость]

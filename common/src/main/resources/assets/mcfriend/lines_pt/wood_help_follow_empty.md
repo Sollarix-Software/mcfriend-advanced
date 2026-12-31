@@ -5,3 +5,5 @@
 2. Lenha depois. Tô com você. [взгляд обычный] [тебе]
 3. Sem troncos. Você é rápido demais. [взгляд недовольный] [тебе]
 4. Da próxima vez eu corto. [взгляд обычный] [тебе]
+5. Mal preparei o golpe e já vamos embora. [взгляд грусть] [тебе]
+6. Tô te alcançando de patas vazias. [взгляд обычный] [тебе]

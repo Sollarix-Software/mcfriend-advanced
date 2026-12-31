@@ -21,3 +21,5 @@
 18. Shh... dormindo. [тебе]
 19. Boa noitinha. [тебе]
 20. Boa noite. Obrigado por estar aqui. [тебе]
+21. Dorme, vou ronronar mais um pouco. [тебе]
+22. A gente se encontra no sonho? [тебе]

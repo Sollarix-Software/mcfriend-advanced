@@ -31,3 +31,5 @@
 28. Maintenant j'ai ça : {item}. Pratique. [взгляд обычный] [тебе]
 29. Ça a plutôt bien tourné : {item}. [взгляд обычный] [тебе]
 30. J'ai encore de la ressource : {item} ! [взгляд прищур] [тебе]
+31. Tout droit sorti de mes pattes — {item} ! [взгляд радость] [тебе]
+32. Ma nouvelle création — {item} ! [взгляд радость] [тебе]

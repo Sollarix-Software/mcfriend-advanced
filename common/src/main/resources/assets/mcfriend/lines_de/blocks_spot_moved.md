@@ -16,3 +16,5 @@
 13. Ich will keine Löcher unter den Fenstern. Ich grab weiter weg. [тебе]
 14. Das Haus ist nah. Na gut, ich such mir eine bessere Stelle. [тебе]
 15. Ich grab weiter weg, damit ich das Haus nicht verschandle. [тебе]
+16. Bloß nicht unser Haus untergraben. [тебе]
+17. Zur Erde muss ich jetzt weiter laufen. [тебе]

@@ -9,3 +9,5 @@
 6. Juhu! Wir haben gewonnen! Na ja, du hast gewonnen. Aber ich hab gewartet! [тебе]
 7. Ich hab mir solche Sorgen gemacht! Aber du hast den Drachen besiegt! [тебе]
 8. Wie war er denn, dieser Drache? Groß? [тебе] [взгляд вопрос] [голос вопрос]
+9. Darf ich allen erzählen, wer den Drachen besiegt hat? [тебе]
+10. Mein Freund hat einen echten Drachen besiegt! [тебе]

@@ -69,7 +69,7 @@ import org.lwjgl.opengl.GL11;
 public final class BoryaWindowScreen
 extends HandledScreen<BoryaWindow> {
     static volatile BoryaWindowState state;
-    private final WindowSession session = new WindowSession();
+    final WindowSession session = new WindowSession();
     private final WindowPortrait portrait = new WindowPortrait();
     private static final int WIDTH = 370;
     private static final int HEIGHT = 244;
@@ -169,7 +169,8 @@ extends HandledScreen<BoryaWindow> {
     }
 
     private void drawHistory(MatrixStack g) {
-        WindowPanel.<net.minecraft.text.OrderedText>history(new Canvas(g), session, history.size(), i -> {
+        WindowPanel.<net.minecraft.text.OrderedText>history(new Canvas(g), session, session.count(history.size()), i -> {
+            if (session.tab != 0) return this.textRenderer.wrapLines(new net.minecraft.text.LiteralText(session.rows().get(i)), 326);
             NbtCompound entry = history.getCompound(i);
             NbtCompound translations = entry.getCompound("tr");
             String text = WindowSession.message(entry.getString("text"), translations.getString(Language.lang()),

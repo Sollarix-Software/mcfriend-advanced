@@ -16,3 +16,5 @@
 13. Jäger? Gerade bin ich eine Kartoffel. [охота] [тебе]
 14. Gib mir eine Verschnaufpause, dann schleich ich los. [охота] [тебе] [взгляд обычный]
 15. Null Energie, ich würde nicht mal ein Huhn fangen. [охота] [тебе] [взгляд прищур]
+16. Ich schlaf unterwegs noch ein. [тебе]
+17. Soll das Essen mal mich jagen. [охота] [тебе] [взгляд прищур]

@@ -8,3 +8,5 @@
 6. Juhu, Licht! Keine Angst mehr nötig. [взгляд радость]
 7. So, Morgen. Danke für die Nacht! [взгляд радость] [тебе]
 8. Die Nacht ist vorbei! [взгляд радость] [тебе]
+9. Es ist hell, jetzt bin ich auch allein mutig! [взгляд радость] [тебе]
+10. Danke, im Morgenlicht seh ich den Weg. [взгляд радость] [тебе]

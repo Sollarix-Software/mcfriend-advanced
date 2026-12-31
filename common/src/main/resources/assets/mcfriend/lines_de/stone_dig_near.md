@@ -12,3 +12,5 @@
 9. Ich hol mir ein bisschen, dann gehen wir. [взгляд обычный] [тебе]
 10. Bin fast zum Stein durch. [взгляд обычный] [тебе]
 11. Lass dich nicht stören, ich bin nur wegen dem Stein hier. [взгляд обычный] [тебе]
+12. Stein unter den Pfoten, ich baue was ab. [тебе]
+13. Bleib hier, ich grab kurz. [тебе]

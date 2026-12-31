@@ -9,3 +9,5 @@
 6. Hier tropft es sogar. Hörst du? Tropf-tropf. [тебе] [впервые] [взгляд радость]
 7. Wie lange die wohl gewachsen sind? [впервые] [взгляд вопрос] [голос вопрос]
 8. Ohne Witz! Als würde die Höhle schmelzen. [впервые]
+9. Der Höhle wachsen Fangzähne! [впервые]
+10. Was, wenn die beiden Spitzen sich treffen? [впервые]

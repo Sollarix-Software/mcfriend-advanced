@@ -11,3 +11,5 @@
 197. Bây giờ mình có cả một luống hoa! [взгляд радость] [тебе]
 198. Túi mình sẽ đầy hoa! [взгляд радость] [тебе]
 199. Cậu đang cố chôn cậu trong hoa hả? [взгляд прищур] [голос спокойно] [тебе]
+200. Sau chừng này hoa còn thấy mình không? [взгляд удивление] [тебе]
+201. Giờ ong sẽ theo mình suốt thôi. [взгляд прищур] [тебе]

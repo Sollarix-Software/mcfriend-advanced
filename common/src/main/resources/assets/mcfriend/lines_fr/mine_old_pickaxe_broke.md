@@ -16,3 +16,5 @@
 13. Fendue... Complètement tombée en morceaux.
 14. J'ai plus la pioche de ma maîtresse...
 15. Je me souviendrai de cette pioche.
+16. J’ai tellement essayé de préserver sa pioche.
+17. Pardon, maîtresse, j’ai pas su la protéger.

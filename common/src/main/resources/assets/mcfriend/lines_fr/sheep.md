@@ -7,3 +7,5 @@
 6. Un peu de laine pour un lit, ce serait bien.
 7. Tu veux de l'herbe ?
 8. Frisé.
+9. Un nuage sur sabots. [есть шерсть]
+10. Tu parles chat, mouton ?

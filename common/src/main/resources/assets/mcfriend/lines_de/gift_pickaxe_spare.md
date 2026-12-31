@@ -16,3 +16,5 @@
 13. Eine zweite Spitzhacke kommt genau richtig. Danke! [взгляд радость] [тебе]
 14. Du schenkst mir noch eine Spitzhacke? Danke, die nehm ich als Ersatz. [взгляд вопрос] [тебе]
 15. Danke! Eine zum Arbeiten, eine für die Bank. [взгляд обычный] [тебе]
+16. Jetzt sitz ich nicht ohne Spitzhacke unter Tage fest! [взгляд радость] [тебе]
+17. Eine für den Abstieg, eine für den Rückweg. [взгляд обычный] [тебе]

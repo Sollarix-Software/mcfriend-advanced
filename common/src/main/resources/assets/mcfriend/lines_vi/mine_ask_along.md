@@ -14,3 +14,5 @@
 11. Mình cũng muốn cùng cậu đi trong mỏ. Được không? [тебе]
 12. Cậu không ngại cho mình xuống mỏ cùng chứ? [тебе] [взгляд радость]
 13. Cho mình theo cậu xuống mỏ nhé? Mình chưa bao giờ xuống sâu thế này. [тебе] [взгляд удивление]
+14. Mình đi theo dãy đuốc của cậu nhé? [тебе]
+15. Trong mỏ có chỗ cho một chú mèo không? [тебе]

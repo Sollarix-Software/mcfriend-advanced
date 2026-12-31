@@ -10,3 +10,5 @@
 7. T'as du fer en trop ? J'en ai besoin pour mon équipement. [взгляд вопрос] [тебе]
 8. Tu me lances un peu de fer ? Je te le revaudrai. [взгляд обычный] [голос спокойно] [тебе]
 9. T'as du fer ? Je me ferai de meilleurs trucs. [взгляд вопрос] [тебе]
+10. Tu me passes un lingot de fer ? [взгляд вопрос] [тебе]
+11. Il nous reste du fer pour bricoler ? [взгляд вопрос] [тебе]

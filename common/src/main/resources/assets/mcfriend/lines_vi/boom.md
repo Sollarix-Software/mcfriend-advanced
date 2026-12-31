@@ -15,3 +15,5 @@
 13. Meo… Ý mình là… ÁÁÁ!
 14. Mặt đất đang rung chuyển. Bàn chân mình cũng rung chuyển. Mọi thứ đều rung chuyển.
 15. Cậu phải cảnh báo một con mèo trước! [голос ворчит]
+16. Râu mình vẫn còn run!
+17. AI LÀM RƠI CẢ BẦU TRỜI THẾ?!

@@ -16,3 +16,5 @@
 13. Je me sens en or.
 14. Bon, maintenant, on se bat.
 15. Pomme mangée, chat intact.
+16. J’avais peur pour mes dents pour rien. [голос спокойно]
+17. Alors c’est ça, le goût de l’or !

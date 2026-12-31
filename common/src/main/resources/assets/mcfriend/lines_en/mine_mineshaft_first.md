@@ -11,3 +11,5 @@
 8. Would you look at that, someone dug all this out! [впервые]
 9. Dark in here, smells like old planks. [впервые] [взгляд настороженный]
 10. Old mineshaft! Stick close, easy to get lost in here. [тебе] [впервые] [взгляд настороженный]
+11. Everyone left and forgot the rails. [впервые]
+12. Are those beams still sturdy? [впервые] [взгляд настороженный]

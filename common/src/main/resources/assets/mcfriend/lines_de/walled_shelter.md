@@ -16,3 +16,5 @@
 13. Dafür waren also die Wände. Danke fürs Verstecken. [взгляд радость] [тебе]
 14. Zusammen verstecken? Dann ist's cool. [взгляд обычный] [тебе]
 15. Verstanden, verstanden, das ist ein Unterschlupf. Bin nicht sauer. [взгляд обычный] [тебе]
+16. Eng zu zweit, aber sicher. [взгляд радость] [тебе]
+17. Ach, wir verstecken uns zusammen? [взгляд удивление] [тебе]

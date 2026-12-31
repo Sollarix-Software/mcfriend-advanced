@@ -128,3 +128,5 @@
 125. Glück gehabt! Hier ist viel Erz. [тебе] [много] [взгляд удивление]
 126. Erz, Erz, noch mehr Erz! [тебе] [много] [взгляд удивление]
 127. Hier ist genug Erz für alle. [тебе] [много] [взгляд удивление]
+128. Das Funkeln {where} im Dunkeln ist {ore}! [тебе] [в темноте]
+129. So viele Erzadern, wo fangen wir an? [тебе] [много] [взгляд удивление]

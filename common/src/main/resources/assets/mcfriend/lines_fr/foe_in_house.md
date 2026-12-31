@@ -7,3 +7,5 @@
 4. C'est fini, plus nulle part où se cacher ! [взгляд испуг]
 5. Qui l'a laissé entrer ?! [взгляд злость]
 6. La maison est perdue ! Je me sauve ! [взгляд испуг]
+7. Qui a laissé entrer cette horreur ? [взгляд злость]
+8. Il est déjà de notre côté de la porte ! [взгляд испуг]

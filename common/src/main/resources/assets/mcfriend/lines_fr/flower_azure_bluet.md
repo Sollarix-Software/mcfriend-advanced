@@ -11,3 +11,5 @@
 48. On la voit à peine dans l'herbe. Mais tu l'as trouvée ! [взгляд радость] [тебе]
 49. Ça sent le printemps ! [взгляд радость] [тебе]
 50. J'y tiendrai comme à la prunelle de mes yeux. [взгляд радость] [тебе]
+51. Si petites, avec un cœur en or ! [взгляд удивление] [тебе]
+52. Un dé à coudre lui suffirait comme vase. [взгляд радость] [тебе]

@@ -11,3 +11,5 @@
 8. du bist doch schon an meinem Essen dran. [тебе]
 9. vielleicht später. gerade bin ich beleidigt. [тебе]
 10. auf keinen Fall. selber. [тебе]
+11. Wo ist denn meine letzte Beute hin? [тебе]
+12. Jetzt bist du dran, mich zu füttern. [тебе]

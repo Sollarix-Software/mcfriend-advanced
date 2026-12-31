@@ -11,3 +11,5 @@
 8. Olha essa profundidade! [тебе] [впервые]
 9. Daqui nem dá pra ver onde termina. [впервые]
 10. Uma queda daqui e pronto... [впервые] [взгляд настороженный]
+11. O chão acabou debaixo das minhas patas! [впервые]
+12. Será que o eco demora a voltar? [впервые]

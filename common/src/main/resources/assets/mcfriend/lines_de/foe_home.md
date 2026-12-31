@@ -63,3 +63,5 @@
 60. Ich hab nichts gemacht! [взгляд испуг] [зверь]
 61. Nicht beißen! [взгляд испуг] [зверь]
 62. Zurück, ich bin freundlich! [взгляд испуг] [зверь]
+63. Hoffentlich schaff ich es rechtzeitig ins Haus! [взгляд испуг]
+64. Auf allen vieren ab nach Hause! [взгляд испуг]

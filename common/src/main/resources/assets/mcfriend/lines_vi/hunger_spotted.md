@@ -16,3 +16,5 @@
 13. Cũng đến lúc rồi. Mình đã chờ đợi mãi.
 14. Và có bữa trưa.
 15. À ha! Tìm thấy rồi!
+16. Bữa trưa chạy mất kìa!
+17. Khẽ thôi, kẻo bữa tối chạy mất. [взгляд прищур] [голос спокойно]

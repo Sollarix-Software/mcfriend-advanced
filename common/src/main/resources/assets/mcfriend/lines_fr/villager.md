@@ -7,3 +7,5 @@
 6. [взгляд прищур] Tu crois que je vais t'acheter ce bâton pour 3 émeraudes ? Je suis pas fou ! Descends à deux !
 7. [взгляд прищур] T'es un peu louche. [взгляд удивление] mais ça me plaît !
 8. [взгляд прищур] Des gens importants qui se baladent. Des ronds-de-cuir.
+9. Hmm ? J’ai bien dit bonjour ? [взгляд вопрос]
+10. Une réduction si je ronronne ?

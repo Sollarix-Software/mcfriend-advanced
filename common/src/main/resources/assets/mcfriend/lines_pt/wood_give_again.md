@@ -7,3 +7,5 @@
 4. Errou. Vamos tentar de novo. [взгляд обычный] [тебе]
 5. Você deixou passar. Mais uma. [взгляд прищур] [тебе]
 6. Vou buscar e jogar de novo. [взгляд обычный] [тебе]
+7. Segunda tentativa, pega! [взгляд радость] [тебе]
+8. Devia ter pegado mais impulso. [взгляд прищур] [тебе]

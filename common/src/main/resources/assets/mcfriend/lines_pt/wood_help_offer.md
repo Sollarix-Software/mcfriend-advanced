@@ -13,3 +13,5 @@
 10. Tô dentro dos troncos! [взгляд радость] [тебе]
 11. Te ajudo com os troncos. [взгляд обычный] [тебе]
 12. Já trago mais troncos. [взгляд обычный] [тебе]
+13. Quer que eu comece do outro lado? [взгляд вопрос] [тебе]
+14. Com dois machados é mais divertido! [взгляд радость] [тебе]

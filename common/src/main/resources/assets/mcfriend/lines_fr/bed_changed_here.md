@@ -11,3 +11,5 @@
 8. Je me suis trompé d'endroit. Ça arrive.
 9. Ce lit n'est plus à moi. C'est noté.
 10. Bon, venu pour rien.
+11. J’avais déjà une patte sur l’oreiller !
+12. Me voilà devant le lit de quelqu’un d’autre.

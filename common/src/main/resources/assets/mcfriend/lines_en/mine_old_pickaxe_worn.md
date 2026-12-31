@@ -16,3 +16,5 @@
 13. Hang in there, little pickaxe...
 14. Just a bit more, pickaxe, hold on!
 15. Feels like the owner's pickaxe is about to leave me.
+16. That crack wasn't there yesterday.
+17. I'm scared to swing her pickaxe again.

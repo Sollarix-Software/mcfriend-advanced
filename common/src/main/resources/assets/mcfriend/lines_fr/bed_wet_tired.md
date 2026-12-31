@@ -11,3 +11,5 @@
 8. Tellement fatigué que je ne râle même pas. Presque.
 9. De l'eau en haut, de l'eau en bas, et je m'en fiche. Je dors.
 10. Tu déplaces le lit, s'il te plaît ? Moi, je peux pas.
+11. Le sommeil l’emporte sur la pluie…
+12. J’essorerai ma queue demain matin.

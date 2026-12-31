@@ -16,3 +16,5 @@
 13. Creuser, c'est tellement épuisant... [тебе]
 14. Voilà, mes pattes lâchent. [тебе]
 15. Une sieste me ferait du bien... Je creuse plus un seul bloc. [тебе]
+16. Je suis crevé, tu finis le filon ? [тебе]
+17. J’ai même plus la force de frapper une fois. [тебе]

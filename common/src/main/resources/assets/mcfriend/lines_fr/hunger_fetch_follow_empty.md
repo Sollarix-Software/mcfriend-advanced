@@ -16,3 +16,5 @@
 13. pff, j'y étais presque. bon, j'arrive. [тебе]
 14. j'ai pas attrapé une seule bestiole. j'arrive. [тебе]
 15. je reviens les pattes vides. t'as appelé trop vite. [тебе]
+16. J’arrête de chercher, j’arrive les pattes vides. [тебе]
+17. On part le ventre vide, alors ? [взгляд вопрос] [тебе]

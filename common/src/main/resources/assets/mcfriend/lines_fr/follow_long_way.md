@@ -14,3 +14,5 @@
 11. Coucou ! J'ai marché des heures pour te rejoindre ! [тебе]
 12. J'y suis ! Youhou ! Quelle trotte ! [тебе]
 13. Trop bien que je t'aie trouvé ! Je suis tellement content ! [тебе]
+14. J’ai reconnu tes pas ! [тебе]
+15. J’ai usé mes coussinets à te chercher. [тебе]

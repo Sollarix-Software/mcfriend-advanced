@@ -8,3 +8,5 @@
 5. Machado importante demais. Prefiro um comum. [взгляд прищур] [тебе]
 6. Toma, pega de volta. Ainda não tô grande o bastante pra isso. [взгляд грусть] [тебе]
 7. Eu nem consigo levantar! Tem algo mais simples? [взгляд удивление] [тебе]
+8. Ainda preciso de treinar para usar este machado. [тебе]
+9. Guarda o teu tesouro, preciso de um machado simples. [взгляд вопрос] [тебе]

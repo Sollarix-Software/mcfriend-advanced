@@ -16,3 +16,5 @@
 13. Quand ce sera sec, demande. [тебе]
 14. Chasser mouillé ? Non merci. [охота] [тебе]
 15. On chasse pas sous la pluie. [охота] [тебе]
+16. J’attends qu’on ait fini d’essorer le ciel. [тебе]
+17. Avec toute cette eau, on trouverait que du poisson. [тебе]

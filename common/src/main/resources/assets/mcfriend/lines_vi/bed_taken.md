@@ -14,3 +14,5 @@
 10. Cậu cố tình làm vậy, phải không?
 11. Mình phải ngủ ở đâu đây? Được, mình sẽ tìm chỗ.
 12. Tuyệt vời. Ngủ đi - và cậu ở đây.
+13. Còn chỗ cho chủ giường không?
+14. Chỗ lõm đó mình nằm mãi mới vừa đấy!

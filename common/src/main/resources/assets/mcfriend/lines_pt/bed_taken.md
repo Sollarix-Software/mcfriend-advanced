@@ -14,3 +14,5 @@
 10. Você fez de propósito, né?
 11. E eu durmo onde? Tá, eu acho um lugar.
 12. Ótimo. Vim dormir — e você tá aqui.
+13. Tem lugar pro dono da cama?
+14. Fui eu que fiz essa covinha pra dormir!

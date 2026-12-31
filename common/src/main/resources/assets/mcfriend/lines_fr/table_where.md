@@ -16,3 +16,5 @@
 13. J'ai un établi. C'est où, sa place ? [взгляд вопрос] [тебе]
 14. Dis-moi où va l'établi. [взгляд вопрос] [тебе]
 15. Je poserais bien l'établi. Où je peux ? [взгляд вопрос] [тебе]
+16. Où serai-je bien pour bricoler ? [взгляд вопрос] [тебе]
+17. Une place pour l’établi ? [взгляд вопрос] [тебе]

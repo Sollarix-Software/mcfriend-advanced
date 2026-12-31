@@ -11,3 +11,5 @@
 8. Here. Every last log. [взгляд прищур] [тебе]
 9. Here! [взгляд прищур] [тебе]
 10. Delivery from the chest! [взгляд радость] [тебе]
+11. Chest’s lighter now, here’s the wood. [взгляд радость] [тебе]
+12. Here’s what we stashed in the chest. [взгляд обычный] [тебе]

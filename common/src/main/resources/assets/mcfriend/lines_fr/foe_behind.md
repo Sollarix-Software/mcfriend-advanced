@@ -10,3 +10,5 @@
 8. Je vais rester là, tout tranquille. [взгляд настороженный]
 9. Bouge pas, je suis juste derrière toi ! [взгляд испуг] [тебе]
 10. J'ai pas peur avec toi dans le coin. Enfin, presque pas. [взгляд не испугался] [тебе]
+11. Je suis sur tes talons ! [взгляд испуг] [тебе]
+12. Bouge pas, tu me caches ! [взгляд испуг] [тебе]

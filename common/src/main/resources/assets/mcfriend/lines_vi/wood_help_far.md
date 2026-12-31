@@ -9,3 +9,5 @@
 6. Đừng để mất dấu mình, đi lấy gỗ. [взгляд радость] [тебе]
 7. Có rất nhiều cây cối ở đó. Mình sẽ quay lại ngay. [взгляд радость] [тебе]
 8. Đang phi nước đại. Theo dõi mình! [взгляд радость] [тебе]
+9. Mình chạy ra chỗ mấy cây kia đây. [взгляд обычный] [тебе]
+10. Phải chạy một quãng mới lấy được gỗ! [взгляд радость] [тебе]

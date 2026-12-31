@@ -16,3 +16,5 @@
 13. Das Inventar platzt. Ich muss zu Hause ausladen. [тебе]
 14. Null Platz. Nach Hause, ausladen, dann weiter. [тебе]
 15. Inventar voll. Wenn wir nicht nach Hause gehen, werf ich Ausrüstung weg. [взгляд недовольный] [тебе]
+16. Noch so weit bis nach Hause und der Sack platzt schon. [тебе]
+17. Machen wir erst mal eine Tasche frei? [тебе]

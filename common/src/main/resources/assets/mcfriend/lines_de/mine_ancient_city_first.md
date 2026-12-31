@@ -11,3 +11,5 @@
 8. Mir gefällt's hier echt nicht. [впервые]
 9. Pssst... Lärm ist hier verboten. [тебе] [впервые]
 10. Wer könnte an so einem Ort leben? [впервые]
+11. Hier in der Stadt klingen selbst Schritte unheimlich. [впервые]
+12. Wo sind denn alle hin? [впервые]

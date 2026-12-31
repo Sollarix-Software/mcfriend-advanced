@@ -10,3 +10,5 @@
 7. Premier fer ! Les diamants ensuite, je le sens.
 8. T'as vu ? Du fer ! Je l'ai eu ! [тебе]
 9. Froid comme pas possible. Mais c'est à moi.
+10. Mon fer à moi, direction le four !
+11. Voilà un début pour ma pioche en fer.

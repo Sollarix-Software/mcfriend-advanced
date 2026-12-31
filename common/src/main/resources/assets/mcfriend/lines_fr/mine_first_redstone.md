@@ -12,3 +12,5 @@
 9. On fait des mécanismes avec. Moi, j'y comprends rien. [взгляд обычный] [голос спокойно]
 10. C'est pas de l'or. Mais c'est joli.
 11. Juste de la poussière, mais regarde comme je suis content !
+12. Je laisse des traces de pattes rouges !
+13. Tu peux ouvrir une porte avec cette poudre ? [тебе]

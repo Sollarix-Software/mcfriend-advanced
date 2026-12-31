@@ -11,3 +11,5 @@
 8. Tem cheiro de papel velho aqui. [взгляд обычный]
 9. Olha quanta teia nas estantes... [взгляд настороженный]
 10. Uma sala inteira de livros debaixo da terra!
+11. Tem algum livro sobre gatos aqui?
+12. Alguém aqui sabia ler no escuro?

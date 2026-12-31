@@ -6,16 +6,24 @@ import net.donila.friend.talk.Language;
 
 @ClientOnly
 public abstract class Tracking {
-    static boolean enabled, searching;
+    static boolean enabled, searching, hidden;
     private static Object remoteWorld;
     static double remoteX, remoteY, remoteZ;
     private static long remoteAt;
 
-    public static boolean passiveOn() { return enabled; }
-    public static boolean searching() { return searching; }
+    public static boolean hidden() { return hidden; }
+    public static boolean passiveOn() { return enabled && !hidden; }
+    public static boolean searching() { return searching && !hidden; }
 
     public static void accept(TrackPayload packet, Object world) {
         switch (packet.action()) {
+            case TrackPayload.HIDE:
+                hidden = true;
+                remoteWorld = null;
+                return;
+            case TrackPayload.SHOW:
+                hidden = false;
+                return;
             case TrackPayload.PASSIVE:
                 enabled = !enabled;
                 PointerHud.tell(Language.tr(enabled ? "Пассивное отслеживание включено" : "Пассивное отслеживание выключено"));
@@ -28,6 +36,7 @@ public abstract class Tracking {
                 searching = false;
                 break;
             case TrackPayload.POS:
+                if (hidden) return;
                 remoteWorld = packet.valid() ? world : null;
                 remoteX = packet.x();
                 remoteY = packet.y();
@@ -40,11 +49,11 @@ public abstract class Tracking {
     }
 
     static boolean remote(Object world) {
-        return world != null && world == remoteWorld && System.nanoTime() - remoteAt <= 5_000_000_000L;
+        return !hidden && world != null && world == remoteWorld && System.nanoTime() - remoteAt <= 5_000_000_000L;
     }
 
     public static void reset() {
-        enabled = searching = false;
+        enabled = searching = hidden = false;
         remoteWorld = null;
     }
 }

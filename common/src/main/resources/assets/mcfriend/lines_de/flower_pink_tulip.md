@@ -11,3 +11,5 @@
 88. Danke! Ich werd sie hüten wie einen Schatz. [взгляд радость] [тебе]
 89. Die niedlichste Blume überhaupt! [взгляд радость] [тебе]
 90. Steht mir Rosa? [взгляд радость] [тебе]
+91. Genau die Farbe meiner Pfotenballen! [взгляд удивление] [тебе]
+92. Die Tulpe und ich werden wohl beide rot. [взгляд радость] [тебе]

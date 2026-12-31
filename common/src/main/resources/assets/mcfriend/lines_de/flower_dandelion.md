@@ -11,3 +11,5 @@
 8. Ich steck ihn in die Tasche. Vorsichtig. [взгляд обычный] [голос спокойно] [тебе]
 9. Gelb! Meine Lieblingsfarbe... heute. [взгляд радость] [тебе]
 10. Jetzt hab ich eine Blume. Ernste Angelegenheit. [взгляд прищур] [голос спокойно] [тебе] [первый такой]
+11. Wenn er weiß wird, pusten wir um die Wette. [взгляд радость] [тебе]
+12. Ist meine Nase jetzt gelb? [взгляд прищур] [тебе]

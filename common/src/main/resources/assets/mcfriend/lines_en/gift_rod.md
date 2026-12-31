@@ -16,3 +16,5 @@
 13. Sigh, if only it caught fish on its own. Here. [взгляд обычный] [тебе]
 14. Catch a fish, then come get me. Here. [взгляд радость] [тебе]
 15. Fishing's not for me. But fish? Fish is for me! Here. [взгляд радость] [тебе]
+16. Show me how to cast instead. [взгляд обычный] [тебе]
+17. What if I hook myself? [взгляд вопрос] [тебе]

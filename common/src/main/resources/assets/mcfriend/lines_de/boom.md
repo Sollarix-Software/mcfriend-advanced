@@ -15,3 +15,5 @@
 13. Miau... ich meine... AAAH!
 14. Der Boden zittert. Meine Pfoten zittern. Alles zittert.
 15. Eine Katze muss man vorwarnen! [голос ворчит]
+16. Meine Schnurrhaare zittern noch!
+17. WER HAT DEN HIMMEL FALLEN LASSEN?!

@@ -11,3 +11,5 @@
 8. Nacht-Holzfäller meldet sich zum Dienst. [взгляд прищур]
 9. Dunkel, still. Wunderschön. [взгляд обычный]
 10. Keine Sorge, nachts seh ich wie am Tag. [взгляд не испугался]
+11. Hoffentlich weck ich mit der Axt niemanden. [взгляд обычный]
+12. Ich geh im Sternenlicht Holz hacken. [взгляд прищур]

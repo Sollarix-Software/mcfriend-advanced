@@ -7,3 +7,5 @@
 4. Casse les murs prudemment, ils sont pleins de poissons d'argent ! [тебе]
 5. Pff, des poissons d'argent, arrête de casser des pierres ici ! [тебе] [взгляд недовольный] [голос ворчит]
 6. Les poissons d'argent se cachent dans la pierre, casse pas les murs ! [тебе]
+7. Des pattes ont poussé à la pierre ! [тебе]
+8. Réveille pas les autres poissons d’argent. [тебе]

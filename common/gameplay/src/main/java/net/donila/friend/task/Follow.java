@@ -312,7 +312,9 @@ final class Follow extends FollowWorld {
     @Override
     public boolean claims(BoryaEntity who) {
         this.look(who);
-        if (this.player == null || !who.allowsControl(this.player) || who.keepsDistance(ErrandWorld.id(this.player))) {
+        if (this.player == null || !who.allowsControl(this.player)
+                || who.switched("ходить за мной") && !net.donila.friend.entity.SharedAccess.orders(who, ErrandWorld.id(this.player))
+                || who.keepsDistance(ErrandWorld.id(this.player))) {
             return false;
         }
 
@@ -389,7 +391,9 @@ final class Follow extends FollowWorld {
 
     @Override
     public boolean done(BoryaEntity who) {
-        if (this.player == null || !who.allowsControl(this.player) || who.keepsDistance(ErrandWorld.id(this.player)) || who.mine().cannotBehindByYou()) {
+        if (this.player == null || !who.allowsControl(this.player)
+                || who.switched("ходить за мной") && !net.donila.friend.entity.SharedAccess.orders(who, ErrandWorld.id(this.player))
+                || who.keepsDistance(ErrandWorld.id(this.player)) || who.mine().cannotBehindByYou()) {
             return true;
         } else if (this.behindByYou(who)) {
             return Sleep.timeToSleep(who)

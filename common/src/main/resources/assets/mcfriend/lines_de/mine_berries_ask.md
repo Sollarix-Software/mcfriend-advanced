@@ -7,3 +7,5 @@
 4. Sind das Beeren oder Laternen? [впервые]
 5. Darf ich eine probieren? Sieht lecker aus. [тебе] [впервые]
 6. Die leuchten... Wenn ich eine esse, leuchte ich dann auch? [тебе] [впервые] [засвечусь]
+7. Sind das Beeren oder kleine Laternen? [тебе] [впервые]
+8. Leuchtet davon meine Zunge? [тебе] [впервые]

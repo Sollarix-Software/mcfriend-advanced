@@ -181,6 +181,10 @@ abstract class VeinWork<W, P, V, S, I, T> extends OreExtraction<P, V> {
         for (Mines.FirstTime first : Mines.FIRST) {
             if (!arrived.contains(first.piece3()) || first.was().getAsBoolean()) continue;
             first.willSay().run();
+            if (first.piece3() == Mines.DIAMOND) {
+                net.donila.friend.entity.LivingSocial.record(who,
+                    net.donila.friend.entity.SharedAccess.owner(who), "first_diamond", "");
+            }
             displayFirst(who, first);
             return true;
         }

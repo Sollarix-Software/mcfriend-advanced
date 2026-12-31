@@ -13,3 +13,5 @@
 10. On fait des pioches en diamant avec ça !
 11. Le plus beau caillou de toute ma vie.
 12. Surtout, crie pas... Un diamant !
+13. Je vais cacher ce diamant tout au fond du sac.
+14. Je me vois dans le diamant !

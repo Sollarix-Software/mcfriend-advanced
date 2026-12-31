@@ -11,3 +11,5 @@
 8. Vim parar no lugar errado. Acontece.
 9. Essa cama não é mais minha. Anotado.
 10. Bom, vim à toa.
+11. Eu já tava com a pata no travesseiro!
+12. Cheguei bem na cama de outra pessoa.

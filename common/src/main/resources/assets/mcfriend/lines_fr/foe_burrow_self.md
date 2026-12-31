@@ -15,3 +15,5 @@
 13. Je cours à la maison ! Merci d'être venu ! [тебе]
 14. T'inquiète, la maison est pas loin. [тебе]
 15. Je rentre ! Et toi non plus, traîne pas trop. [тебе]
+16. Deux bonds jusqu’à la maison, ça ira. [тебе]
+17. Merci, je sens déjà l’odeur de la maison. [тебе]

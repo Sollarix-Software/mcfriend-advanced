@@ -16,3 +16,5 @@
 13. Tiens bon, petite pioche...
 14. Encore un peu, la pioche, accroche-toi !
 15. J'ai l'impression que la pioche de ma maîtresse va me quitter.
+16. Hier, cette fissure se voyait pas encore.
+17. J’ose plus donner un coup avec sa pioche.

@@ -7,3 +7,5 @@
 4. Licht! Stell eine Fackel auf den Spawner! [тебе]
 5. Eine Fackel auf dem Spawner hält sie auf! [тебе]
 6. Die brauchen Dunkelheit, stell eine Fackel auf den Spawner! [тебе]
+7. Schnell, eine Fackel auf den Käfig! [тебе]
+8. Ich lenk sie ab, beleuchte du den Spawner. [тебе]

@@ -24,3 +24,5 @@
 21. Hàng rào chắn đường. Hừ. [за преградой]
 22. Phải đi vòng quanh, nhưng không có chỗ nào để đi. [за преградой]
 23. Bò, mình thấy cô nhưng không thể với tới. [за преградой]
+24. Nghe bò kêu mà chẳng qua được. [за преградой]
+25. Bò ơi, leo lên đó giả làm dê à? [выше]

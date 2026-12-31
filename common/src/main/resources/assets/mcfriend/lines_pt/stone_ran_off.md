@@ -16,3 +16,5 @@
 13. Espera, ainda não saí! [взгляд недовольный] [тебе]
 14. Tá, tô indo. Cavo depois. [взгляд недовольный] [тебе]
 15. Espera! Pego pedra depois. [взгляд недовольный] [тебе]
+16. Estou a minerar pedra, aonde vais? [тебе] [взгляд недовольный]
+17. Está bem, vou atrás sem a pedra. [тебе] [взгляд грусть]

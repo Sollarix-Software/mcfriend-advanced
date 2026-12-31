@@ -11,3 +11,5 @@
 98. Merci ! C'est vraiment gentil de ta part. [взгляд радость] [тебе]
 99. Je la mets dans ma poche. Je la garde avec moi. [взгляд радость] [тебе]
 100. Une marguerite ! Ma fleur préférée. [взгляд радость] [тебе]
+101. On effeuille la marguerite pour savoir si on mange du poisson ce soir ? [взгляд радость] [тебе]
+102. Cette marguerite a des cils plus longs que les miens ! [взгляд удивление] [тебе]

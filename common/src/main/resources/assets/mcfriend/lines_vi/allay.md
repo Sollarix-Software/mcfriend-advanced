@@ -8,3 +8,5 @@
 6. Xanh biếc.
 7. Trông xinh ghê.
 8. Nghe nói nó giúp được nhiều việc. Nhưng mình còn giỏi hơn.
+9. Allay, tìm thêm con cá nữa nhé?
+10. Mình rừ rừ thì cậu ấy có nhảy không?

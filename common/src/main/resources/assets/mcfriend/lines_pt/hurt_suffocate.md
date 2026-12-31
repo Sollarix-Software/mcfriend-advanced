@@ -9,3 +9,5 @@
 6. Escuro e abafado! Não gosto daqui!
 7. Cof-cof! Preciso de ar!
 8. Socorro, tô dentro da pedra!
+9. Meu focinho ficou preso!
+10. Tira o bloco, tô embaixo! [тебе]

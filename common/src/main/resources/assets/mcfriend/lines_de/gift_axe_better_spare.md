@@ -16,3 +16,5 @@
 13. Jetzt ist der Ersatz ordentlich! Behalt die alte. [взгляд радость] [тебе]
 14. Wenn meine kaputtgeht, liegt deine in Reserve bereit. Behalt die alte Ersatzaxt. [взгляд обычный] [тебе]
 15. Danke! Deine kommt in Reserve, die alte gehört dir. Behalt sie. [взгляд радость] [тебе]
+16. Tauschen wir die Ersatzäxte, deine ist schärfer! [взгляд радость] [тебе]
+17. Nimm meine alte Zweitaxt, die hier hält mehr aus. [взгляд обычный] [тебе]

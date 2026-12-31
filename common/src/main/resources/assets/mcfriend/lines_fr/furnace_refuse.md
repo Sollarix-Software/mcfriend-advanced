@@ -16,3 +16,5 @@
 12. Non. Réfléchis d'abord à ce que t'as fait. [взгляд прищур] [тебе]
 13. J'y vais pas. Toujours fâché. [взгляд обида] [тебе]
 14. Si t'avais remis ça toi-même, je serais venu. [взгляд обида] [тебе]
+15. Et qui surveillera mon four si tu reviens ? [взгляд прищур] [тебе]
+16. Rends ça avant de m’appeler. [взгляд обида] [тебе]

@@ -16,3 +16,5 @@
 13. Noch eine Güterlore! [тебе] [снова]
 14. Noch eine Lore. Nachsehen? [тебе] [снова] [взгляд вопрос] [голос вопрос]
 15. Noch eine Truhe auf Rädern! [тебе] [снова] [взгляд удивление]
+16. Was haben die in der Truhe transportiert? [тебе] [взгляд вопрос] [голос вопрос]
+17. Die Truhe erwischt, bevor sie wegrollt! [тебе]

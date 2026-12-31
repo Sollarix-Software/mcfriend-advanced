@@ -47,7 +47,9 @@ public final class CompanionStyle {
         if (state != null) platform.sendToPlayer(player, state);
     }
 
-    public record Update(String name, int skin, int scarf) implements WirePacket {
+    public record Update(String name, int skin, int scarf, int ears) implements WirePacket {
+        public Update(String name, int skin, int scarf) { this(name, skin, scarf, -1); }
+
         private static final int WIRE_LIMIT = CompanionLooks.MAX_NAME * 2;
         public static final PacketKind<Update> KIND = new PacketKind<>(
             Update.class, McFriend.id("companion_style_update_v2"), (buf, packet) -> packet.write(buf), Update::read);
@@ -58,13 +60,16 @@ public final class CompanionStyle {
             buf.writeUtf(name, WIRE_LIMIT);
             buf.writeByte(skin);
             buf.writeByte(scarf);
+            if (ears != -1) buf.writeByte(ears);
         }
         static Update read(FriendlyByteBuf buf) {
-            return new Update(buf.readUtf(WIRE_LIMIT), buf.readUnsignedByte(), buf.readByte());
+            return new Update(buf.readUtf(WIRE_LIMIT), buf.readUnsignedByte(), buf.readByte(), buf.isReadable() ? buf.readUnsignedByte() : -1);
         }
     }
 
-    public record State(String name, boolean named, int coat, int skin, int scarf, boolean editable) implements WirePacket {
+    public record State(String name, boolean named, int coat, int skin, int scarf, boolean editable, int ears) implements WirePacket {
+        public State(String name, boolean named, int coat, int skin, int scarf, boolean editable) { this(name, named, coat, skin, scarf, editable, -1); }
+
         public static final PacketKind<State> KIND = new PacketKind<>(
             State.class, McFriend.id("companion_style_v2"), (buf, packet) -> packet.write(buf), State::read);
 
@@ -77,9 +82,10 @@ public final class CompanionStyle {
             buf.writeByte(skin);
             buf.writeByte(scarf);
             buf.writeBoolean(editable);
+            if (ears != -1) buf.writeByte(ears);
         }
         static State read(FriendlyByteBuf buf) {
-            return new State(buf.readUtf(32767), buf.readBoolean(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readBoolean());
+            return new State(buf.readUtf(32767), buf.readBoolean(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readBoolean(), buf.isReadable() ? buf.readUnsignedByte() : -1);
         }
     }
 }

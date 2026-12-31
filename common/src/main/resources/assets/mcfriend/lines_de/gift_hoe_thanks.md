@@ -16,3 +16,5 @@
 13. Ich liebe Gärtnern. Danke! [взгляд радость] [тебе]
 14. Danke! Eine Hacke kann man immer brauchen. [взгляд обычный] [тебе]
 15. Eine Hacke, das ist mal ein Werkzeug! Danke. [взгляд радость] [тебе]
+16. Danke, wo sind denn unsere Samen? [взгляд вопрос] [тебе]
+17. Endlich nicht mehr mit den Pfoten hacken! [взгляд радость] [тебе]

@@ -9,3 +9,5 @@
 6. Eba! A gente venceu! Bom, você venceu. Mas eu esperei! [тебе]
 7. Eu fiquei tão preocupado! Mas você venceu o dragão! [тебе]
 8. Como ele era, o dragão? Grande? [тебе] [взгляд вопрос] [голос вопрос]
+9. Posso contar pra todo mundo quem derrotou o dragão? [тебе]
+10. Meu amigo derrotou um dragão de verdade! [тебе]

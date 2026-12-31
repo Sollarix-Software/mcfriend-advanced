@@ -13,3 +13,5 @@
 10. Da ist ein Dach. Ich bring's dahin.
 11. Keine Sorge, Bett, gleich bist du trocken.
 12. Ich schlafe nicht in einer Pfütze.
+13. Hoffentlich bleibt das Kissen trocken.
+14. Ich verstecke mein Bett vor den Wolken!

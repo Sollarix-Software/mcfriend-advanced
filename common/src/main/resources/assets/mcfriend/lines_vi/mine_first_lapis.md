@@ -11,3 +11,5 @@
 8. Người chủ dùng nó để phù phép sách.
 9. Thấy chưa? Ngọc lưu ly! Mình làm được rồi! [тебе]
 10. Không phải than, không phải sắt. Màu xanh!
+11. Ngọc lưu ly có nhuộm xanh chân mình không?
+12. Không ngờ đào được cả bầu trời!

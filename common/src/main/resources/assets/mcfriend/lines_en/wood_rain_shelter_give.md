@@ -7,3 +7,5 @@
 4. Found me! Here. [взгляд радость] [тебе]
 5. Take it. I'm not budging from this spot. [взгляд недовольный] [тебе]
 6. Here's the firewood. You got an umbrella, by any chance? [взгляд вопрос] [тебе]
+7. Come under cover for the wood. [взгляд обычный] [тебе]
+8. Here, I shielded these from the rain. [взгляд радость] [тебе]

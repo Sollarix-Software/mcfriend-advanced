@@ -16,3 +16,5 @@
 13. não. não tô falando com você. [тебе]
 14. me empurra na água, e espera que eu te alimente? [тебе] [взгляд злость] [голос злой]
 15. depois. agora tô ofendido e molhado. [тебе]
+16. Ainda tô pingando e você quer comida? [тебе]
+17. Vai pescar onde você me deu aquele banho. [тебе] [взгляд прищур]

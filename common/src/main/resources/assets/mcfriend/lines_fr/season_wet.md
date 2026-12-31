@@ -2,3 +2,5 @@
 1. La saison des pluies est arrivée.
 2. On dirait qu'il va pleuvoir davantage.
 3. La période sèche est finie. C'est le moment d'attendre les pluies.
+4. La saison des pattes mouillées commence. [взгляд недовольный]
+5. Le toit va servir tous les jours.

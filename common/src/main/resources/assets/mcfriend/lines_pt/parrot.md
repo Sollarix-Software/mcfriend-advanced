@@ -8,3 +8,5 @@
 6. Papagaio. Raro de ver.
 7. Biscoito pra ele, não. De jeito nenhum.
 8. ele pia de um jeito irritante. [взгляд прищур] [голос ворчит]
+9. Sabe miar também?
+10. Papagaio, para de me imitar! [взгляд прищур] [голос ворчит]

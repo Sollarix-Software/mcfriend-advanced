@@ -16,3 +16,5 @@
 13. Quando secar, aí pede. [тебе]
 14. Caçar molhado? Não, valeu. [охота] [тебе]
 15. Não se caça na chuva. [охота] [тебе]
+16. Vou esperar torcerem o céu até secar. [тебе]
+17. Com tanta água só dá pra achar peixe. [тебе]

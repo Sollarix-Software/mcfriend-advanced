@@ -11,3 +11,5 @@
 68. Merci ! J'y tiendrai beaucoup. [взгляд радость] [тебе]
 69. La fleur la plus joyeuse ! [взгляд радость] [тебе]
 70. Maintenant, j'ai une tulipe ! [взгляд радость] [тебе] [первый такой]
+71. Roux comme une queue de renard ! [взгляд радость] [тебе]
+72. Qui a versé le couchant dans cette tulipe ? [взгляд удивление] [тебе]

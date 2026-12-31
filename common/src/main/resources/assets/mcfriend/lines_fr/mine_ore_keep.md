@@ -16,3 +16,5 @@
 13. Moi aussi, j'ai besoin de fer. Je l'ai gardé. [взгляд обычный] [тебе]
 14. J'ai gardé mon fer. Je vais en faire de l'équipement. [взгляд обычный] [тебе]
 15. Le fer reste avec moi. J'en ai besoin. [взгляд обычный] [тебе]
+16. J’ai déjà promis ce fer à ma pioche. [взгляд обычный] [тебе]
+17. Sans ce fer, je me retrouve les pattes vides. [взгляд обычный] [тебе]

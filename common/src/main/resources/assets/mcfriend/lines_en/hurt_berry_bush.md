@@ -9,3 +9,5 @@
 6. Ow-ow! The bush attacked me!
 7. Okay, that's insulting. A bush scratched me.
 8. Thorns! I should've gone around. [тебе]
+9. I went for a berry and the bush came for me!
+10. A thorn between my toes!

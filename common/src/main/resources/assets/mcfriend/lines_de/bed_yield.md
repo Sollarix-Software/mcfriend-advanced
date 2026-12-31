@@ -30,3 +30,5 @@
 26. Na gut, nimm's. Macht mir nichts. [ничья]
 27. Du hast mich für dieses Bett geweckt? Das ist wie jedes andere. [ничья]
 28. Na gut. Ich such mir ein freies. [ничья]
+29. Ich hab dir meinen Platz schon angewärmt. [своя]
+30. Dein Bett zurück, samt Fell. [твоя]

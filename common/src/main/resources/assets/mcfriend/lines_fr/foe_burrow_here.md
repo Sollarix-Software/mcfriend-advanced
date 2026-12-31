@@ -14,3 +14,5 @@
 11. Tiède ! Ça chauffe ! [взгляд прищур] [тебе]
 12. Bien caché, hein ? [взгляд прищур] [тебе]
 13. Approche-toi, je vais sortir ! [взгляд радость] [тебе]
+14. Tu m’entends miauler en bas ? [взгляд вопрос] [тебе]
+15. Un chat t’attend sous terre ! [взгляд радость] [тебе]

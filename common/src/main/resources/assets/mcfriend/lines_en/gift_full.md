@@ -16,3 +16,5 @@
 13. Nothing else fits in here. Here. [взгляд обычный] [тебе]
 14. Thanks, but I'm barely carrying everything as is. Here. [взгляд обычный] [тебе]
 15. No space, otherwise I'd take it. Here. [взгляд радость] [тебе]
+16. Not even a whisker fits, take it back. [взгляд грусть] [тебе]
+17. My bag will burst if I take that! [взгляд удивление] [тебе]

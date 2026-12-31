@@ -10,3 +10,5 @@
 8. C'est pas une armure. Mais merci. [взгляд прищур] [тебе] [броня]
 9. Je peux pas me balader avec ça. Mais merci. [взгляд прищур] [тебе] [броня]
 10. Joli matos. Mais l'armure ? [взгляд вопрос] [тебе] [броня]
+11. Et une épée pour ma patte libre ? [взгляд вопрос] [тебе] [меч]
+12. Et pour protéger mes côtes, tu as une armure ? [взгляд вопрос] [тебе] [броня]

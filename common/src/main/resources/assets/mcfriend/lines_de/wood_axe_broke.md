@@ -9,3 +9,5 @@
 6. Hatte eine Axt, jetzt nicht mehr. [взгляд прищур] [тебе]
 7. Die Axt hat vor den Bäumen schlappgemacht. [взгляд прищур] [тебе]
 8. Hier. Keine Axt mehr für mich. [взгляд грусть] [тебе]
+9. Ein letzter Hieb und die Axt war hin. [тебе] [взгляд грусть]
+10. Keine Ersatzaxt, hier ist die Ausbeute. [тебе] [взгляд грусть]

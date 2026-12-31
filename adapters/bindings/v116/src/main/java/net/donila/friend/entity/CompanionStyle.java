@@ -45,7 +45,9 @@ public final class CompanionStyle {
         if (state != null) platform.sendToPlayer(player, state);
     }
 
-    public record Update(String name, int skin, int scarf) implements CustomPayload {
+    public record Update(String name, int skin, int scarf, int ears) implements CustomPayload {
+        public Update(String name, int skin, int scarf) { this(name, skin, scarf, -1); }
+
         public static final CustomPayload.Id<Update> TYPE = new CustomPayload.Id<>(McFriend.id("companion_style_update_v2"));
         public static final PacketCodec<PacketByteBuf, Update> CODEC = CustomPayload.codecOf(Update::write, Update::read);
         @Override public CustomPayload.Id<? extends CustomPayload> getId() { return TYPE; }
@@ -53,13 +55,16 @@ public final class CompanionStyle {
             buf.writeString(name);
             buf.writeByte(skin);
             buf.writeByte(scarf);
+            if (ears != -1) buf.writeByte(ears);
         }
         static Update read(PacketByteBuf buf) {
-            return new Update(buf.readString(CompanionLooks.MAX_NAME * 2), buf.readUnsignedByte(), buf.readByte());
+            return new Update(buf.readString(CompanionLooks.MAX_NAME * 2), buf.readUnsignedByte(), buf.readByte(), buf.isReadable() ? buf.readUnsignedByte() : -1);
         }
     }
 
-    public record State(String name, boolean named, int coat, int skin, int scarf, boolean editable) implements CustomPayload {
+    public record State(String name, boolean named, int coat, int skin, int scarf, boolean editable, int ears) implements CustomPayload {
+        public State(String name, boolean named, int coat, int skin, int scarf, boolean editable) { this(name, named, coat, skin, scarf, editable, -1); }
+
         public static final CustomPayload.Id<State> TYPE = new CustomPayload.Id<>(McFriend.id("companion_style_v2"));
         public static final PacketCodec<PacketByteBuf, State> CODEC = CustomPayload.codecOf(State::write, State::read);
         @Override public CustomPayload.Id<? extends CustomPayload> getId() { return TYPE; }
@@ -70,9 +75,10 @@ public final class CompanionStyle {
             buf.writeByte(skin);
             buf.writeByte(scarf);
             buf.writeBoolean(editable);
+            if (ears != -1) buf.writeByte(ears);
         }
         static State read(PacketByteBuf buf) {
-            return new State(buf.readString(32767), buf.readBoolean(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readBoolean());
+            return new State(buf.readString(32767), buf.readBoolean(), buf.readByte(), buf.readByte(), buf.readByte(), buf.readBoolean(), buf.isReadable() ? buf.readUnsignedByte() : -1);
         }
     }
 }

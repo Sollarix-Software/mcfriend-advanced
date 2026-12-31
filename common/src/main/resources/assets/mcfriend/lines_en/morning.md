@@ -21,3 +21,5 @@
 18. Oh, slept like a log.
 19. Sunshine! Let's go for a walk. [тебе]
 20. Morning. You again. That's good. [тебе]
+21. First, a stretch all the way to the sun.
+22. I'm up but my tail's still asleep.

@@ -16,3 +16,5 @@
 13. mit leeren Pfoten zurückgekommen. [тебе]
 14. sorry, kein Glück. [тебе]
 15. nächstes Mal ganz bestimmt. [тебе]
+16. Nichts, nicht mal ein Krümel. [тебе]
+17. Ich brächt dir den Duft mit, aber nicht mal den gab’s. [тебе]

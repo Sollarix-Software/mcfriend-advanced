@@ -16,3 +16,5 @@
 13. Eyes closing on their own. Going while I still can.
 14. Don't touch me. I'm going to sleep.
 15. The end. Sleep. Urgently.
+16. I'm too tired to finish a yawn.
+17. I'll finish tomorrow, I need sleep.

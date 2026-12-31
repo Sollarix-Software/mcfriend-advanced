@@ -9,3 +9,5 @@
 6. Komm runter! Ich wart genau hier. [взгляд радость] [тебе]
 7. Das schaff ich nicht. Komm her. [взгляд обычный] [тебе]
 8. Kommst du runter? Ich hab die Stämme hier. [взгляд вопрос] [тебе]
+9. Komm runter, Stämme sind keine Vögel! [взгляд недовольный] [тебе]
+10. Kannst du ein paar Blöcke tiefer kommen? [взгляд вопрос] [тебе]

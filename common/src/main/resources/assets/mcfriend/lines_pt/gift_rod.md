@@ -16,3 +16,5 @@
 13. Ai, se ela pescasse sozinha... Toma. [взгляд обычный] [тебе]
 14. Pesca um peixe, depois vem me chamar. Toma. [взгляд радость] [тебе]
 15. Pescar não é pra mim. Mas peixe? Peixe é pra mim! Toma. [взгляд радость] [тебе]
+16. Melhor me mostrar como lançar a linha. [взгляд обычный] [тебе]
+17. E se eu me fisgar? [взгляд вопрос] [тебе]

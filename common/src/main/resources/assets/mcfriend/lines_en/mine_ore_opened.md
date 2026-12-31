@@ -14,3 +14,5 @@
 11. Diamonds! You found diamonds! [тебе] [алмаз] [взгляд удивление]
 12. Is that... a diamond? That's a diamond! [тебе] [алмаз] [взгляд удивление]
 13. Emerald! Villagers would trade their grandma for this. [тебе] [изумруд]
+14. Look, gold was hiding behind the stone! [тебе] [золото]
+15. You found coal, now we can make torches! [тебе] [уголь]

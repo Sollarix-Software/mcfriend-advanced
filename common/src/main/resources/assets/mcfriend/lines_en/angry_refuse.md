@@ -12,3 +12,5 @@
 8. I’m angry. Angry cats don’t walk.
 9. You hit me. I’m not going with you.
 10. Think about it. Thought about it. No.
+11. Make peace first, give orders later.
+12. I'm still thumping my tail on the floor.

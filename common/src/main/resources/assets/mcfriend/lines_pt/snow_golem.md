@@ -7,3 +7,5 @@
 6. Afinal, por que um boneco de neve tá Vivo?
 7. Mas falando sério. Se apertar os olhos... você é meio... na verdade, não. Continua um esquisitão congelado.
 8. Ele tem um olhar frio e morto.
+9. A neve atira-se sozinha!
+10. O inverno segue os passos dele.

@@ -16,3 +16,5 @@
 13. Seufz. Heute lerne ich wohl nicht kämpfen. [тебе]
 14. Die Krallen umsonst gewetzt. Und ich wollte kämpfen. [тебе] [взгляд обида]
 15. Die Mobs spazieren da draußen ohne mich rum. Und ich wollte eine Rauferei. [тебе] [взгляд обида]
+16. Dann übe ich am Kissen. [тебе]
+17. Dabei hatte ich schon einen Schlachtruf! [тебе] [взгляд обида]

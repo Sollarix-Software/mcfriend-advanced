@@ -13,3 +13,5 @@
 10. I'll get myself out, quit staring. [тебе] [взгляд обида]
 11. Great, now I'm all sticky. [взгляд грусть] [голос спокойно]
 12. Webs everywhere! How am I supposed to walk?
+13. My whiskers are stuck together!
+14. I've gift-wrapped myself for the spider.

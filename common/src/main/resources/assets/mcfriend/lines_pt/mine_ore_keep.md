@@ -16,3 +16,5 @@
 13. Eu também preciso de ferro. Fiquei com ele. [взгляд обычный] [тебе]
 14. Fiquei com meu ferro. Vai virar equipamento. [взгляд обычный] [тебе]
 15. O ferro fica comigo. Eu preciso dele. [взгляд обычный] [тебе]
+16. Já prometi esse ferro pra minha picareta. [взгляд обычный] [тебе]
+17. Sem esse ferro fico de patas vazias. [взгляд обычный] [тебе]

@@ -11,3 +11,5 @@
 8. Pega. Preciso de um cochilo. [взгляд обычный] [тебе]
 9. Tudo que eu consegui cortar tá bem aqui. [взгляд обычный] [тебе]
 10. Cansado feito um cachorro. Hehe, sacou? Gato? Cachorro? Trocadilho? [взгляд прищур] [тебе]
+11. Pega a lenha, minhas patas tão tremendo. [взгляд грусть] [тебе]
+12. Troncos pra você, travesseiro pra mim. [взгляд прищур] [тебе]

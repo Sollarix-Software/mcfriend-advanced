@@ -9,3 +9,5 @@
 6. Your tree grew. Can I have it? [взгляд вопрос] [тебе]
 7. Don't wanna chop without asking. Yours? [взгляд вопрос] [тебе]
 8. Only yours here. You allow it? [взгляд вопрос] [тебе]
+9. Can you spare your tree for firewood? [тебе]
+10. You planted these, may I use my axe? [тебе]

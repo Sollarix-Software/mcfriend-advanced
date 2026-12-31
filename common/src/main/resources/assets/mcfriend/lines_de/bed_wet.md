@@ -11,3 +11,5 @@
 8. Ein Vordach wär was. Ein einfaches Vordach. Verlange ich zu viel?
 9. Schönes Bett. Aber nass.
 10. Das ist kein Bett, das ist ein Aquarium.
+11. Regentropfen ziehen Kreise auf meinem Kissen.
+12. Die Decke kann man auswringen!

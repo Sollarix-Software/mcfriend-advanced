@@ -7,3 +7,5 @@
 6. Juste, ne crie pas.
 7. Lent, mais fiable.
 8. Un cheval aussi, mais à sa façon.
+9. Des oreilles d’un demi-bloc de haut !
+10. Un collègue porteur de charges.

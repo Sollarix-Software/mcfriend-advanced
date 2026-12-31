@@ -16,3 +16,5 @@
 13. Haiz, giá mà nó tự bắt được cá. Đây. [взгляд обычный] [тебе]
 14. Bắt một con cá, rồi đến đón mình. Đây. [взгляд радость] [тебе]
 15. Câu cá không phải cho mình. Nhưng cá? Cá là cho mình! Đây. [взгляд радость] [тебе]
+16. Hay cậu chỉ mình cách quăng câu đi. [взгляд обычный] [тебе]
+17. Lỡ mình mắc câu thì sao? [взгляд вопрос] [тебе]

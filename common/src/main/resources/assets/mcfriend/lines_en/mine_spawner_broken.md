@@ -13,3 +13,5 @@
 10. Finally!
 11. Done, smashed it! [тебе]
 12. There was a spawner, now there ain't!
+13. That's the end of that monster factory! [тебе]
+14. Now I can turn my back on it. [тебе]

@@ -16,3 +16,5 @@
 13. Alors... on va où ? [тебе]
 14. Je commence à me demander pourquoi on est si pressés. [тебе]
 15. On court et on court. Il y a quelque chose de bien au bout ? [тебе] [взгляд радость]
+16. On sait plus marcher ? [тебе] [взгляд недовольный]
+17. Même ma queue est essoufflée. [тебе] [взгляд грусть]

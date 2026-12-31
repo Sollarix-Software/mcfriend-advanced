@@ -13,3 +13,5 @@
 10. Nebeneinander schläft es sich ruhiger. [тебе]
 11. Hör auf, dich zu wälzen, sonst weckst du mich. [тебе]
 12. Schlaf. Ich bin direkt hier. [тебе]
+13. Leg dich bloß nicht auf meinen Schwanz. [тебе]
+14. Wenn du schnarchst, schnurre ich lauter. [тебе]

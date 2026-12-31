@@ -15,3 +15,5 @@
 12. um pedaço. prometo. [тебе] [взгляд прищур] [голос спокойно]
 13. eu mesmo tô morrendo de fome. vou comer um pouco. [тебе]
 14. o resto é seu, sério. [тебе]
+15. Provei, dá pra comer. [тебе] [взгляд прищур] [голос спокойно]
+16. É meu pagamento pela caçada. [охота] [тебе]

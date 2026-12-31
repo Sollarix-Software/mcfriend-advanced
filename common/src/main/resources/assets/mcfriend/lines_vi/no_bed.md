@@ -22,3 +22,5 @@
 19. Nhớ nhà. Nhớ giường của mình nhiều hơn nữa. [дом далеко]
 20. Ba đêm đi bộ về nhà. Nhưng mình muốn ngủ ngay bây giờ. [дом далеко]
 21. Giường di động — ý tưởng vững chắc. Hãy suy nghĩ về nó. [дом далеко]
+22. Cho mình cái giường, còn gối mình tự lo. [кровати нет]
+23. Xa thế này mơ cũng chẳng về tới giường. [дом далеко]

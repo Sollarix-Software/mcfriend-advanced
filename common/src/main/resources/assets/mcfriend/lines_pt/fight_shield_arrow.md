@@ -8,3 +8,5 @@
 6. Ainda bem que eu tenho escudo. [взгляд обычный]
 7. Ricocheteou! [взгляд удивление]
 8. Atira à vontade! [взгляд прищур]
+9. Agora meu escudo tem penas! [взгляд радость]
+10. Toc, e a flecha ficou presa. [взгляд обычный]

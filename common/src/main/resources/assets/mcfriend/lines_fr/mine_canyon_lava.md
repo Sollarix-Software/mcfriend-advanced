@@ -9,3 +9,5 @@
 6. Tombe pas, il y a de la lave en bas ! [тебе]
 7. Il fait chaud en bas, je vois de la lave. [тебе]
 8. De la lave en contrebas ! Reste loin du bord. [тебе]
+9. Te penche pas, y a de la lave ! [тебе]
+10. La rivière orange en bas, c’est de la lave. [тебе]

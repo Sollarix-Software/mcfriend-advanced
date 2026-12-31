@@ -9,3 +9,5 @@
 6. Tenho picareta, fui. [тебе]
 7. Vou cavar. Volto logo. [тебе]
 8. Minerador Borya se apresentando pro serviço. [тебе] [взгляд радость]
+9. Picareta na pata e lá vou eu! [тебе]
+10. Vou ver o que tem debaixo da gente. [тебе]

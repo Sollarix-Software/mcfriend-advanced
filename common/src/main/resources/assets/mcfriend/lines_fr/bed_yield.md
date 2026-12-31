@@ -30,3 +30,5 @@
 26. Bon, prends-le. Ça me dérange pas. [ничья]
 27. Tu m'as réveillé pour ce lit ? Il est comme tous les autres. [ничья]
 28. Bon. Je vais en chercher un libre. [ничья]
+29. Je t’ai déjà chauffé ma place. [своя]
+30. Je te rends ton lit avec les poils. [твоя]

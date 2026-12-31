@@ -10,3 +10,5 @@
 6. Okay. Vorsicht. Da ist ein Bär
 7. Bär. Wunderschön. Und gruselig.
 8. Bär. Scheint sich nicht für uns zu interessieren. Gut.
+9. Eine Schneewehe mit Nase, fast wär ich hingegangen!
+10. Im Schnee verrät ihn nur die Nase.

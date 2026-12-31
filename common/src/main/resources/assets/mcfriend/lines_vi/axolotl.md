@@ -7,3 +7,5 @@
 6. Kỳ giông! Dễ thương thế mà tên nghe kỳ quá. Phải đổi tên thôi. Akaky chẳng hạn.
 7. Kỳ giông! Con cá duy nhất mình không ăn.
 8. Buồn cười.
+9. Râu nó xòe như quạt!
+10. Ở dưới nước mà nó vẫn cười.

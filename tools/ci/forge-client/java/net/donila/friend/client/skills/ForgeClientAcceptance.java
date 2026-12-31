@@ -317,6 +317,8 @@ public final class ForgeClientAcceptance {
             try {
                 ServerPlayer player = server.getPlayerList().getPlayer(playerId);
                 ServerLevel level = player.serverLevel();
+                require(net.donila.friend.entity.SharedAccess.setManager(server, playerId)
+                    || net.donila.friend.entity.SharedAccess.skills(server, playerId), "shared fixture requires a manager");
                 checkTorchTransfer(player, level);
                 checkRainGoal(player);
                 BlockPos origin = player.blockPosition().atY(Math.min(player.blockPosition().getY() + 16, level.getMaxBuildHeight() - 6));

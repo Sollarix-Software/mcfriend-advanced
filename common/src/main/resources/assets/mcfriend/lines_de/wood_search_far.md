@@ -8,3 +8,5 @@
 5. Der Wald ist weit. Ich bin nicht so bald zurück. [взгляд недовольный]
 6. Totenstill hier. Ich such weiter weg. [взгляд обычный]
 7. Na gut, ich flitz in den Wald. [взгляд недовольный]
+8. Ich such weiter weg, hier ist nicht mal Schatten. [взгляд обычный]
+9. Das wird eine Wanderung bis zum nächsten Baum. [взгляд недовольный]

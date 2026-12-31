@@ -21,3 +21,5 @@
 18. Comme promis ! [взгляд радость] [тебе]
 19. Prends ! [взгляд радость] [тебе]
 20. Fait. Et maintenant, chef ? [взгляд вопрос] [тебе]
+21. À toi les bûches, à moi les échardes. [взгляд прищур] [тебе]
+22. Tiens, ça sent encore la forêt ! [взгляд радость] [тебе]

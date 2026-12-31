@@ -15,3 +15,5 @@
 13. Miaou... enfin... AAAH !
 14. Le sol tremble. Mes pattes tremblent. Tout tremble.
 15. Faut prévenir un chat avant ! [голос ворчит]
+16. Mes moustaches tremblent encore !
+17. QUI A FAIT TOMBER LE CIEL ?!

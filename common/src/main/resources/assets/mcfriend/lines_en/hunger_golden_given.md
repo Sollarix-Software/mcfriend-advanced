@@ -16,3 +16,5 @@
 13. You're generous! [тебе]
 14. No kidding. Huge thanks. [тебе]
 15. Putting it in my deepest pocket. [тебе]
+16. Better hide this apple from me. [тебе]
+17. My very own gold reserve! [тебе] [взгляд удивление] [голос радость]

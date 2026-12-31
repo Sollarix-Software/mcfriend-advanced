@@ -16,3 +16,5 @@
 13. Grab nur zu! Die nehm ich als Ersatz. Danke! [взгляд радость] [тебе]
 14. Danke! Wenn meine kaputtgeht, nehm ich deine. [взгляд обычный] [тебе]
 15. Mit einer Ersatzschaufel macht mir kein Loch Angst. Danke! [взгляд радость] [тебе]
+16. Die heb ich für Sand auf. [взгляд обычный] [тебе]
+17. Jetzt grab ich zwei Löcher am Stück! [взгляд радость] [тебе]

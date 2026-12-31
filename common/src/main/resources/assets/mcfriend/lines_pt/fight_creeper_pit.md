@@ -14,3 +14,5 @@
 12. Não tem pra onde correr! [взгляд испуг]
 13. Vai, vai, escudo! [взгляд настороженный]
 14. Ele vai explodir! [взгляд испуг]
+15. Sem saída, escudo pra cima! [взгляд настороженный]
+16. Tomara que a cauda caiba atrás do escudo! [взгляд испуг]

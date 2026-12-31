@@ -16,3 +16,5 @@
 13. Na toll. Ich wollte so gern. [тебе] [взгляд обида]
 14. Verstanden. Heute nicht. [тебе] [взгляд обычный]
 15. Na gut, ich frag an einem anderen Tag. [тебе] [взгляд обычный]
+16. Dann hat die Spitzhacke heute frei. [тебе]
+17. Ob die Diamanten uns da unten vermissen? [тебе]

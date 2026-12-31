@@ -9,3 +9,5 @@
 6. Ton arbre a poussé. Je peux le prendre ? [взгляд вопрос] [тебе]
 7. Je veux pas couper sans demander. C'est le tien ? [взгляд вопрос] [тебе]
 8. Il y a que les tiens ici. Tu permets ? [взгляд вопрос] [тебе]
+9. Ton arbre peut servir de bois de chauffage ? [тебе]
+10. C’est toi qui as planté ça, je peux couper ? [тебе]

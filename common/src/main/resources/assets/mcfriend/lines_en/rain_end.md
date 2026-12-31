@@ -19,3 +19,5 @@
 138. Heading out? [тебе]
 139. World's wet, I'm dry. Hid good. [сухой]
 140. Alright, guess I can work now. [пауза 1] Or not.
+141. Time to shake the last drop off my whiskers!
+142. It's so oddly quiet without the rain.

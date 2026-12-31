@@ -33,3 +33,5 @@
 30. Huch. Ich seh jemanden im Dunkeln. [тебе] [кто-то] [в темноте] [взгляд страх]
 31. Da ist ein Feind im Dunkeln. Lass uns da nicht langgehen. [тебе] [кто-то] [в темноте] [туда]
 32. Jemand im Dunkeln. Ich hab Angst. [тебе] [кто-то] [в темноте] [взгляд страх]
+33. Klingt der Zombie weit weg? [тебе] [зомби]
+34. Ich hör Knochen, aber seh den Schützen nicht. [тебе] [скелет]

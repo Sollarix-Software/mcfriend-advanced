@@ -16,3 +16,5 @@
 13. Training tonight? I'm ready to rumble. [тебе] [взгляд радость]
 14. Show me how to fight mobs? [тебе]
 15. Claws itching for a scrap. Let's hit the mobs? [тебе] [взгляд радость]
+16. Show me how to dodge arrows? [тебе]
+17. Fancy a night hunt together? [тебе]

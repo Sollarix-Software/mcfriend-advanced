@@ -10,3 +10,5 @@
 6. Tiếng thét lớn đến nỗi tai mình nổ tung.
 7. Lại chõ mũi vào chuyện người khác rồi.
 8. Nó có sữa, rõ ràng. Nhưng đừng có ồn ào nữa…
+9. Leo núi chẳng cần thang luôn.
+10. Nhường đường cho nó đi, mình nhường rồi.

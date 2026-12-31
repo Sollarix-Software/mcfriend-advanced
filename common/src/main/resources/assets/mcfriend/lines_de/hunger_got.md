@@ -15,3 +15,5 @@
 12. Gut, wir erleben noch einen Tag.
 13. Sorry. Aber eine Katze muss fressen. [взгляд грусть] [голос спокойно]
 14. Meine Beute!
+15. Das Mittagessen ist da!
+16. Das Anschleichen hat sich gelohnt. [взгляд прищур] [голос спокойно]

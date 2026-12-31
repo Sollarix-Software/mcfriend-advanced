@@ -13,3 +13,5 @@
 11. Il est à toi ! Il est à toi ! [взгляд испуг] [тебе]
 12. Désolé, je me tire ! [взгляд испуг] [тебе]
 13. Il me court après ! À l'aide ! [взгляд испуг] [тебе]
+14. Pardon, je visais plus à gauche ! [взгляд испуг]
+15. Ma patte est partie toute seule ! [взгляд удивление]

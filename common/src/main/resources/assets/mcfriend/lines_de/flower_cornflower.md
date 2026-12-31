@@ -11,3 +11,5 @@
 108. Danke! Die gefällt mir echt. [взгляд радость] [тебе]
 109. Du weißt, wie man mich aufmuntert. [взгляд прищур] [голос спокойно] [тебе]
 110. Jetzt hab ich eine Kornblume! [взгляд радость] [тебе] [первый такой]
+111. Die Kornblume hat gezackte Blütenblätter! [взгляд удивление] [тебе]
+112. Mit dem Blau würde ich einen ganzen Fluss malen. [взгляд радость] [тебе]

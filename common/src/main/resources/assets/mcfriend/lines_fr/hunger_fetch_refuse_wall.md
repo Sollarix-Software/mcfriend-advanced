@@ -9,3 +9,5 @@
 6. j'y vais pas tant que tu t'es pas excusé. [тебе]
 7. peut-être plus tard. là, je suis vexé. [тебе]
 8. hors de question. fais-le toi-même. [тебе]
+9. Et si tu m’emmures encore ? [тебе]
+10. Va donc chercher derrière ton mur ! [тебе] [взгляд злость] [голос злой]

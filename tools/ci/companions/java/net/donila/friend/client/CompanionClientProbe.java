@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import net.donila.friend.client.okno.BoryaWindowScreen;
 import net.donila.friend.client.wheel.WheelScreen;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.EarStyle;
 import net.donila.friend.settings.SettingsFile;
 import net.donila.friend.skills.FightProgress;
 import net.donila.friend.skills.SkillSync;
@@ -47,6 +48,10 @@ public final class CompanionClientProbe {
     public static void tick(Minecraft game) {
         if (MODE == null || stage == 10) return;
         try {
+            if ("household-client".equals(MODE)) {
+                if (game.player != null && game.level != null) household(game);
+                return;
+            }
             require((System.nanoTime() - START) / 1_000_000_000L < 235,
                 "timed out at stage " + stage + ", screen=" + game.screen + ", social=" + social + ", tab=" + tab);
             boolean shared = "shared-ui".equals(MODE);
@@ -62,6 +67,7 @@ public final class CompanionClientProbe {
                     draft.rename(alpha ? "Maple" : "Spruce");
                     draft.skin(alpha ? 1 : 2);
                     draft.scarf(alpha ? 8 : 3);
+                    draft.ears(alpha ? EarStyle.CLASSIC : EarStyle.SMALL);
                     require(SettingsFile.client().setAll(draft.values()), "could not prepare saved profile");
                 }
                 prepared = true;
@@ -102,7 +108,9 @@ public final class CompanionClientProbe {
             if (shared) {
                 require(chosen && returned, "world created without confirmation");
                 var server = game.getSingleplayerServer();
-                if (server == null || !CompanionProfile.available() || !"Maple".equals(CompanionProfile.name())) return;
+                if (server == null || !CompanionProfile.available()) return;
+                require("Maple".equals(CompanionProfile.draft().name), "world changed account profile");
+                require(!"Maple".equals(CompanionProfile.name()), "shared profile imported before manual home claim");
                 stage = 10;
                 server.execute(() -> {
                     if (net.donila.friend.entity.Companions.personal(server)) {
@@ -165,6 +173,7 @@ public final class CompanionClientProbe {
                         System.out.println("CI_COMPANIONS_PRESENTATION_OK " + name);
                         require(name.equals(own.getName().getString()) && own.coat() == -1 && own.baseSkin() == (alpha ? 1 : 2),
                             "client appearance after restart differs");
+                        require(own.earStyle() == (alpha ? EarStyle.CLASSIC : EarStyle.SMALL), "ear style lost on restart");
                         stage = 5;
                     } else if (FightProgress.points() == 1 && game.screen == null) {
                         if (!name.equals(own.getName().getString())) return;
@@ -176,9 +185,11 @@ public final class CompanionClientProbe {
                 }
                 case 1 -> {
                     if (!FightProgress.take(node) || !name.equals(own.getName().getString()) || own.coat() != -1 || own.baseSkin() != (alpha ? 1 : 2)) return;
+                    if (own.earStyle() != (alpha ? EarStyle.CLASSIC : EarStyle.SMALL)) return;
                     if (!(alpha ? "white" : "lime").equals(own.scarf())) return;
                     if (game.level.getEntitiesOfClass(BoryaEntity.class, game.player.getBoundingBox().inflate(40),
-                            b -> !b.isOwnedBy(game.player) && (alpha ? "lime" : "white").equals(b.scarf())).isEmpty()) return;
+                            b -> !b.isOwnedBy(game.player) && (alpha ? "lime" : "white").equals(b.scarf())
+                                && b.earStyle() == (alpha ? EarStyle.SMALL : EarStyle.CLASSIC)).isEmpty()) return;
                     System.out.println("CI_SCARF_OBSERVER_OK " + name);
                     require(!FightProgress.take(alpha ? "б1" : "м1") && FightProgress.points() == 0, "client shows foreign or unspent points");
                     FightProgress.lockBroke(alpha);
@@ -277,6 +288,10 @@ public final class CompanionClientProbe {
                         name.setValue(chosenName);
                     }
                     require(click(menu, "mcfriend.skin.ginger") && click(menu, "color.minecraft.white"), "missing style controls");
+                    int savedEars = CompanionProfile.draft().ears;
+                    require(click(menu, "mcfriend.ears.shape", I18n.get("mcfriend.ears." + EarStyle.AUTO)),
+                        "cannot switch automatic ears to classic");
+                    require(CompanionProfile.draft().ears == savedEars, "preview changed the account before saving");
                 }
                 case 23 -> {
                     screenshot(game, "naming");
@@ -307,6 +322,7 @@ public final class CompanionClientProbe {
                     require(click(menu, "mcfriend.menu.save"), "cannot save from title");
                     SettingsFlow saved = CompanionProfile.draft();
                     require(saved.saved() && saved.skin == 1 && saved.scarf == 8 && chosenName.equals(saved.name), "draft lost");
+                    require(saved.ears == EarStyle.CLASSIC, "ear selection lost while changing tabs");
                     if ("wardrobe".equals(MODE)) {
                         require(game.screen instanceof TitleScreen && click(game.screen, "\uE001"), "reopen title menu");
                         require(click(game.screen, "mcfriend.menu.reset"), "reset missing");
@@ -318,6 +334,7 @@ public final class CompanionClientProbe {
                         require(SpeechDisplay.where() == before, "cancel applied speech settings");
                         SettingsFlow afterCancel = CompanionProfile.draft();
                         require(afterCancel.scarf == 8 && afterCancel.skin == 1 && chosenName.equals(afterCancel.name), "cancel persisted reset");
+                        require(afterCancel.ears == EarStyle.CLASSIC, "cancel persisted ear reset");
                         System.out.println("CI_WARDROBE_OK");
                         stage = 10;
                         game.stop();
@@ -329,13 +346,74 @@ public final class CompanionClientProbe {
         }
     }
 
-    private static boolean click(Screen screen, String key) {
+    private static boolean click(Screen screen, String key, Object... args) {
         for (var widget : screen.children()) {
-            if (widget instanceof AbstractButton button && button.active && button.getMessage().getString().equals(I18n.get(key))) {
+            if (widget instanceof AbstractButton button && button.active && button.getMessage().getString().equals(I18n.get(key, args))) {
                 return screen.mouseClicked(button.getX() + button.getWidth() / 2.0, button.getY() + button.getHeight() / 2.0, 0);
             }
         }
         return false;
+    }
+
+    private static void household(Minecraft game) throws Exception {
+        String name = game.player.getGameProfile().getName();
+        if (!joined) {
+            joined = true;
+            System.out.println("CI_HOUSEHOLD_JOINED " + name);
+        }
+        require(!(game.screen instanceof ModSettingsScreen), "title editor opened in a shared world");
+        Path evidence = Path.of(System.getenv("MCFRIEND_COMPANION_OUTPUT")).getParent();
+        if (!Files.exists(evidence.resolve("roles-ready"))) return;
+        switch (stage) {
+            case 0 -> {
+                if (game.screen != null || game.level.getEntitiesOfClass(BoryaEntity.class,
+                        game.player.getBoundingBox().inflate(5), b -> b.isAlive()).isEmpty()) return;
+                net.donila.friend.platform.Platform.get().sendToServer(
+                    new net.donila.friend.wheel.WheelAsk(Long.MIN_VALUE));
+                stage++;
+            }
+            case 1 -> {
+                if (!(game.screen instanceof WheelScreen screen) || ++wait < 100) return;
+                var field = WheelScreen.class.getDeclaredField("wheel");
+                field.setAccessible(true);
+                var wheel = (net.donila.friend.wheel.WheelShow) field.get(screen);
+                var ids = wheel.answer().stream().map(net.donila.friend.wheel.WheelShow.Answer::id).toList();
+                require(ids.contains("life_talk") && ids.contains("life_gift")
+                    && ids.contains("навыки") == name.equals("Alpha")
+                    && ids.contains("life_room") == name.equals("Alpha")
+                    && ids.contains("crafting_order") != name.equals("Gamma"), "unexpected menu " + name + " " + ids);
+                screenshot(game, "household-wheel");
+                game.setScreen(null);
+                net.donila.friend.platform.Platform.get().sendToServer(
+                    new net.donila.friend.wheel.WheelPick("life_talk", Long.MIN_VALUE));
+                wait = 0;
+                stage++;
+            }
+            case 2 -> {
+                if (++wait < 8) return;
+                net.donila.friend.platform.Platform.get().sendToServer(new net.donila.friend.okno.BoryaWindowOpen());
+                wait = 0;
+                stage++;
+            }
+            case 3 -> {
+                if (++wait < 30) return;
+                if (name.equals("Gamma")) {
+                    require(!(game.screen instanceof BoryaWindowScreen), "guest received the camera");
+                    if (game.screen == null || !game.screen.getClass().getSimpleName().equals("GuestHistoryScreen")) return;
+                    var pagesField = game.screen.getClass().getDeclaredField("pages");
+                    pagesField.setAccessible(true);
+                    var pages = pagesField.get(game.screen);
+                    var friendsField = pages.getClass().getDeclaredField("friends");
+                    friendsField.setAccessible(true);
+                    var friends = (java.util.List<?>) friendsField.get(pages);
+                    require(friends.size() == 1 && friends.get(0).toString().startsWith(name + " · "),
+                        "concurrent greeting missing or unrelated friendship exposed: " + friends);
+                } else if (!(game.screen instanceof BoryaWindowScreen)) return;
+                screenshot(game, "household-h");
+                stage = 10;
+                System.out.println("CI_HOUSEHOLD_CLIENT_OK " + name);
+            }
+        }
     }
 
     private static void screenshot(Minecraft game, String name) throws Exception {

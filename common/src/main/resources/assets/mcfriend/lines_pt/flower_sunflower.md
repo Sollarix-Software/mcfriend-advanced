@@ -11,3 +11,5 @@
 157. Ele é tão alegre! [взгляд радость] [тебе]
 158. Agora eu tenho um girassol! [взгляд радость] [тебе] [первый такой]
 159. Tem semente aí dentro? [взгляд прищур] [голос спокойно] [тебе]
+160. Com ele vou sempre achar o leste. [взгляд радость] [тебе]
+161. O girassol consegue me ver lá de cima? [взгляд прищур] [тебе]

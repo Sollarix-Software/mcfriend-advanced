@@ -11,3 +11,5 @@
 177. Smells absolutely amazing! [взгляд радость] [тебе]
 178. Thanks! You're the best. [взгляд радость] [тебе]
 179. Now I've got a peony! [взгляд радость] [тебе] [первый такой]
+180. That peony's fluffier than I am! [взгляд удивление] [тебе]
+181. Just the pillow to bury my nose in. [взгляд радость] [тебе]

@@ -18,3 +18,5 @@
 16. A árvore espera. Primeiro o serviço. [взгляд прищур] [тебе] [уверенный]
 17. Um minuto. Tem uma praga sobrando aqui. [взгляд прищур] [тебе] [уверенный]
 18. Ocupado aqui. Árvore depois. [взгляд прищур] [тебе] [уверенный]
+19. Lenha? Vão me comer! [взгляд испуг] [тебе] [неуверенный]
+20. Primeiro vou espantar esse lenhador. [взгляд прищур] [тебе] [уверенный]

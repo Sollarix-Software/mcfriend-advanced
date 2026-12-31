@@ -9,3 +9,5 @@
 6. Hilfe! Ich brenne! [тебе]
 7. Lösch mich! Schnell! [тебе]
 8. Mir ist heiß! Richtig heiß!
+9. Wo ist Wasser, ich verbrenne!
+10. Ich bin keine Fackel, lösch mich! [тебе]

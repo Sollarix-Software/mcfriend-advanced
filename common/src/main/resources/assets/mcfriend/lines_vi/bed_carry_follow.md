@@ -10,3 +10,5 @@
 7. Mình sẽ đuổi kịp! Chỉ cần giấu giường. [тебе]
 8. Đi ngủ trước, phiêu lưu sau. [тебе]
 9. Đừng đi xa! Mình sẽ đi với giường. [тебе]
+10. Chậm thôi, giường đâu có chân chạy! [тебе]
+11. Để mình kê giường xong rồi theo cậu. [тебе]

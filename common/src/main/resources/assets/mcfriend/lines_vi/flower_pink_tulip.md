@@ -11,3 +11,5 @@
 88. Cảm ơn! Mình sẽ trân trọng nó. [взгляд радость] [тебе]
 89. Hoa dễ thương nhất! [взгляд радость] [тебе]
 90. Màu hồng có hợp với mình không? [взгляд радость] [тебе]
+91. Đúng màu đệm chân mình! [взгляд удивление] [тебе]
+92. Hình như cả mình lẫn hoa tulip đều đỏ mặt rồi. [взгляд радость] [тебе]

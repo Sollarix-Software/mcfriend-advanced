@@ -9,3 +9,5 @@
 6. Fall nicht runter, da unten ist Lava! [тебе]
 7. Da unten ist's heiß, ich seh Lava. [тебе]
 8. Lava da unten! Bleib weg vom Rand. [тебе]
+9. Nicht vorbeugen, da ist Lava! [тебе]
+10. Der orange Fluss da unten ist Lava. [тебе]

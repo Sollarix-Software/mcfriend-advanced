@@ -16,3 +16,5 @@
 13. Digging is so exhausting... [тебе]
 14. That's it, paws are giving out. [тебе]
 15. Could use a nap... Not digging another block. [тебе]
+16. I'm beat, can you finish this vein? [тебе]
+17. I haven't got one more swing in me. [тебе]

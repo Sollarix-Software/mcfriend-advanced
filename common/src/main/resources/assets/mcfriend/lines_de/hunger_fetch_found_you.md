@@ -16,3 +16,5 @@
 13. hab dich. nimm. [тебе] [взгляд радость] [голос спокойно]
 14. hast du gar nicht mit mir gerechnet? hier. [тебе]
 15. dich am Geruch aufgespürt. Spaß. hier. [тебе]
+16. Das Essen war leichter zu finden als du. [тебе]
+17. Bleib stehen, das Mittagessen hat dich eingeholt! [взгляд радость] [тебе]

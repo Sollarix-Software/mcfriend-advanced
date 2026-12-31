@@ -5,3 +5,5 @@
 2. Du bist wegen mir gekommen? Super! [тебе]
 3. Hey! Ich such hier nach Erz. [тебе]
 4. Zusammen macht's mehr Spaß! [тебе]
+5. Willkommen in meiner Mine! [тебе]
+6. Ich hab dich an den Schritten erkannt! [тебе]

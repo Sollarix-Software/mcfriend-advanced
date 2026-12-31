@@ -16,3 +16,5 @@
 13. Ồ, đẹp. Xếp nó sâu. Nhưng có đồ ăn vặt không? [тебе]
 14. Đây là kho báu, không phải bữa tối. Có đồ thường không? [тебе]
 15. Cảm ơn, đã cứu nó. Nhưng không có thức ăn bình thường để được tìm thấy? [тебе]
+16. Mình cất vàng nhé, có bánh mì không? [тебе]
+17. Ăn lót dạ thì phí quá, có cá không? [тебе]

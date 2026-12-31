@@ -13,3 +13,5 @@
 10. Dormir lado a lado é mais tranquilo. [тебе]
 11. Para de se mexer, senão me acorda. [тебе]
 12. Dorme. Eu tô aqui. [тебе]
+13. Só não esmaga meu rabo. [тебе]
+14. Se você roncar, vou ronronar mais alto. [тебе]

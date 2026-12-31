@@ -15,3 +15,5 @@
 13. Walked right past. Thanks. [взгляд обида] [тебе]
 14. Fine. I'll get out myself. Later. [взгляд обида] [тебе]
 15. Anyone here?.. [взгляд грусть] [тебе]
+16. Your footsteps are fading! [взгляд грусть] [тебе]
+17. Who's going to coax me out of here? [взгляд обида] [тебе]

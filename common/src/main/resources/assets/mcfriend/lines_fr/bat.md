@@ -9,3 +9,5 @@
 6. Et si l'une d'elles me mord, je deviens un vampire ? Ou un chat-souris ?
 7. Elle volette comme une folle. [летает]
 8. Il y en a des tonnes la nuit.
+9. Elle dort la tête en bas, moi je tomberais.
+10. Souris, le plafond ne compte pas comme cachette !

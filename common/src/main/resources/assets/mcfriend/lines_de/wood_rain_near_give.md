@@ -8,3 +8,5 @@
 5. Hier, und jetzt ab ins Trockene. [взгляд обычный] [тебе]
 6. Regen. Hier ist, was ich noch rechtzeitig geschafft hab. [взгляд грусть] [тебе]
 7. Nimm's, bevor wir klatschnass werden. [взгляд обычный] [тебе]
+8. Nimm die Stämme, ich muss den Schwanz auswringen. [взгляд недовольный] [тебе]
+9. Gut, dass du da bist, hier ist das Holz! [взгляд обычный] [тебе]

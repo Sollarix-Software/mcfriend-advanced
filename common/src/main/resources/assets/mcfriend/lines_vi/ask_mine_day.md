@@ -16,3 +16,5 @@
 13. Mình cứ nghĩ mãi về cái mỏ. Đi nhé? [тебе]
 14. Dạy mình cách xuống mỏ đi. Đi luôn nhé? [тебе]
 15. Chân mình cứ muốn chạy xuống mỏ rồi. Đi thôi nhỉ? [тебе] [взгляд радость]
+16. Ai tìm thấy sắt trong mỏ trước nhỉ? [тебе]
+17. Chỉ mình cách tìm kim cương nhé? [тебе]

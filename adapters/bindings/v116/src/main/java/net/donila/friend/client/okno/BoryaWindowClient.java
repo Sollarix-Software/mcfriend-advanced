@@ -9,6 +9,7 @@
 package net.donila.friend.client.okno;
 
 import net.donila.friend.platform.ClientOnly;
+import net.donila.friend.platform.CompanionTag;
 import net.donila.friend.platform.Platform;
 
 import net.donila.friend.okno.BoryaWindow;
@@ -55,7 +56,16 @@ public final class BoryaWindowClient {
             }
         });
         Platform.get().network().onClient(SpeechHistoryPacket.TYPE, (packet, context) -> context.client().execute(() -> {
-            if (context.client().currentScreen instanceof BoryaWindowScreen && packet.data() != null) {
+            if (packet.data() == null) return;
+            CompanionTag data = new CompanionTag(packet.data());
+            if (data.contains("Guest")) {
+                if (context.client().currentScreen == null && context.client().player != null) {
+                    context.client().openScreen(new GuestHistoryScreen(data));
+                }
+                return;
+            }
+            if (context.client().currentScreen instanceof BoryaWindowScreen) {
+                ((BoryaWindowScreen) context.client().currentScreen).session.profile(data);
                 ((BoryaWindowScreen) context.client().currentScreen).history = packet.data().getList("entries", 10);
             }
         }));

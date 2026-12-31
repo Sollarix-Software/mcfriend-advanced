@@ -8,3 +8,5 @@
 6. There's an ocelot! Not sharing my fish. Would've eaten it myself anyway.
 7. Ocelot! There's an ocelot! Don't scare it!
 8. Holy cow! An ocelot!
+9. Those spots have a tail!
+10. That ocelot sneaks more quietly than I do.

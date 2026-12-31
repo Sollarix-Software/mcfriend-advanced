@@ -9,3 +9,5 @@
 6. Relaxa, eu cuido do rebanho. [тебе]
 7. Um petisco pra vocês dois, tá? [взгляд прищур]
 8. Logo vão aparecer os filhotinhos! [взгляд радость] [тебе]
+9. Que casal bonito, vamos dar comida? [тебе]
+10. Quero filhotes, traz a comida! [взгляд радость] [тебе]

@@ -16,3 +16,5 @@
 13. Rìu kim cương á? Cậu đùa à, mình làm hỏng mất. Cậu lấy lại đi. [взгляд испуг] [алмазный] [тебе]
 14. Rìu từ Địa ngục à? Mình sợ dùng cái này lắm. Trả cậu này. [взгляд испуг] [незеритовый] [тебе]
 15. Chỉ có cao thủ mới dùng được cái này. Cậu giữ nhé. [взгляд прищур] [незеритовый] [тебе]
+16. Mình cần rìu dễ dùng hơn, cậu lấy lại đi. [взгляд обычный] [тебе]
+17. Dùng cây này mình chặt trúng chân mất! [взгляд удивление] [тебе]

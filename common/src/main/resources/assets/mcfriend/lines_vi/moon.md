@@ -15,3 +15,5 @@
 13. Ít nhất cậu không phải nheo mắt nhìn nó.
 14. Tròn quá! [полнолуние]
 15. Trăng tròn… Lông đứng trên kết thúc [полнолуние]
+16. Mình đi đâu trăng theo đó.
+17. Đĩa sữa lại lên trời rồi! [полнолуние]

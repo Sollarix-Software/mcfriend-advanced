@@ -15,3 +15,5 @@
 12. Peguei! Valeu. [взгляд радость] [тебе]
 13. Valeu! Agora vou dar conta mais rápido. [взгляд радость] [тебе]
 14. Uau, pra mim? Muito obrigado! [взгляд удивление] [тебе]
+15. Obrigado, a picareta pode descansar! [тебе] [взгляд радость]
+16. Pedregulho direto nas patas! [тебе] [взгляд радость]

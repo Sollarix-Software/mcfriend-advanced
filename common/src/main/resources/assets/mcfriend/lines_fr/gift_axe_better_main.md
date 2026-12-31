@@ -16,3 +16,5 @@
 13. Ça, c'est un cadeau ! Celle-là en service, l'ancienne en réserve. [взгляд радость] [тебе]
 14. Meilleure que la mienne ! Plus aucun arbre n'a de chance maintenant. [взгляд радость] [тебе]
 15. Merci ! Maintenant, j'ai une vraie hache. [взгляд радость] [тебе]
+16. Celle-ci va bien mordre dans le bois ! [взгляд радость] [тебе]
+17. À côté, ma hache coupe plus rien. [взгляд удивление] [тебе]

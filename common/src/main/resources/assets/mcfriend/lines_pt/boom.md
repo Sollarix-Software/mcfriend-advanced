@@ -15,3 +15,5 @@
 13. Miau... quer dizer... AAAH!
 14. O chão tá tremendo. Minhas patas tão tremendo. Tudo tá tremendo.
 15. Tem que avisar o gato antes! [голос ворчит]
+16. Meus bigodes ainda tão tremendo!
+17. QUEM DERRUBOU O CÉU?!

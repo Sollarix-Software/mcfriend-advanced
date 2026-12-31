@@ -8,3 +8,5 @@
 5. Rừng xa lắm. Còn lâu mình mới về đấy. [взгляд недовольный]
 6. Ở đây trơ trụi quá. Mình đi tìm xa hơn vậy. [взгляд обычный]
 7. Không sao, mình chạy ra rừng một chuyến. [взгляд недовольный]
+8. Tìm xa hơn thôi, đây chẳng có bóng cây. [взгляд обычный]
+9. Đến cây gần nhất chắc cũng đi bộ mỏi chân. [взгляд недовольный]

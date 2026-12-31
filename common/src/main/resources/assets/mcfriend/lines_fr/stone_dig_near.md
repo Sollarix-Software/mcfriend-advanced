@@ -12,3 +12,5 @@
 9. J'en prends un peu, et on y va. [взгляд обычный] [тебе]
 10. J'ai presque atteint la pierre. [взгляд обычный] [тебе]
 11. Fais pas attention à moi, je suis là pour la pierre. [взгляд обычный] [тебе]
+12. De la roche sous mes pattes, je vais creuser. [тебе]
+13. Reste là, je creuse un peu. [тебе]

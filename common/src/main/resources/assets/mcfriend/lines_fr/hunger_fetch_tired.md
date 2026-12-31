@@ -16,3 +16,5 @@
 13. Un chasseur ? Là, je suis une patate. [охота] [тебе]
 14. Laisse-moi souffler, et après je pars rôder. [охота] [тебе] [взгляд обычный]
 15. Zéro énergie, j'attraperais même pas une poule. [охота] [тебе] [взгляд прищур]
+16. Je vais m’endormir en chemin. [тебе]
+17. Au dîner de me courir après. [охота] [тебе] [взгляд прищур]

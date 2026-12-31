@@ -11,3 +11,5 @@
 8. Ask one more time, it won't go faster. [взгляд прищур] [тебе]
 9. You already said that. [взгляд прищур] [тебе]
 10. I remember. Chopping. [взгляд обычный] [тебе]
+11. Hear the chopping? That’s me. [тебе] [взгляд прищур]
+12. I can’t grow a second axe! [тебе] [взгляд недовольный]

@@ -16,3 +16,5 @@
 13. Valeu! Com blocos eu não fico preso. [тебе]
 14. Valeu! Me poupou um tempo. [тебе]
 15. Valeu! Agora dá pra subir aquele morro também. [тебе]
+16. Valeu, menos trabalho pras minhas patas! [тебе]
+17. Esses blocos dão uma ponte boa! [тебе]

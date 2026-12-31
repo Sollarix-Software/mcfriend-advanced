@@ -14,3 +14,5 @@
 11. Ei-ei-ei, esses lingotes são meus! [взгляд недовольный] [тебе]
 12. Devolve o ferro, eu fundi por um motivo. [взгляд недовольный] [тебе]
 13. Esses lingotes são meus, aliás. Devolve. [взгляд недовольный] [тебе]
+14. Contei as barras, devolve! [взгляд злость] [голос злой] [тебе]
+15. Devolve, preciso de ferro pras ferramentas. [взгляд недовольный] [тебе]

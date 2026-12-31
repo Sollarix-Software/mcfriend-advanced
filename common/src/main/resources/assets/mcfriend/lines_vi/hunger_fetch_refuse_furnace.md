@@ -16,3 +16,5 @@
 13. Không muốn. Cảm xúc của mình bị tổn thương. [взгляд обида] [тебе]
 14. Không. Tự đi mà lấy. [взгляд обида] [тебе]
 15. Để sau. Ngay bây giờ mình đang giận cậu. [взгляд обида] [тебе]
+16. Tìm trong lò mình đi, cậu quen rồi mà. [взгляд прищур] [тебе]
+17. Giải quyết vụ cái lò trước đã. [взгляд обида] [тебе]

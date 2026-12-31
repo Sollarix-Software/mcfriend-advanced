@@ -17,3 +17,5 @@
 14. Sheep behind a fence. Not fair. [за преградой]
 15. I see you, woolly. Just can't reach. [за преградой]
 16. Fence in the way. Ugh. [за преградой]
+17. Mutton up in the clouds! [выше]
+18. Easy to bleat from over there. [взгляд прищур] [голос спокойно]

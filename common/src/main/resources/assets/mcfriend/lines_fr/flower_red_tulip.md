@@ -11,3 +11,5 @@
 58. Merci ! T'as l'œil pour les fleurs. [взгляд радость] [тебе]
 59. T'es le meilleur ! Merci ! [взгляд радость] [тебе]
 60. Je la regarde et je souris comme un idiot. [взгляд радость] [тебе]
+61. Une cerise mûre sur sa tige ! [взгляд радость] [тебе]
+62. Regarde ces pétales flamboyer à la lumière ! [взгляд удивление] [тебе]

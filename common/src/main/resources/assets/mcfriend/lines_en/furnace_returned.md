@@ -11,3 +11,5 @@
 8. Knew you weren't stingy. [взгляд радость] [тебе]
 9. There, now that's better. [взгляд радость] [тебе]
 10. Truce. [взгляд радость] [тебе]
+11. I recognize that, it’s mine! [взгляд радость] [тебе]
+12. Thanks, I thought it was gone for good. [взгляд радость] [тебе]

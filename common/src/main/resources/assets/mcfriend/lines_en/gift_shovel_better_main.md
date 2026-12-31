@@ -16,3 +16,5 @@
 13. Now *this* is a gift! This one's active duty, mine's backup. [взгляд радость] [тебе]
 14. Better than mine! Now I could dig a whole mountain. [взгляд радость] [тебе]
 15. Thanks! Now I've got a proper shovel. [взгляд радость] [тебе]
+16. Mine can’t scoop dirt like this. [взгляд удивление] [тебе]
+17. This is the shovel I’ll dig with! [взгляд радость] [тебе]

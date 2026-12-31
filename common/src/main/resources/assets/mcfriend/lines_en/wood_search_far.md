@@ -8,3 +8,5 @@
 5. Forest's far. Won't be back soon. [взгляд недовольный]
 6. Dead quiet here. Looking further. [взгляд обычный]
 7. Fine, bolting for the forest. [взгляд недовольный]
+8. I'll look farther out, there's no shade here. [взгляд обычный]
+9. Looks like quite a hike to the nearest tree. [взгляд недовольный]

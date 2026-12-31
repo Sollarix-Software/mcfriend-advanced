@@ -16,3 +16,5 @@
 13. Un instant, je fabrique une hache. [взгляд радость] [тебе]
 14. Je fais une hache, et droit au travail. [взгляд радость] [тебе]
 15. D'abord la hache, je vais pas m'abîmer les pattes. [взгляд прищур] [тебе]
+16. Atelier sous l’arbre, il me faut une hache. [тебе]
+17. Je fais une hache pour ces arbres d’abord. [тебе]

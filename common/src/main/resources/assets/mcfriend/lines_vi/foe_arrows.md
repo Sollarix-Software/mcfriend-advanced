@@ -8,3 +8,5 @@
 5. Đừng bắn! [взгляд испуг]
 6. Che lại! Mình cần yểm trợ! [взгляд испуг]
 7. Hắn đang nhắm vào mình! [взгляд испуг]
+8. Mũi tên suýt xén mất râu mình! [взгляд испуг]
+9. Nấp đi, lại một mũi tên nữa! [взгляд испуг] [тебе]

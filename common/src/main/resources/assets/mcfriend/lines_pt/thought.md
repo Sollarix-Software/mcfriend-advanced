@@ -8,3 +8,5 @@
 6. Tô sentindo cheiro de coisa gostosa. Ou é impressão minha. [взгляд вопрос]
 7. É bonito aqui, se olhar com atenção. [взгляд радость]
 8. A dona dizia: devagar e sempre, o rabo fica inteiro. [взгляд прищур]
+9. Os peixes têm gatos favoritos? [взгляд вопрос]
+10. Devia inventar um bolso para o sol.

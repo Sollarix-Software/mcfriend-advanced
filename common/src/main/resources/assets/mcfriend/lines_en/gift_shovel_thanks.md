@@ -16,3 +16,5 @@
 13. Now I can dig a burrow way faster. Thanks! [взгляд радость] [тебе]
 14. Sand and gravel are no problem now. Thanks! [взгляд радость] [тебе]
 15. Thanks! Guess I'll go dig right now. [взгляд радость] [тебе]
+16. Just the shovel for digging up treasure! [взгляд радость] [тебе]
+17. Where do I dig, boss? [взгляд вопрос] [тебе]

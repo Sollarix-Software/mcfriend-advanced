@@ -11,3 +11,5 @@
 8. T'es parti si vite ! Voilà ce que j'ai eu le temps de faire. [взгляд удивление] [тебе]
 9. Je t'ai rattrapé ! C'est pas beaucoup, mais prends. [взгляд радость] [тебе]
 10. J'en voulais plus, mais t'es parti. Tiens. [взгляд обида] [тебе]
+11. Voilà les dernières bûches, maintenant je te suis. [взгляд обычный] [тебе]
+12. Heureusement que j’ai eu le temps de couper ça ! [взгляд радость] [тебе]

@@ -16,3 +16,5 @@
 13. Warte, ich bin noch nicht draußen! [взгляд недовольный] [тебе]
 14. Na gut, ich geh. Grab ich halt später. [взгляд недовольный] [тебе]
 15. Warte! Den Stein hol ich später. [взгляд недовольный] [тебе]
+16. Ich bau Stein ab, wo willst du hin? [тебе] [взгляд недовольный]
+17. Na gut, dann komm ich ohne Stein nach. [тебе] [взгляд грусть]

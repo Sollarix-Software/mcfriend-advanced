@@ -10,3 +10,5 @@
 7. Você viu o que tá lá fora? Água caindo do céu! [взгляд удивление] [тебе]
 8. Não. Molhado não é comigo. [взгляд недовольный] [тебе]
 9. Quando a chuva parar, aí você pede. [взгляд обычный] [тебе]
+10. O machado vai escapar das patas molhadas. [взгляд недовольный] [тебе]
+11. Não vou nadar pra buscar lenha. [взгляд недовольный] [тебе]

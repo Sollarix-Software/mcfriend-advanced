@@ -44,7 +44,7 @@ import net.minecraft.world.item.Items;
 @ClientOnly
 public final class BoryaWindowScreen extends WindowScreenBase implements MenuAccess<BoryaWindow> {
     static volatile BoryaWindowState state;
-    private final WindowSession session = new WindowSession();
+    final WindowSession session = new WindowSession();
     private final WindowPortrait portrait = new WindowPortrait();
     private static final int WIDTH = 370;
     private static final int HEIGHT = 244;
@@ -148,7 +148,8 @@ public final class BoryaWindowScreen extends WindowScreenBase implements MenuAcc
     }
 
     private void drawHistory(GuiGraphics g) {
-        WindowPanel.<net.minecraft.util.FormattedCharSequence>history(new Canvas(g), session, history.size(), i -> {
+        WindowPanel.<net.minecraft.util.FormattedCharSequence>history(new Canvas(g), session, session.count(history.size()), i -> {
+            if (session.tab != 0) return this.font.split(Component.literal(session.rows().get(i)), 326);
             CompoundTag entry = history.getCompound(i);
             CompoundTag translations = entry.getCompound("tr");
             String text = WindowSession.message(entry.getString("text"), translations.getString(Language.lang()),

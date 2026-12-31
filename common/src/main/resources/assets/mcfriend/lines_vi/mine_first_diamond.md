@@ -13,3 +13,5 @@
 10. Họ làm cuốc chim bằng kim cương từ những thứ này!
 11. Hòn đá đẹp nhất trong đời mình.
 12. Đừng hét nhé… Kim cương!
+13. Mình sẽ giấu viên kim cương này tận đáy túi.
+14. Mình soi được mặt trong viên kim cương!

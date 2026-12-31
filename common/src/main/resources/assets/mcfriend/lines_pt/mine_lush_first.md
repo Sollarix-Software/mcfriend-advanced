@@ -9,3 +9,5 @@
 6. Nunca vi tanto verde na casa da dona. [впервые] [взгляд радость]
 7. A gente tá debaixo da terra, mas tem mais verde que lá em cima! [впервые]
 8. *Isso* sim é caverna! Um gato podia morar aqui. [впервые]
+9. Esse musgo é mais macio que minha cama! [впервые]
+10. Quem rega esse jardim? [впервые]

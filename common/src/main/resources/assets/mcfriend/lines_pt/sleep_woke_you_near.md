@@ -16,3 +16,5 @@
 13. Não dá pra largar cama numa mina! Toma. [тебе]
 14. Tô aqui! A cama tá aqui. Pega. [тебе]
 15. Valeu pelo cochilo! Devolvendo a cama. [тебе]
+16. Entrega de cama ao domicílio! [тебе]
+17. Aqui está a tua cama, ainda quente. [тебе]

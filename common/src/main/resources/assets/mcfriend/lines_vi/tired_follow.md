@@ -16,3 +16,5 @@
 13. Hình như cậu chẳng biết mệt. Sao cậu làm được thế?
 14. Mình mà ngã thì cậu bế mình nhé.
 15. Mình tới đây. Đừng mong mình làm anh hùng lúc này nhé.
+16. Đợi hai chân sau của tớ với.
+17. Tớ vừa ngủ vừa đi theo cậu rồi.

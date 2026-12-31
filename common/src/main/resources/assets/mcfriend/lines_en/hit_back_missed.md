@@ -12,3 +12,5 @@
 8. Next time I'll catch you.
 9. Uh-huh. You showed up. I'm still mad at you.
 10. Chickened out and ran. Noted.
+11. I run slower when I’m half asleep.
+12. Next time I’ll wake you up!

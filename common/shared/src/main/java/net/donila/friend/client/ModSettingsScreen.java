@@ -128,9 +128,9 @@ public final class ModSettingsScreen extends SettingsBase {
         SettingsArt.eyes(this, x, y, size);
     }
 
-    void preview(int x, int y, int w, int h, int skin, int scarf, float angle) {
+    void preview(int x, int y, int w, int h, int skin, int scarf, float angle, int ears, int expression, boolean zoom) {
         image("gui/okno/wardrobe", x, y, w, h);
-        model.draw(graphics, x, y, w, h, skin, scarf, angle, mouseX, mouseY);
+        model.draw(graphics, x, y, w, h, skin, scarf, angle, mouseX, mouseY, ears, expression, zoom);
     }
 
     private static final class SecretBox extends EditBox {

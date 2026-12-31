@@ -21,3 +21,5 @@
 118. Mình sẽ đợi thêm một chút… Và thêm một chút nữa…
 119. Giun có lẽ thích chuyện này. Mình? Không nhiều lắm.
 120. Không sao đâu. Tụi mình sẽ chờ cho nó qua. Không phải lần đầu tiên.
+121. Đếm tới giọt thứ trăm thì mình quên mất.
+122. Hình như cơn mưa định ở hẳn đây rồi.

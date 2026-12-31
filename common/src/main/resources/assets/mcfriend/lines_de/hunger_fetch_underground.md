@@ -16,3 +16,5 @@
 13. Hier gibt's nur Erz. Ums Essen kümmer ich mich oben. [тебе]
 14. Immer mit der Ruhe, bis zur Oberfläche. [тебе]
 15. Erst raus, dann Essen. [тебе]
+16. Aus Stein meißelt man kein Mittagessen. [тебе]
+17. Hier unten kann man höchstens Fledermäuse jagen. [охота] [тебе]

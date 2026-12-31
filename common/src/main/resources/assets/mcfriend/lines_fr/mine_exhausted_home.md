@@ -16,3 +16,5 @@
 13. Je suis tellement fatigué que je vais tomber. À la maison ? [тебе] [взгляд вопрос]
 14. On rentre ? Je veux mon lit. [тебе] [взгляд вопрос]
 15. Si on rentre pas, je m'écroule ici même... [тебе]
+16. C’est loin jusqu’au lit en rampant ? [тебе] [взгляд вопрос]
+17. On rentre avant que je m’endorme debout ? [тебе] [взгляд вопрос]

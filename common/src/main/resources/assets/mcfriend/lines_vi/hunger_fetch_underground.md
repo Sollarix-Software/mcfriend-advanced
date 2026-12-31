@@ -16,3 +16,5 @@
 13. Không có gì ngoài quặng ở đây. Mình sẽ lo phần thức ăn. [тебе]
 14. Giữ ngựa cho tới khi nổi lên. [тебе]
 15. Ra ngoài trước, ăn sau. [тебе]
+16. Đục đá sao ra cơm được. [тебе]
+17. Dưới này chỉ săn được dơi thôi. [охота] [тебе]

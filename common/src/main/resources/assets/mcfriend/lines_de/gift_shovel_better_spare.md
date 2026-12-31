@@ -16,3 +16,5 @@
 13. Jetzt ist der Ersatz ordentlich! Behalt du die alte. [взгляд радость] [тебе]
 14. Wenn meine kaputtgeht, liegt deine in Reserve bereit. Behalt meine alte Ersatzschaufel. [взгляд обычный] [тебе]
 15. Danke! Deine kommt in Reserve, du kriegst die alte. Hier. [взгляд радость] [тебе]
+16. Deine behalt ich als Ersatz, nimm meine. [взгляд обычный] [тебе]
+17. Schärfer als meine zweite Schaufel, hier ist die alte. [взгляд радость] [тебе]

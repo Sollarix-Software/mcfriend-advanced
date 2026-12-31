@@ -21,3 +21,5 @@
 18. Ồ, ngủ như khúc gỗ.
 19. Ánh nắng! Đi dạo một chút nào. [тебе]
 20. Chào buổi sáng. Cậu một lần nữa. Đó là tốt. [тебе]
+21. Đầu tiên phải vươn vai tới tận mặt trời.
+22. Mình dậy rồi mà đuôi vẫn ngủ.

@@ -9,3 +9,5 @@
 6. J'ai le poil qui se hérisse... Chut. [тебе]
 7. Contournons ce truc, bien en silence. [тебе]
 8. Je sais pas ce que c'est, mais le silence est d'or. [тебе]
+9. Marche pas dessus, ça risque de crier. [тебе]
+10. Sur la pointe des pieds, j’ai même levé la queue. [тебе]

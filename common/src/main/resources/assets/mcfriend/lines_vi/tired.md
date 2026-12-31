@@ -20,3 +20,5 @@
 17. Mệt mỏi như mình kéo đá cả ngày.
 18. Cậu không mệt sao? Mình là. [тебе]
 19. Mình sẽ ngủ đến ngày mai. Hoặc ngày kia.
+20. Đuôi nặng gấp đôi rồi.
+21. Mệt chẳng buồn ngáp.

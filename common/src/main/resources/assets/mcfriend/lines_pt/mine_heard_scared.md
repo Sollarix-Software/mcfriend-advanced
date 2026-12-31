@@ -33,3 +33,5 @@
 30. Opa. Tô vendo alguém no escuro. [тебе] [кто-то] [в темноте] [взгляд страх]
 31. Tem inimigo no escuro ali. Melhor não ir por lá. [тебе] [кто-то] [в темноте] [туда]
 32. Alguém no escuro. Tô com medo. [тебе] [кто-то] [в темноте] [взгляд страх]
+33. Pelo som, o zumbi tá longe? [тебе] [зомби]
+34. Ouço ossos, mas não vejo o arqueiro. [тебе] [скелет]

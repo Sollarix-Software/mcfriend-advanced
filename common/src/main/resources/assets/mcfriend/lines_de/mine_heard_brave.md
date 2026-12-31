@@ -34,3 +34,5 @@
 31. Jemand im Dunkeln. Der soll wissen, dass ich ihn sehe. [тебе] [кто-то] [в темноте] [взгляд прищур]
 32. Da ist ein Feind, im Dunkeln. Den verlier ich nicht aus den Augen. [тебе] [кто-то] [в темноте]
 33. Ein Feind im Dunkeln. Ganz ruhig, ich bin bei dir. [тебе] [кто-то] [в темноте]
+34. Das Klappern hat das Skelett verraten. [тебе] [скелет]
+35. Soll sie rascheln, ich hab keine Angst vor Spinnen. [тебе] [паук]

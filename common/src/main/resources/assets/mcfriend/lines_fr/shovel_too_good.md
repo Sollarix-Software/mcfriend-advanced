@@ -15,3 +15,5 @@
 13. T'es fou ? Le diamant, c'est que pour les trésors. Tiens. [взгляд удивление] [тебе] [алмазная]
 14. Une pelle du Nether ? Elle me fait peur. Tiens. [взгляд испуг] [тебе] [незеритовая]
 15. Seuls les maîtres creusent avec ça. Tiens. [взгляд прищур] [тебе] [незеритовая]
+16. Je suis encore trop petit pour cette pelle. [тебе]
+17. Reprends-la, je risque de l’abîmer. [тебе]

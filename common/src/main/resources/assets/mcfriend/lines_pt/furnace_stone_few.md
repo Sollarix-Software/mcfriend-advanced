@@ -16,3 +16,5 @@
 13. Valeu! Vai jogar mais? Não dá pra fornalha. [взгляд вопрос] [голос вопрос] [тебе]
 14. Valeu. Isso não vai dar pra fornalha. [взгляд обычный] [тебе]
 15. Valeu! Mais pedregulho e a gente vai ter uma fornalha. [взгляд радость] [голос радость] [тебе]
+16. Valeu, mas ainda não deu oito. [взгляд обычный] [тебе]
+17. Tem mais um pouco pra minha fornalha? [взгляд вопрос] [тебе]

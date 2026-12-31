@@ -64,3 +64,5 @@
 61. Ich hab nichts gemacht! [взгляд испуг] [зверь]
 62. Nicht beißen! [взгляд испуг] [зверь]
 63. Zurück, ich bin freundlich! [взгляд испуг] [зверь]
+64. Lass mich hinter dich! [взгляд испуг] [тебе]
+65. Der greift schon nach meinem Schwanz! [взгляд испуг] [тебе]

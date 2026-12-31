@@ -16,3 +16,5 @@
 13. Cảm ơn! Mình không phải đốn cây bằng tay không nữa rồi. [взгляд радость] [тебе]
 14. Rìu chắc chắn thật. Cảm ơn nhé! [взгляд обычный] [тебе]
 15. Cảm ơn! Giờ đi lấy củi luôn cũng được. [взгляд радость] [тебе]
+16. Cảm ơn, cán rìu vừa chân mình ghê! [взгляд радость] [тебе]
+17. Có đồ chẻ củi rồi! [взгляд радость] [тебе]

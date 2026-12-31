@@ -7,3 +7,5 @@
 6. Warum ist ein Schneemann überhaupt lebendig?
 7. Aber mal im Ernst. Wenn man die Augen zusammenkneift... bist du irgendwie... ach, nee. Immer noch ein verfrorener Spinner.
 8. Der hat so einen kalten, toten Blick.
+9. Der Schnee wirft sich selbst!
+10. Der Winter folgt ihm auf Schritt und Tritt.

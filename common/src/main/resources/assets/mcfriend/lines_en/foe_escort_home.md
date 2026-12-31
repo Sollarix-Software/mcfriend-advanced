@@ -10,3 +10,5 @@
 8. We're here! I owe you one. [взгляд радость] [тебе]
 9. Home ain't scary. Thanks! [взгляд радость] [тебе]
 10. Welp, I'm home. Night! [взгляд радость] [тебе]
+11. Our own doorstep at last, thanks! [взгляд радость] [тебе]
+12. Even the shadows feel familiar at home. [взгляд радость] [тебе]

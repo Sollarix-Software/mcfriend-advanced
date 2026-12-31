@@ -11,3 +11,5 @@
 8. Demande encore une fois, ça ira pas plus vite. [взгляд прищур] [тебе]
 9. Tu l'as déjà dit. [взгляд прищур] [тебе]
 10. Je m'en souviens. Je coupe. [взгляд обычный] [тебе]
+11. Tu entends ces coups ? C’est moi. [тебе] [взгляд прищур]
+12. Il ne va pas me pousser une deuxième hache ! [тебе] [взгляд недовольный]

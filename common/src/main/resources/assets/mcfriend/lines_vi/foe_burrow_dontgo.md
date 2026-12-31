@@ -15,3 +15,5 @@
 13. Đi ngang qua. Cảm ơn. [взгляд обида] [тебе]
 14. Tốt thôi. Mình sẽ tự ra ngoài. Để sau. [взгляд обида] [тебе]
 15. Có ai không? [взгляд грусть] [тебе]
+16. Tiếng chân cậu nhỏ dần rồi! [взгляд грусть] [тебе]
+17. Thế ai dỗ mình ra khỏi hang đây? [взгляд обида] [тебе]

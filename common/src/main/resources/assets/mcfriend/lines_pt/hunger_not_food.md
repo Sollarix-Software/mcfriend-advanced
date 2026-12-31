@@ -16,3 +16,5 @@
 13. Eu tô com fome, não pobre. Me dá comida. [тебе]
 14. Com isso eu não encho a barriga. [тебе]
 15. Valeu, claro. Mas ainda tô com fome. [тебе] [взгляд вопрос] [голос спокойно]
+16. Mastigo isso com uma picareta? [тебе]
+17. Isso vai quebrar meus dentes. [тебе]

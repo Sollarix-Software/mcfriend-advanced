@@ -20,3 +20,5 @@
 17. Sem problema! [взгляд обычный] [тебе]
 18. Sim, senhor, cortando! [взгляд обычный] [тебе]
 19. Já tô lá. [взгляд обычный] [тебе]
+20. Separa um espaço pra lenha! [взгляд радость] [тебе]
+21. Vou escolher um tronco bem grosso. [взгляд прищур] [тебе]

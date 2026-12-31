@@ -16,3 +16,5 @@
 13. Tiens, regarde, du minerai : {ore}, {where}. C'est là qu'une {pickaxe} serait bien utile ! [тебе] [взгляд удивление]
 14. Génial, du minerai : {ore}, {where}. Où est une {pickaxe} quand on en a besoin ? [тебе] [взгляд недовольный] [голос ворчит]
 15. Oh, du minerai : {ore}, {where}... Si seulement j'avais une {pickaxe} ! [тебе]
+16. Il y a {ore} {where}, il me faut un outil plus solide. [тебе]
+17. {ore} {where}, ça attendra que je trouve ça — {pickaxe}. [тебе]

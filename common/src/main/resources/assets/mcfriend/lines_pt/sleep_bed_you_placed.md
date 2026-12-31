@@ -16,3 +16,5 @@
 13. Você pensou em mim! Valeu! [тебе]
 14. Valeu! Só não vai muito longe. [тебе]
 15. Vou descansar e voltar ao trabalho. Valeu! [тебе]
+16. É mesmo do meu tamanho, obrigado! [тебе]
+17. Até a cauda cabe! [тебе]

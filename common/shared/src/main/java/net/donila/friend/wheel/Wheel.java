@@ -68,7 +68,12 @@ public final class Wheel extends WheelRules {
         }
     }
 
+    static int entityId(BoryaEntity who) { return who.getId(); }
     static UUID uuid(BoryaEntity borya) { return borya.getUUID(); }
+
+    public static boolean guestProfile(ServerPlayer player) {
+        return WheelMenu.guestProfile(new Session(player, null));
+    }
 
     static BoryaEntity selectForWindow(ServerPlayer player) {
         return WheelMenu.select(new Session(player, null));
@@ -151,6 +156,31 @@ public final class Wheel extends WheelRules {
             this.position = player.blockPosition();
             this.owner = player.getUUID();
             this.now = level.getGameTime();
+        }
+
+        BoryaEntity pointed() {
+            var start = player.getEyePosition();
+            var end = start.add(player.getViewVector(1.0F).scale(HAND));
+            return level.getEntitiesOfClass(BoryaEntity.class, player.getBoundingBox().inflate(HAND),
+                b -> b.isAlive() && distanceSquared(b) <= HAND * HAND && player.hasLineOfSight(b)
+                    && b.getBoundingBox().inflate(0.1).clip(start, end).isPresent()).stream()
+                .min(Comparator.comparingDouble(this::distanceSquared)).orElse(null);
+        }
+        boolean visible(BoryaEntity who) { return player.hasLineOfSight(who); }
+        static Session online(BoryaEntity who, UUID id) {
+            ServerPlayer target = who.level().getServer().getPlayerList().getPlayer(id);
+            return target == null ? null : new Session(target, null);
+        }
+        java.util.Map<UUID, String> players() {
+            java.util.Map<UUID, String> current = new java.util.LinkedHashMap<>();
+            for (ServerPlayer other : level.getServer().getPlayerList().getPlayers()) {
+                if (!other.isSpectator()) current.put(other.getUUID(), other.getName().getString());
+            }
+            return current;
+        }
+        void tell(UUID target, String text) {
+            ServerPlayer other = level.getServer().getPlayerList().getPlayer(target);
+            if (other != null) other.displayClientMessage(Component.literal(net.donila.friend.talk.PlayerLanguage.tr(other, text)), false);
         }
 
         boolean day() { return level.isDay(); }

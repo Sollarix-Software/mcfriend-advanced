@@ -11,3 +11,5 @@
 8. Night lumberjack reporting for duty. [взгляд прищур]
 9. Dark, quiet. Beautiful. [взгляд обычный]
 10. Don't worry, I see at night like it's day. [взгляд не испугался]
+11. Hope my axe won’t wake anyone. [взгляд обычный]
+12. Off to chop by starlight. [взгляд прищур]

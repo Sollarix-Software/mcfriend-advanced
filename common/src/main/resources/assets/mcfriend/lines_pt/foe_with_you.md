@@ -7,3 +7,5 @@
 5. Não me deixa aqui. [взгляд грусть] [тебе]
 6. Posso ficar por perto? Até de manhã. [взгляд грусть] [тебе]
 7. Com você não tenho medo. Posso ir? [взгляд грусть] [тебе]
+8. Me protege até amanhecer? [взгляд грусть] [тебе]
+9. Abano o rabo por nós dois. [взгляд грусть] [тебе]

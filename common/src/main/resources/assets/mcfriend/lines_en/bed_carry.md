@@ -13,3 +13,5 @@
 10. There's a roof there. Taking it there.
 11. It's fine, bed, it'll be dry soon.
 12. Not sleeping in a puddle.
+13. Hope I can keep the pillow dry.
+14. Hiding my bed from the clouds!

@@ -9,3 +9,5 @@
 6. Thậm chí còn nhỏ giọt trong này. Nghe chưa? Nhỏ giọt. [тебе] [впервые] [взгляд радость]
 7. Không biết phải mất bao lâu để chúng lớn lên? [впервые] [взгляд вопрос] [голос вопрос]
 8. Không đùa đâu! Cảm giác như cái hang đang tan chảy. [впервые]
+9. Hang mọc răng nanh kìa! [впервые]
+10. Nếu hai đầu nhọn kia chạm nhau thì sao? [впервые]

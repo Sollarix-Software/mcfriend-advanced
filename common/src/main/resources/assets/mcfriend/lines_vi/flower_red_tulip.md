@@ -11,3 +11,5 @@
 58. Cảm ơn! Cậu có con mắt nhìn hoa. [взгляд радость] [тебе]
 59. Cậu là người giỏi nhất! Cảm ơn! [взгляд радость] [тебе]
 60. Nhìn chằm chằm vào nó và cười toe toét như một tên ngốc. [взгляд радость] [тебе]
+61. Như quả anh đào chín trên cành! [взгляд радость] [тебе]
+62. Nhìn cánh hoa rực lên dưới ánh sáng kìa! [взгляд удивление] [тебе]

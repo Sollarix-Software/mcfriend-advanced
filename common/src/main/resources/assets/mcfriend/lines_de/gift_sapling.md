@@ -16,3 +16,5 @@
 13. Danke! Ich pflanz sie im Wäldchen. [тебе] [роща есть]
 14. Oh, Setzlinge! Die kann das Wäldchen gut gebrauchen. [тебе] [роща есть]
 15. Setzlinge! Damit leg ich mein eigenes Wäldchen an. [тебе] [рощи нет]
+16. Da sind sie, meine künftigen Bäume! [тебе]
+17. Die pflanz ich zu den anderen. [тебе] [роща есть]

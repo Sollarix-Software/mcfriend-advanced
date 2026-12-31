@@ -14,3 +14,5 @@
 11. Bring's gleich. [тебе]
 12. Gut. Ich könnte auch was essen. [тебе]
 13. Warte, bin bald mit Essen zurück. [тебе]
+14. Verstanden, Nase an die Arbeit! [тебе]
+15. Ich spür unser Mittagessen auf. [охота] [тебе]

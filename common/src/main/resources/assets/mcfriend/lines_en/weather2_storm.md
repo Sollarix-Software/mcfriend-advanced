@@ -2,3 +2,5 @@
 1. A thunderstorm is rolling in. Let’s not wander far from a roof.
 2. The sky’s gone dark and it’s already rumbling. Better stay close to home.
 3. See those clouds? That’s not just rain, that’s a storm.
+4. Thunder’s getting closer, turn back? [взгляд настороженный]
+5. Hope we find cover before the storm.

@@ -16,3 +16,5 @@
 13. Now I'm a serious cat. I've got {item}! [взгляд прищур]
 14. Who's the blacksmith here? Me! Here's {item}. [взгляд прищур]
 15. Look what I made from iron! It's {item}. [взгляд радость]
+16. Fresh off the crafting table — {item}! [взгляд радость]
+17. Here's what those ingots became — {item}. [взгляд радость]

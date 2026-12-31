@@ -15,3 +15,5 @@
 12. Nobody around. I'm starving. [тебе] [взгляд грусть] [голос ворчит]
 13. Walked and walked, found nothing. [тебе] [взгляд грусть] [голос ворчит]
 14. Fine, I give up. Feed me, please. [тебе]
+15. Nothing but grass out here, got a snack? [тебе]
+16. They’re all hiding, will you feed the hunter? [тебе] [взгляд грусть]

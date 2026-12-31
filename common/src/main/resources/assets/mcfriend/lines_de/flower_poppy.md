@@ -11,3 +11,5 @@
 18. Für mich? Bist du sicher? [взгляд удивление] [тебе]
 19. Der ist wunderschön! Danke. [взгляд радость] [тебе]
 20. Mein Mohn. Den nimmt mir keiner weg! [взгляд радость] [тебе]
+21. Der Mohn ist so zart, ich trau mich kaum zu niesen. [взгляд прищур] [тебе]
+22. Eine schwarze Stupsnase mitten im Mohn! [взгляд радость] [тебе]

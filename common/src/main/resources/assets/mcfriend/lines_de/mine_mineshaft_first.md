@@ -11,3 +11,5 @@
 8. Sieh dir das an, jemand hat das alles ausgegraben! [впервые]
 9. Dunkel hier, riecht nach alten Brettern. [впервые] [взгляд настороженный]
 10. Alter Minenschacht! Bleib dicht bei mir, hier verläuft man sich leicht. [тебе] [впервые] [взгляд настороженный]
+11. Alle weg und die Schienen vergessen. [впервые]
+12. Halten die Balken noch? [впервые] [взгляд настороженный]

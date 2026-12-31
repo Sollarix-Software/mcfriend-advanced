@@ -16,3 +16,5 @@
 13. J'ai ramassé une montagne de trucs. Je l'emporte à la maison et je reviens. [тебе]
 14. Inventaire plein. Je fais vite, juste un aller-retour à la maison. [тебе]
 15. Nulle part où le mettre. Je passe à la maison vider le bazar. [тебе]
+16. Je rapporte le butin à la maison. [тебе]
+17. Je dépose ça chez nous et je continue. [тебе]

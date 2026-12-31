@@ -7,3 +7,5 @@
 6. Axolotl! Such a lousy name for something this cute. Gotta rename it. Like Akaky.
 7. Axolotl! The only fish I wouldn’t eat.
 8. Funny.
+9. His whiskers fan right out!
+10. He even smiles underwater.

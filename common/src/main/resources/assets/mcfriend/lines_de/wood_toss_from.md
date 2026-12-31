@@ -8,3 +8,5 @@
 5. Von hier reicht's. Fang! [взгляд прищур] [тебе]
 6. Bin hoch geklettert. Fang! [взгляд удивление] [тебе]
 7. Fängst du? Ich werf! [взгляд вопрос] [тебе]
+8. He, da oben, das Holz kommt hoch! [взгляд радость] [тебе]
+9. Hände runter, ich werf’s hoch! [взгляд обычный] [тебе]

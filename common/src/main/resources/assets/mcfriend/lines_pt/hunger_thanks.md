@@ -15,3 +15,5 @@
 12. Valeu! Minha barriga também agradece. [тебе]
 13. Puxa, valeu! [тебе]
 14. Valeu, parceiro. Não vou esquecer. [тебе] [взгляд радость] [голос спокойно]
+15. Valeu, já tava de olho na sua manga! [тебе]
+16. Valeu, agora posso soltar a barriga. [тебе]

@@ -14,3 +14,5 @@
 11. Hey there! Walked ages to reach you! [тебе]
 12. Made it! Woo! What a trek! [тебе]
 13. So good I found you! I'm so happy! [тебе]
+14. I knew those footsteps were yours! [тебе]
+15. I wore my paws out looking for you. [тебе]

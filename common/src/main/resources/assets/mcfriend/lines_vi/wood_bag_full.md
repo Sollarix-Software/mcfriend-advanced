@@ -7,3 +7,5 @@
 4. Không có chỗ để đặt nó. Mình sẽ trả lại sau. [взгляд обычный] [тебе]
 5. Không có khoảng trống. Mình sẽ lấy một ít và giao cho cậu. [взгляд обычный] [тебе]
 6. Túi đồ đầy à? Mình sẽ giữ nó một chút. [взгляд обычный] [тебе]
+7. Túi cậu đầy rồi, tớ giữ gỗ cho. [тебе]
+8. Khi nào có chỗ đựng gỗ thì bảo tớ. [тебе]

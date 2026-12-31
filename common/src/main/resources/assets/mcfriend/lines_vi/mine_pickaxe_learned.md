@@ -16,3 +16,5 @@
 13. Được rồi, mình biết làm rồi! Từ giờ tụi mình cùng đào nhé! [тебе]
 14. Cuốc chim của cô chủ cũ vẫn còn dùng tốt! [тебе]
 15. Xem mình có gì này! Giờ mình cũng đào được rồi! [тебе]
+16. Mình biết cầm cuốc chim rồi! [тебе]
+17. Tảng đá tiếp theo để mình, mình biết làm rồi! [тебе]

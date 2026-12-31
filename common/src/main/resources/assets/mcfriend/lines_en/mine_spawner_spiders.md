@@ -13,3 +13,5 @@
 10. Cave spider spawner. Break it if you can. [тебе]
 11. Spawner over there. Spiders are small but venomous. [тебе]
 12. Careful! Spider spawner, they've got poison. [тебе]
+13. Webs around the cage, watch out for venomous bites! [тебе]
+14. The little venomous ones come out of there! [тебе]

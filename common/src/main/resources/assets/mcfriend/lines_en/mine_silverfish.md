@@ -7,3 +7,5 @@
 4. Break walls careful-like, they're full of silverfish! [тебе]
 5. Ugh, silverfish, quit breaking stones here! [тебе] [взгляд недовольный] [голос ворчит]
 6. Silverfish hide in the stone, don't break the walls! [тебе]
+7. That stone sprouted legs! [тебе]
+8. Don't wake the other silverfish. [тебе]

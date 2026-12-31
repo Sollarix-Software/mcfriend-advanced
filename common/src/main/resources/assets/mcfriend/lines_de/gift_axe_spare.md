@@ -15,3 +15,5 @@
 12. Du schenkst mir noch eine Axt? Danke, die nehm ich für schlechte Zeiten. [взгляд вопрос] [тебе]
 13. Eine Ersatzaxt, sieh mal an! Danke. [взгляд радость] [тебе]
 14. Danke! Wenn meine kaputtgeht, nehm ich deine. [взгляд обычный] [тебе]
+15. Die heb ich für eine dicke Eiche auf. [взгляд радость] [тебе]
+16. Jetzt muss ich für die nächste Axt nicht heimlaufen. [взгляд радость] [тебе]

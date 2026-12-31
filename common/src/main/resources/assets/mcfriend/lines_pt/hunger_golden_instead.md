@@ -16,3 +16,5 @@
 13. Opa, boa. Vou guardar bem fundo. Mas tem algum petisco? [тебе]
 14. Isso é tesouro, não jantar. Tem a comida de sempre? [тебе]
 15. Valeu, vou guardar. Mas não tem comida normal? [тебе]
+16. Vou guardar o ouro, tem pão? [тебе]
+17. Preciosa demais pra um lanche, tem peixe? [тебе]

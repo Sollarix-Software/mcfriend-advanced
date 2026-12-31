@@ -12,3 +12,5 @@
 9. So müde, dass mir nicht mal Wasser Angst macht. Fast.
 10. Soll's doch schütten. Ist mir egal.
 11. Nass... aber Bett ist Bett.
+12. Ich trockne im Schlaf.
+13. Zu müde zum Abschütteln, ab ins Bett.

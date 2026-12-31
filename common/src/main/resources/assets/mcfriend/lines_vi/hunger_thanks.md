@@ -15,3 +15,5 @@
 12. Cảm ơn! Bụng mình cũng cảm ơn cậu đấy. [тебе]
 13. Chà, cảm ơn nhé! [тебе]
 14. Cảm ơn bạn hiền. Mình sẽ nhớ mãi. [тебе] [взгляд радость] [голос спокойно]
+15. Cảm ơn nhé, mình sắp gặm tay áo cậu rồi! [тебе]
+16. Cảm ơn cậu, giờ mình khỏi phải hóp bụng rồi. [тебе]

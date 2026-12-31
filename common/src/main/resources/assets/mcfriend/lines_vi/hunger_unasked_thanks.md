@@ -16,3 +16,5 @@
 13. Cầm lấy, cảm ơn! Sẽ không đói. [тебе]
 14. Cảm ơn! Tiện cho việc đi lại. [тебе]
 15. Bây giờ đó là một người bạn! Cảm ơn vì thức ăn. [тебе]
+16. Sao cậu biết mình đói thế? [тебе]
+17. Quà chiều cho mình à? [тебе]

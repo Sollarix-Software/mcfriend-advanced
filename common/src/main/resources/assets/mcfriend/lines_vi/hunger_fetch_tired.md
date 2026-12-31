@@ -16,3 +16,5 @@
 13. Giờ mình săn bắt gì nổi nữa. [охота] [тебе]
 14. Để mình thở một chút rồi đi săn nhé. [охота] [тебе] [взгляд обычный]
 15. Mệt thế này thì đến con gà mình cũng chẳng bắt nổi. [охота] [тебе] [взгляд прищур]
+16. Mình ngủ gục dọc đường mất. [тебе]
+17. Để bữa tối đuổi theo mình đi. [охота] [тебе] [взгляд прищур]

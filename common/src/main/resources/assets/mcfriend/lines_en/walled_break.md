@@ -9,3 +9,5 @@
 6. I'll stay mad for a long time, just so you know! [взгляд обида]
 7. I'll save myself then, since you don't want to! [взгляд обида]
 8. Have fun being friends after this! [взгляд обида]
+9. No door, so I’ll make one. [взгляд злость]
+10. There’s about to be a way out! [взгляд недовольный]

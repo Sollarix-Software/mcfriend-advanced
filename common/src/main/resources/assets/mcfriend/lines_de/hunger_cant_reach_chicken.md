@@ -17,3 +17,5 @@
 14. Huhn hinterm Zaun. Unfair. [за преградой]
 15. Ich seh dich, Federhirn. Komm nur nicht ran. [за преградой]
 16. Der Zaun ist im Weg. Mann. [за преградой]
+17. Wie komm ich ohne Flügel da hoch, Huhn? [выше]
+18. Da ist mein Mittagessen runtergekullert. [ниже]

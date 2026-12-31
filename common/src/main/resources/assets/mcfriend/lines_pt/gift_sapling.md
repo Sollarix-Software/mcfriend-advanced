@@ -16,3 +16,5 @@
 13. Valeu! Vou plantar no bosque. [тебе] [роща есть]
 14. Opa, mudas! O bosque tava precisando. [тебе] [роща есть]
 15. Mudas! Vou começar meu próprio bosque com elas. [тебе] [рощи нет]
+16. Aí estão minhas futuras árvores! [тебе]
+17. Vou plantar junto das outras. [тебе] [роща есть]

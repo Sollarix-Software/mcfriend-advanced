@@ -16,3 +16,5 @@
 13. Je pars à la chasse.
 14. La viande viendra pas toute seule.
 15. Bon, j'irai le chercher moi-même.
+16. Voyons ce qui court de bon par ici.
+17. Pattes de velours, queue basse. [взгляд прищур]

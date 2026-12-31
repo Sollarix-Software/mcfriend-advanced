@@ -21,3 +21,5 @@
 18. Thế là hết. Tạm biệt bộ lông xù.
 19. Mưa bắt đầu, và không ai mua dù cho mình. [тебе]
 20. Chết thật. [пауза 1] Ướt.
+21. Giọt đầu tiên rơi trúng mũi luôn!
+22. Vừa liếm lông xong thành công cốc.

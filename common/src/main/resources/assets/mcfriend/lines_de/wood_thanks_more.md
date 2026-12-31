@@ -7,3 +7,5 @@
 4. Nehm ich. Aber ich meinte die Axt. [взгляд прищур] [тебе]
 5. Danke! Nur hackt man damit nicht. [взгляд прищур] [тебе]
 6. Schön. Aber wo ist die Axt? [взгляд вопрос] [тебе]
+7. Danke, womit fällen wir den Baum? [взгляд вопрос] [тебе]
+8. Gibt’s zum Geschenk noch eine Axt dazu? [взгляд прищур] [тебе]

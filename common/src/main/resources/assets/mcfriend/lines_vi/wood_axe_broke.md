@@ -9,3 +9,5 @@
 6. Đã từng có một cái rìu, giờ thì không. [взгляд прищур] [тебе]
 7. Cây chưa đổ mà rìu đã hỏng rồi. [взгляд прищур] [тебе]
 8. Đây. Không cần rìu nữa. [взгляд грусть] [тебе]
+9. Bổ nhát cuối là rìu gãy luôn. [тебе] [взгляд грусть]
+10. Không có rìu dự phòng, tớ chỉ kiếm được chừng này. [тебе] [взгляд грусть]

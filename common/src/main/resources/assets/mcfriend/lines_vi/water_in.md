@@ -14,3 +14,5 @@
 11. [пауза 2] Tại sao… Mình đã làm gì?
 12. Ôi trời!
 13. Chắc chắn không phải ngày của mình hôm nay
+14. Nước vào tai rồi!
+15. Tớ đổi ý rồi, không muốn làm cá nữa!

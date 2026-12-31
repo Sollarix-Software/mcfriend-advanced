@@ -16,3 +16,5 @@
 13. Nicht mal meine Besitzerin hatte so viele Hacken. Hier. [взгляд удивление] [тебе]
 14. Du schenkst mir noch eine Hacke? Ich hab schon zwei. Hier. [взгляд вопрос] [тебе]
 15. Genug Hacken für mich! Nimm du die hier. [взгляд радость] [тебе]
+16. Zwei Hacken reichen für den ganzen Garten, bitte. [взгляд обычный] [тебе]
+17. Bauen wir jetzt Hacken an? [взгляд прищур] [тебе]

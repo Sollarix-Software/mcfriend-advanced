@@ -12,3 +12,5 @@
 9. Wir wachen auf, und das Gewitter ist vorbei. Wär das nicht schön.
 10. Schönen... Tag? Na, du weißt schon [тебе]
 11. Na gut, ich leg mich hin.
+12. Verschlafen wir das Gewitter. [тебе]
+13. Ich versteck die Ohren unterm Kissen.

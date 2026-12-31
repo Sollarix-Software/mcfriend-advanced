@@ -10,3 +10,5 @@
 8. Je sais porter une armure maintenant. Tu partages ? [взгляд вопрос] [тебе] [броня]
 9. Je veux être comme toi. T'as une armure en trop ? [взгляд вопрос] [тебе] [броня]
 10. Le poil, ça n'arrête pas les zombies. T'as une armure ? [взгляд грусть] [тебе] [броня]
+11. Tu as une épée à ma taille ? [взгляд вопрос] [тебе] [меч]
+12. Tu as une armure avec un trou pour la queue ? [взгляд вопрос] [тебе] [броня]

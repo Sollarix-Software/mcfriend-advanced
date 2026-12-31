@@ -16,3 +16,5 @@
 13. Je monte la garde ici ! [взгляд прищур] [голос спокойно] [тебе]
 14. Crie si t'as besoin de moi. Je descends pas. [взгляд настороженный] [голос ворчит] [тебе]
 15. Oh, non. Je suis très bien ici. [взгляд настороженный] [голос спокойно] [тебе]
+16. Je monte la garde à l’entrée. [взгляд настороженный] [голос спокойно] [тебе]
+17. Mes pattes refusent d’avancer. [взгляд испуг] [голос ворчит] [тебе]

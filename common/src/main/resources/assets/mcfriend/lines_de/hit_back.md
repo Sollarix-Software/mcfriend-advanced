@@ -12,3 +12,5 @@
 8. Ach, so bist du?! Na, dann bin ich eben so!
 9. Wie lange noch?! Da!
 10. Eins, zwei... drei! Jetzt ich!
+11. Du hast das Tier in mir geweckt!
+12. Das ist für meinen kaputten Traum!

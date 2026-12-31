@@ -21,3 +21,5 @@
 18. Oh, j'ai dormi comme une souche.
 19. Du soleil ! Allons nous promener. [тебе]
 20. Bonjour. Encore toi. C'est bien. [тебе]
+21. D’abord, je m’étire jusqu’au soleil.
+22. Je suis réveillé, ma queue dort encore.

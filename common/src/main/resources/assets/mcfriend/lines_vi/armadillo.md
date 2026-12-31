@@ -7,3 +7,5 @@
 6. Tuyệt. Đồ đáng ghét.
 7. Sợ hãi và cuộn tròn lại.
 8. Vảy của nó tuyệt quá.
+9. Nó giấu mũi ở đâu nhỉ?
+10. Mình cuộn tròn kiểu đó thì đuôi cứ thò ra.

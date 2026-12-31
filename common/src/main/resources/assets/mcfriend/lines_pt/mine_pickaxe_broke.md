@@ -16,3 +16,5 @@
 13. Fiquei sem picareta de novo.
 14. A picareta acabou. [взгляд обычный] [голос спокойно]
 15. Bom, fez o serviço e se aposentou. [взгляд обычный] [голос спокойно]
+16. A picareta se desfez nas minhas patas.
+17. E eu achando que era a pedra que rachou.

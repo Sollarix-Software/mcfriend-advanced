@@ -11,3 +11,5 @@
 48. Quase não dá pra ver na grama. Mas você achou! [взгляд радость] [тебе]
 49. Tem cheiro de primavera! [взгляд радость] [тебе]
 50. Vou guardar com carinho. [взгляд радость] [тебе]
+51. Tão miudinhas e com o miolo dourado! [взгляд удивление] [тебе]
+52. Um dedal já serve de vaso pra essa florzinha. [взгляд радость] [тебе]

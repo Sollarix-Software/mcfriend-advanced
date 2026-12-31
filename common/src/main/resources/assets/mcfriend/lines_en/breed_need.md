@@ -6,3 +6,5 @@
 3. Give me some wheat, carrots, or seeds and I'll tend the herd! [тебе]
 4. I could use a pair of shears if you want wool from the sheep. [тебе]
 5. Nobody ready to breed right now — let them rest a bit. [тебе]
+6. Those hungry eyes are staring at my empty paws. [тебе]
+7. Without shears I can only pet the sheep. [тебе]

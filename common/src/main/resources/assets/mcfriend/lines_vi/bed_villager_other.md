@@ -9,3 +9,5 @@
 6. Làm ơn tránh ra. Mình không còn chỗ nào khác. [взгляд грусть]
 7. Hmm… Cậu sẽ nhúc nhích chứ? [взгляд вопрос]
 8. Đến chỗ của cậu đi. Mình ngủ ở đây. [взгляд недовольный]
+9. Bác hàng xóm ơi, thay phiên nhau ngủ nhé. [взгляд вопрос]
+10. Ông ngáy đủ rồi, tới lượt mình! [взгляд прищур]

@@ -21,3 +21,5 @@
 58. A gente espera aqui! [тебе]
 59. Vou ficar aqui. Pensando em peixe.
 60. Pronto. [пауза 1] Agora posso resmungar em paz.
+61. O importante é não deixar o rabo pra fora.
+62. As folhas protegem mais do que eu pensei. [под деревом]

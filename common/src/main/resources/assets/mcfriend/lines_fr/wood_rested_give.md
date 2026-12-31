@@ -7,3 +7,5 @@
 4. Je suis debout. Et ça, c'est pour toi. [взгляд радость] [тебе]
 5. J'ai fait une sieste, je t'ai pas oublié. Attrape. [взгляд радость] [тебе]
 6. Voilà ce que j'ai coupé avant d'aller au lit. [взгляд обычный] [тебе]
+7. Voilà ton bois, je l’ai compté en rêve toute la nuit. [взгляд радость] [тебе]
+8. Après une pause, voilà ton bois. [взгляд обычный] [тебе]

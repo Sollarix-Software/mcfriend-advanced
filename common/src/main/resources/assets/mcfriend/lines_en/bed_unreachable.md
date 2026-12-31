@@ -12,3 +12,5 @@
 9. Fine. I'll sleep somewhere else.
 10. My bed's behind a wall. Great.
 11. Make me a path to the bed, will ya? [тебе]
+12. I see my bed but no way in.
+13. Can you carve me a path to my pillow? [тебе]

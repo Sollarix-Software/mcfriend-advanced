@@ -10,3 +10,5 @@
 7. Any spare iron? Need it for gear. [взгляд вопрос] [тебе]
 8. Toss me some iron? I'm good for it. [взгляд обычный] [голос спокойно] [тебе]
 9. Got iron? I'll make myself better stuff. [взгляд вопрос] [тебе]
+10. Spare an iron ingot? [взгляд вопрос] [тебе]
+11. Got any iron left to work with? [взгляд вопрос] [тебе]

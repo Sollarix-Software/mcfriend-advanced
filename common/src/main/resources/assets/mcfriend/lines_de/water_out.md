@@ -10,3 +10,5 @@
 7. Das Wasser ist eiskalt
 8. nass...
 9. das hab ich nicht verdient
+10. Zurück, ich schüttle mich! [тебе]
+11. Mein Fell wiegt so viel wie ein Eimer.

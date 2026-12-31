@@ -12,3 +12,5 @@
 9. Gonna grab stone while it's light. [взгляд обычный] [тебе]
 10. Could use stone. Be right there. [взгляд обычный] [тебе]
 11. Off for stone. Tools don't craft themselves. [взгляд прищур] [тебе]
+12. Time for my pick to tap some stone. [тебе]
+13. I’ll be back with cobble. [тебе]

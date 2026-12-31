@@ -10,3 +10,5 @@
 7. Thấy ngoài đó có gì không? Nước rơi từ trên trời xuống! [взгляд удивление] [тебе]
 8. Không. Mình không làm ướt. [взгляд недовольный] [тебе]
 9. Khi nào mưa tạnh, hãy hỏi. [взгляд обычный] [тебе]
+10. Chân ướt thì rìu tuột mất. [взгляд недовольный] [тебе]
+11. Mình không bơi đi kiếm củi đâu. [взгляд недовольный] [тебе]

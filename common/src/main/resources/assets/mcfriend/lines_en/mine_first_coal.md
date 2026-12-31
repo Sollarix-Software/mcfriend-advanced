@@ -15,3 +15,5 @@
 12. Whoa, I actually pulled it off! [взгляд удивление]
 13. Again! I wanna dig more!
 14. First one down! More comin'!
+15. Got my coal and a black nose too!
+16. First torch is made with my coal.

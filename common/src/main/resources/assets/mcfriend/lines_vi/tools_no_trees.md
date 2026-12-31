@@ -16,3 +16,5 @@
 13. Có thể dùng gỗ. Thậm chí là một vài. [взгляд грусть] [тебе]
 14. Cậu có khúc gỗ dự phòng không? [взгляд вопрос] [тебе]
 15. Giúp với, không cây cối ở đây. [взгляд грусть] [тебе]
+16. Còn dư khúc gỗ nào không? [тебе] [взгляд вопрос]
+17. Chẳng có cả gốc cây, cho tớ ít gỗ nhé? [тебе] [взгляд вопрос]

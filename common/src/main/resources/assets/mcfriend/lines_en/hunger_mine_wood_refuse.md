@@ -13,3 +13,5 @@
 10. Don't wanna chop anything. [тебе]
 11. For my meat? No way. [тебе]
 12. Find yourself another lumberjack. [тебе]
+13. Going to take all the wood too? [тебе]
+14. No lunch, no swinging an axe. [взгляд обида] [голос ворчит] [тебе]

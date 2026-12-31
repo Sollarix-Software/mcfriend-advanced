@@ -12,3 +12,5 @@
 8. Ah, c'est comme ça ?! Eh bien, moi, c'est comme ça !
 9. Jusqu'à quand ?! Prends ça !
 10. Un, deux... trois ! À moi !
+11. Tu as réveillé la bête en moi !
+12. Ça, c’est pour mon rêve gâché !

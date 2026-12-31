@@ -16,3 +16,5 @@
 13. De diamante? Qual é, eu só ia estragar. Toma. [взгляд испуг] [алмазная] [тебе]
 14. Enxada de netherita? Me dá medo. Toma. [взгляд испуг] [незеритовая] [тебе]
 15. Só mestre trabalha com essa. Toma. [взгляд прищур] [незеритовая] [тебе]
+16. Ainda preciso crescer pra usar essa enxada. [взгляд грусть] [тебе]
+17. Me ensina primeiro, por enquanto fica com ela. [взгляд обычный] [тебе]

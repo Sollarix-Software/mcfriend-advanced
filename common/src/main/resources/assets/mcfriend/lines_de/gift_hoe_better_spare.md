@@ -16,3 +16,5 @@
 13. Jetzt ist der Ersatz ordentlich! Behalt die alte. [взгляд радость] [тебе]
 14. Wenn meine kaputtgeht, liegt deine in Reserve bereit. Behalt meine alte Ersatzhacke. [взгляд обычный] [тебе]
 15. Danke! Deine kommt in Reserve, die alte gehört dir. Behalt sie. [взгляд радость] [тебе]
+16. Hier ist meine zweite Hacke, deine ist stabiler. [взгляд радость] [тебе]
+17. Nimm meine alte Ersatzhacke, die hier heb ich auf. [взгляд обычный] [тебе]

@@ -16,3 +16,5 @@
 13. I've been waiting ages. Sharing food? [тебе]
 14. You're here! But did you bring food? [тебе]
 15. Waited so long. Especially for food. [тебе]
+16. I’m so hungry I heard you a hundred blocks away. [тебе]
+17. You brought food, I hope? [тебе] [взгляд грусть] [голос ворчит]

@@ -10,3 +10,5 @@
 7. Reçu ! Je vais couper. [взгляд радость] [тебе]
 8. Merci ! Mais je te la rends pas. [взгляд прищур] [тебе]
 9. Infiniment reconnaissant ! [взгляд радость] [тебе]
+10. Attrapée par le manche, merci ! [тебе] [взгляд радость]
+11. Mes pattes te remercient. [тебе] [взгляд радость]

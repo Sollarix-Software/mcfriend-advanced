@@ -11,3 +11,5 @@
 8. Pede mais uma vez, não vai ficar mais rápido. [взгляд прищур] [тебе]
 9. Você já falou isso. [взгляд прищур] [тебе]
 10. Eu lembro. Cortando. [взгляд обычный] [тебе]
+11. Ouves as pancadas? Sou eu. [тебе] [взгляд прищур]
+12. Não me vai nascer outro machado! [тебе] [взгляд недовольный]

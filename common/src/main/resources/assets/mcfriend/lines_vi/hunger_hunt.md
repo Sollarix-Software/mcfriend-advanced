@@ -16,3 +16,5 @@
 13. Đi săn.
 14. Thịt sẽ không tự đi vào.
 15. Được, để mình tự đi lấy.
+16. Xem quanh đây có món ngon nào chạy qua không.
+17. Bước khẽ thôi, đuôi hạ thấp. [взгляд прищур]

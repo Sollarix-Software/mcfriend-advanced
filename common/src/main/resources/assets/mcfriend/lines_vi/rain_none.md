@@ -21,3 +21,5 @@
 98. Mèo ướt = mèo giận dữ. Hãy nhớ chuyện đó. [тебе]
 99. Đây không phải mưa. Đây là một phiên tòa.
 100. Ít nhất cũng cho mình cái áo mưa chứ! [тебе]
+101. Có một khối che đầu thôi cũng được!
+102. Mình núp dưới cằm cậu được không? [тебе]

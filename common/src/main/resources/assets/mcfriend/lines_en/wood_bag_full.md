@@ -7,3 +7,5 @@
 4. Nowhere to put it. I'll give it back later. [взгляд обычный] [тебе]
 5. No space. Free some up and I'll hand it over. [взгляд обычный] [тебе]
 6. Inventory full? I'll hold it for a bit. [взгляд обычный] [тебе]
+7. You’re full, I’ll hold the logs. [тебе]
+8. Tell me when there’s room for wood. [тебе]

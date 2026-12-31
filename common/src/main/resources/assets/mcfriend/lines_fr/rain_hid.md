@@ -21,3 +21,5 @@
 58. On va attendre que ça passe ici ! [тебе]
 59. Je vais rester assis ici. Penser au poisson.
 60. Et voilà. [пауза 1] Maintenant, je peux ronchonner en paix.
+61. Faut surtout pas laisser dépasser la queue.
+62. Les feuilles protègent mieux que prévu. [под деревом]

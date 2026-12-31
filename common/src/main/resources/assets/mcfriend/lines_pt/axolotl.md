@@ -7,3 +7,5 @@
 6. Axolote! Que nome feio pra uma coisa tão fofa. Tem que mudar. Tipo Aquiles.
 7. Axolote! O único peixe que eu não comeria.
 8. Engraçado.
+9. Bigodes em leque!
+10. Ele sorri até debaixo d’água.

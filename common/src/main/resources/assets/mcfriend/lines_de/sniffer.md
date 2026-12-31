@@ -7,3 +7,5 @@
 6. Wer wohnt in einer Ananas ganz tief im Meer? [тебе]
 7. Schon mal als Spürhund gearbeitet?
 8. Als wär er aus einer anderen Welt.
+9. Eine Nase so groß wie ich!
+10. Mit der Nase findet man Schätze.

@@ -6,3 +6,5 @@
 3. Probier du auch, die sind gut! [тебе]
 4. Aufgetankt. Weiter geht's. [тебе]
 5. Hab nicht geleuchtet. Schade. [засвечусь] [взгляд грусть] [голос спокойно]
+6. Eine Beere ist im Mund geplatzt!
+7. Noch so eine Handvoll wär schön.

@@ -16,3 +16,5 @@
 13. Aqui estou. Qual é o plano? [тебе] [взгляд вопрос] [голос вопрос]
 14. Cheio. Valeu por esperar. [тебе]
 15. Certo. Voltei à ativa. [тебе]
+16. Voltei um almoço mais pesado. [тебе]
+17. Voltei a te seguir no passo de barriga cheia. [тебе]

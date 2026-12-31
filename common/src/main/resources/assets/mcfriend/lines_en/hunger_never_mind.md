@@ -16,3 +16,5 @@
 13. Fine, maybe later. [тебе]
 14. It's fine, I'll find something. [тебе] [взгляд обычный] [голос спокойно]
 15. Oh. Well, alright. [тебе]
+16. All right, my nose will feed me. [тебе]
+17. I take it back, my stomach objects. [тебе] [взгляд прищур] [голос ворчит]

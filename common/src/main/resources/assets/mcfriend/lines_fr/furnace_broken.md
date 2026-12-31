@@ -16,3 +16,5 @@
 13. Hé-hé-hé ! Qu'est-ce qu'il t'a fait, le four ? [взгляд недовольный] [тебе]
 14. Cassé ? Et je suis censé faire fondre où, maintenant ? [взгляд недовольный] [тебе]
 15. Moi je fais fondre, et toi tu casses tout ! [взгляд злость] [голос злой] [тебе]
+16. Il t’a fait quoi, mon four ? [взгляд недовольный] [тебе]
+17. J’avais même pas fini de fondre le minerai ! [взгляд злость] [голос злой] [тебе]

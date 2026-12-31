@@ -7,3 +7,5 @@
 4. Hab gesucht. Nirgends Bäume. [взгляд грусть] [тебе]
 5. Kein Baum in Sicht. Auch weiter weg nicht. [взгляд удивление] [тебе]
 6. Hier gibt's überhaupt keinen Wald. [взгляд грусть] [тебе]
+7. So viel gelaufen und nicht mal ein Span. [взгляд грусть] [тебе]
+8. Pflanzen wir erst mal einen Wald? [взгляд вопрос] [тебе]

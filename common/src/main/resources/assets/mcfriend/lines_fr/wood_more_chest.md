@@ -7,3 +7,5 @@
 4. Encore ? Et celles du coffre ? Bon, je coupe. [взгляд вопрос] [тебе]
 5. Ça te suffit pas ? Il y en a dans le coffre. Mais bon. [взгляд прищур] [тебе]
 6. Encore ? Elles sont dans le coffre. Tu construis un palais ou quoi ? [взгляд прищур] [тебе]
+7. Celles du coffre sont pour l’hiver ? [взгляд вопрос] [тебе]
+8. Alors il faudra aussi un deuxième coffre ! [взгляд удивление] [тебе]

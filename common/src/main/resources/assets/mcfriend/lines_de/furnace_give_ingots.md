@@ -14,3 +14,5 @@
 11. Hey-hey-hey, das sind meine Barren! [взгляд недовольный] [тебе]
 12. Gib das Eisen zurück, ich hab's nicht umsonst geschmolzen. [взгляд недовольный] [тебе]
 13. Die Barren gehören übrigens mir. Gib sie zurück. [взгляд недовольный] [тебе]
+14. Ich hab die Barren gezählt, gib sie her! [взгляд злость] [голос злой] [тебе]
+15. Gib’s zurück, ich brauch Eisen für Werkzeug. [взгляд недовольный] [тебе]

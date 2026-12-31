@@ -9,3 +9,5 @@
 6. Hier wächst nichts mehr. Nimm, was da ist. [взгляд обычный] [тебе]
 7. Der Wald ist fertig. Hier. [взгляд грусть] [тебе]
 8. Alles aus der Nähe ist genau hier. [взгляд обычный] [тебе]
+9. Hier, mehr gibt’s nicht zu fällen. [взгляд обычный] [тебе]
+10. Hier ist sogar der letzte Stamm aus der Gegend dabei. [взгляд обычный] [тебе]

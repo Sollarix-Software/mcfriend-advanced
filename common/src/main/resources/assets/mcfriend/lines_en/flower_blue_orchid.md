@@ -11,3 +11,5 @@
 28. Smells like swamp. But pretty! [взгляд прищур] [голос спокойно] [тебе]
 29. Thanks! You don't find these every day. [взгляд радость] [тебе]
 30. Color of the sky after rain. [взгляд радость] [тебе]
+31. Did you go to the swamp for this? [взгляд удивление] [тебе]
+32. Looks like a blue butterfly on a stem. [взгляд радость] [тебе]

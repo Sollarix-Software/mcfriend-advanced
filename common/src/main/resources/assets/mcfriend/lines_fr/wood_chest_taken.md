@@ -16,3 +16,5 @@
 13. Le coffre est vide. Les bûches sont sûrement sur toi. [взгляд вопрос] [тебе]
 14. T'as été plus rapide. Les bûches sont déjà à toi. [взгляд удивление] [тебе]
 15. Heureusement que tu les as prises. Moins à porter pour moi. [взгляд радость] [тебе]
+16. Tu m’as devancé au coffre ! [тебе] [взгляд удивление]
+17. Tu as donc déjà les bûches. [тебе]

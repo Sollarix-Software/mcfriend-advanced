@@ -9,3 +9,5 @@
 6. Libère la place, s'il te plaît. Je n'ai pas d'autre endroit. [взгляд грусть]
 7. Hmm... tu vas bouger ? [взгляд вопрос]
 8. Va à ta place. Moi, je dors ici. [взгляд недовольный]
+9. Voisin, dormons à tour de rôle. [взгляд вопрос]
+10. Tu as assez ronflé, à mon tour ! [взгляд прищур]

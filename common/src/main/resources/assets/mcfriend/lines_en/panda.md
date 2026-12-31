@@ -7,3 +7,5 @@
 6. Boy or girl?
 7. Do they like fish? They're bears, right?
 8. Sad eyes.
+9. You can hear that bamboo crunch a mile off.
+10. That panda's already in pajamas.

@@ -8,3 +8,5 @@
 6. Để họ đi trước. [взгляд недовольный]
 7. Ngủ với quái vật gần đó? Không, cảm ơn. [взгляд злость]
 8. Không thể nằm được. Quá sợ. [взгляд грусть]
+9. Mình đếm quái vật thay vì đếm cừu. [взгляд недовольный]
+10. Nhỡ mình nhắm mắt là chúng lẻn tới thì sao? [взгляд настороженный]

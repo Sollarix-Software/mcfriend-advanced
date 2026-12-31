@@ -14,3 +14,5 @@
 11. Mang nó đến đây. [тебе]
 12. Tốt. Mình cũng có thể ăn. [тебе]
 13. Chờ đã, về sớm với thức ăn. [тебе]
+14. Rõ rồi, mũi ơi làm việc nào! [тебе]
+15. Mình đi lần dấu bữa trưa đây. [охота] [тебе]

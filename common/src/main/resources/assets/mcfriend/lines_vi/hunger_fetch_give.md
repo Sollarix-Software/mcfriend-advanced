@@ -16,3 +16,5 @@
 13. Mang thức ăn. Cầm lấy. [тебе]
 14. Đây. Giờ tụi mình sẽ không chết đói. [тебе]
 15. Đây, nó còn sống, nhưng là thức ăn. [сырое] [тебе] [взгляд обычный] [голос спокойно]
+16. Bữa tối giao tận tay đây! [тебе]
+17. Nhớ nướng chín trước nhé. [сырое] [тебе]

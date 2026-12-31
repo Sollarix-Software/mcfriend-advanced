@@ -8,3 +8,5 @@
 6. Little fox!
 7. Fox! Eating berries, I saw it.
 8. So what does the fox say?
+9. Look, a tail with a white tip!
+10. Chickens know her on sight.

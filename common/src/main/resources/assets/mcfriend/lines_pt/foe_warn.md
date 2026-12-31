@@ -9,3 +9,5 @@
 6. Atrás de você, atrás de você! [взгляд испуг] [тебе]
 7. Vira, rápido! [взгляд испуг] [тебе]
 8. Cuidado! [взгляд испуг] [тебе]
+9. Tão mirando nas suas costas! [взгляд испуг] [тебе]
+10. Bem atrás do seu ombro! [взгляд испуг] [тебе]

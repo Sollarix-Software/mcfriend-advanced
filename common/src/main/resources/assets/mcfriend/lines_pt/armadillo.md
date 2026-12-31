@@ -7,3 +7,5 @@
 6. Maneiro. Danadinho.
 7. Se assusta e se enrola.
 8. As escamas dele são demais.
+9. Onde ele esconde o focinho?
+10. Quando viro bolinha, o rabo fica de fora.

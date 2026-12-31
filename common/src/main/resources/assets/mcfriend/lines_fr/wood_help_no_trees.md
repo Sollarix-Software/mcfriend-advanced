@@ -16,3 +16,5 @@
 13. S'il y avait un autre arbre, j'aiderais. [взгляд обычный] [тебе]
 14. Soupir, j'aiderais bien, mais il y a pas d'autre arbre. [взгляд грусть] [тебе]
 15. Pas d'autre arbre, sinon j'aiderais. [взгляд обычный] [тебе]
+16. Un arbre à deux, c’est un peu juste. [взгляд грусть] [тебе]
+17. Il reste que des buissons à couper ici. [взгляд обычный] [тебе]

@@ -12,3 +12,5 @@
 9. Ouro! Agora sou um gato rico.
 10. Fazem maçã dourada com isso!
 11. Queria que meu humano visse isso!
+12. Desenterrei um pedacinho de sol!
+13. Ainda falta ouro pra uma coroa.

@@ -11,3 +11,5 @@
 8. Look at that depth! [тебе] [впервые]
 9. Can't even see where it ends from here. [впервые]
 10. One fall from here and that's it... [впервые] [взгляд настороженный]
+11. The ground just ran out under my paws! [впервые]
+12. How long till an echo comes back? [впервые]

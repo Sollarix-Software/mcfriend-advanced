@@ -9,3 +9,5 @@
 6. Keine Bäume mehr. Ich warte, bis du fertig bist. [взгляд обычный] [тебе]
 7. Die Stämme hab ich. Mach du fertig, ich warte. [взгляд радость] [тебе]
 8. Mach du fertig, dann geb ich dir, was ich gehackt hab. [взгляд обычный] [тебе]
+9. Meine Seite ist fertig, lass dir Zeit. [взгляд обычный] [тебе]
+10. Ich schüttle die Späne ab, solange du hackst. [взгляд радость] [тебе]

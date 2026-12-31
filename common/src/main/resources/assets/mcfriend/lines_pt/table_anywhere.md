@@ -16,3 +16,5 @@
 13. Tá, só não briga comigo depois. [взгляд прищур] [тебе]
 14. Vou pôr no meu canto, não vou te atrapalhar. [взгляд обычный] [тебе]
 15. Oba, meu cantinho. [взгляд радость] [тебе]
+16. Então escolho um cantinho. [тебе]
+17. Vou escolher pelo faro! [тебе] [взгляд радость]

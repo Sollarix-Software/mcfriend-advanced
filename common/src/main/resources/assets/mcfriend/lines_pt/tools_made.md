@@ -31,3 +31,5 @@
 28. Agora eu tenho {item}. Prático. [взгляд обычный] [тебе]
 29. Ficou legal: {item}. [взгляд обычный] [тебе]
 30. Ainda tô em forma: {item}! [взгляд прищур] [тебе]
+31. Acabei de fazer com as patas — {item}! [взгляд радость] [тебе]
+32. A minha nova criação — {item}! [взгляд радость] [тебе]

@@ -13,3 +13,5 @@
 10. Den geb ich keinem Dorfbewohner. Der gehört mir.
 11. Grün und glänzend. Wunderschön.
 12. Muss ich der Besitzerin zeigen.
+13. Was gibt mir ein Dorfbewohner dafür?
+14. Wie ein grüner Stern in der Pfote!

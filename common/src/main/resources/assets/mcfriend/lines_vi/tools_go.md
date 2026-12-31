@@ -13,3 +13,5 @@
 10. Đi vào rừng một chút. [взгляд обычный] [тебе]
 11. Đi tìm củi khi trời còn sáng. [взгляд обычный] [тебе]
 12. Sắp về rồi, chỉ cần chặt ít củi. [взгляд радость] [тебе]
+13. Tớ đi lấy gỗ làm cán dụng cụ. [тебе]
+14. Tớ đi gom gỗ làm dụng cụ. [тебе]

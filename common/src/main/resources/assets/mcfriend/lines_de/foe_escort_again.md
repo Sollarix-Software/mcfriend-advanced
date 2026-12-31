@@ -5,3 +5,5 @@
 3. So. Jetzt begleitest du mich aber wirklich? [взгляд вопрос] [тебе]
 4. Gehen wir nach Hause, bevor noch jemand auftaucht? [взгляд грусть] [тебе]
 5. Jetzt hab ich noch mehr Angst. Begleitest du mich, ja? [взгляд грусть] [тебе]
+6. Danach begleitest du mich doch, oder? [взгляд вопрос] [тебе]
+7. Jetzt trau ich mich allein nicht mal bis zur Tür. [взгляд грусть] [тебе]

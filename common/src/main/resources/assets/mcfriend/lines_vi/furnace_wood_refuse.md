@@ -13,3 +13,5 @@
 10. Cậu lấy đồ của mình, và mình lấy củi cho cậu? Không đời nào. [взгляд злость] [тебе]
 11. Tự cắt đi. Mình đang bận: bị xúc phạm. [взгляд прищур] [тебе]
 12. Không có khúc gỗ cho đến khi cậu xin lỗi. [взгляд обида] [тебе]
+13. Lấy luôn củi trong lò mình đi! [взгляд злость] [тебе]
+14. Rìu nghỉ rồi, mình vẫn còn dỗi. [взгляд обида] [тебе]

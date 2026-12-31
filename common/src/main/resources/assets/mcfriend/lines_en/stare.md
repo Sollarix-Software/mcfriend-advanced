@@ -20,3 +20,5 @@
 18. You stare at me. I stare at you. So what now?
 19. Want me to stare back too? [пауза 1] There. Happy?
 20. Knock it off with the staring. Making me uncomfortable
+21. Something on my nose? [тебе]
+22. Counting my whiskers? [тебе]

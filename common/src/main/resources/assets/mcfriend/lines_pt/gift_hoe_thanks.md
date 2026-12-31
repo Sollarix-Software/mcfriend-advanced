@@ -16,3 +16,5 @@
 13. Adoro jardinagem. Valeu! [взгляд радость] [тебе]
 14. Valeu! Enxada sempre é útil por aqui. [взгляд обычный] [тебе]
 15. Uma enxada, isso sim é ferramenta! Valeu. [взгляд радость] [тебе]
+16. Valeu, onde ficam as sementes? [взгляд вопрос] [тебе]
+17. Chega de afofar terra com as patas! [взгляд радость] [тебе]

@@ -17,3 +17,5 @@
 14. Schwein hinterm Zaun. Unfair. [за преградой]
 15. Ich seh dich, Schweinchen. Komm nur nicht ran. [за преградой]
 16. Der Zaun ist im Weg. Mann. [за преградой]
+17. Ich seh nur den Rüssel. [за преградой]
+18. Aus dem Loch krieg ich kein Schweinefleisch geangelt. [ниже]

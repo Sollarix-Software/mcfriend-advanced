@@ -60,6 +60,19 @@ public abstract class HomeState<P> {
         return this.home;
     }
 
+    /** Changes in governance must not move the base or transfer a camp. */
+    public void bindManager(java.util.UUID manager) {
+        home = managed(home, manager);
+        temporaryHome = managed(temporaryHome, manager);
+    }
+
+    private static HomeMemory.Home managed(HomeMemory.Home current, java.util.UUID manager) {
+        if (current == null || manager == null || manager.equals(current.whose())) return current;
+        return new HomeMemory.Home(current.x(), current.z(), current.lower(), current.top(),
+            current.cornerX(), current.cornerZ(), current.tier(), current.chance(), current.spendsNight(),
+            current.with(), manager);
+    }
+
     public HomeMemory.Home primaryHome() {
         return this.home;
     }

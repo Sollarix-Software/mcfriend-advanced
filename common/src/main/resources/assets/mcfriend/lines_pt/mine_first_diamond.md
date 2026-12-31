@@ -13,3 +13,5 @@
 10. Fazem picareta de diamante com isso!
 11. A pedra mais bonita da minha vida.
 12. Só não grita... Diamante!
+13. Vou esconder esse diamante no fundo do saco.
+14. Dá pra me ver no diamante!

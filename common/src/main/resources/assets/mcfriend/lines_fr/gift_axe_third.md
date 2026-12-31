@@ -16,3 +16,5 @@
 13. Une troisième hache, c'est de trop. Garde-la, elle te servira. [взгляд обычный] [тебе]
 14. Tu m'as donné une autre hache ? J'en ai déjà deux. Tiens. [взгляд вопрос] [тебе]
 15. Assez de haches pour moi ! Prends celle-là. [взгляд радость] [тебе]
+16. La troisième, je la tiendrais avec la queue. [взгляд прищур] [тебе]
+17. Prends celle-ci et viens couper du bois ! [взгляд радость] [тебе]

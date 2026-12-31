@@ -10,3 +10,5 @@
 8. I can wear armor now. Share some? [взгляд вопрос] [тебе] [броня]
 9. I wanna be like you. Got spare armor? [взгляд вопрос] [тебе] [броня]
 10. Fur doesn't stop zombies. Got armor? [взгляд грусть] [тебе] [броня]
+11. Got a sword that fits my paw? [взгляд вопрос] [тебе] [меч]
+12. Got armor with room for a tail? [взгляд вопрос] [тебе] [броня]

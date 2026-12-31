@@ -1,4 +1,5 @@
 [
+  ["PlaySnowball.java", "@Mixin(net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableBallProjectile.class)", "@Mixin(Snowball.class)"],
   ["", "net.minecraft.commands.suggestions.SuggestionProviders.serverOnly((server, c, b) ->", "((c, b) ->"],
   ["", "net.minecraft.commands.suggestions.SuggestionProviders", "net.minecraft.commands.synchronization.SuggestionProviders"],
   ["", "ItemArgument.item()", "ItemArgument.item(buildContext)"],

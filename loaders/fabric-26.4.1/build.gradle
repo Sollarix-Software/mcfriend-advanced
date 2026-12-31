@@ -144,6 +144,10 @@ def savedDataProbe = tasks.register('compileSavedDataProbe', JavaCompile) {
     source '../../core/src/main/java/net/donila/friend/entity/CompanionLooks.java'
     source '../../modules/api/src/main/java/net/donila/friend/module/emotecraft/BoryaGesture.java'
     source '../../common/gameplay/src/main/java/net/donila/friend/client/BodyMotion.java'
+    source '../../core/src/main/java/net/donila/friend/client/EarMotion.java'
+    source '../../core/src/main/java/net/donila/friend/entity/EarStyle.java'
+    source '../../common/gameplay/src/main/java/net/donila/friend/client/EarPreview.java'
+    source '../../common/shared/src/main/java/net/donila/friend/client/EarParts.java'
     source '../../common/shared/src/main/java/net/donila/friend/client/WalkerAppearance.java'
     source probeFixtures
     source probeBindings.matching {

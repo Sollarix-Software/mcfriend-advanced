@@ -11,3 +11,5 @@
 8. Não sai de perto de mim, entendeu? [тебе] [впервые]
 9. Credo, que coisa assustadora... [впервые]
 10. Sinto que a gente não devia estar aqui. [тебе] [впервые]
+11. Até ronronar faz barulho aqui. [впервые]
+12. Acho que o chão ouve a gente. [впервые]

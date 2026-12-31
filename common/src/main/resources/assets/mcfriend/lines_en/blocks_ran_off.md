@@ -16,3 +16,5 @@
 13. Already? I haven't finished gathering! Fine, running. [тебе]
 14. Wait! I'll catch up quick. [тебе]
 15. The dirt isn't going anywhere. Catching up! [тебе]
+16. I haven't even shaken the dirt off my paws! [тебе]
+17. Digging's over, slow down! [тебе]

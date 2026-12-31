@@ -16,3 +16,5 @@
 13. Sigh... Come back soon! [тебе]
 14. Alright then. I'm heading up. [тебе] [взгляд обычный]
 15. Sigh. The mine can wait. [тебе] [взгляд обычный]
+16. Will you tell me what's down there, then? [тебе]
+17. I'll count the minutes till you're back. [тебе]

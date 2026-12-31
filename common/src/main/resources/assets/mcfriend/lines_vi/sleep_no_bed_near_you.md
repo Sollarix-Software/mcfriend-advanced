@@ -16,3 +16,5 @@
 13. Mình không ngủ trên sàn. Cần một giường. [тебе] [взгляд недовольный] [голос ворчит]
 14. Đêm nay… Mình cũng muốn một giường. [тебе]
 15. Mình cũng cần một giường. Cậu sẽ làm một cái chứ? [тебе] [взгляд вопрос] [голос вопрос]
+16. Cậu đặt thêm một chiếc bên cạnh nhé? [тебе] [взгляд вопрос]
+17. Chỉ còn sàn nhà cho tớ thôi. [тебе]

@@ -30,3 +30,5 @@
 26. Fine, take it. Don't mind. [ничья]
 27. You woke me up for this bed? It's like any other. [ничья]
 28. Fine. I'll go find a free one. [ничья]
+29. I warmed my spot up for you. [своя]
+30. Here's your bed back, fur included. [твоя]

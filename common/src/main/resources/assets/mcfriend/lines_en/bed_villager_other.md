@@ -9,3 +9,5 @@
 6. Clear out, please. I've got no other place. [взгляд грусть]
 7. Hmm... you gonna budge? [взгляд вопрос]
 8. Go to your own spot. I'm sleeping here. [взгляд недовольный]
+9. Neighbor, let's take turns sleeping. [взгляд вопрос]
+10. You've had your snore, now it's my turn! [взгляд прищур]

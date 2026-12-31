@@ -12,3 +12,5 @@
 9. Họ làm những thứ kì cục với nó. Đánh bại mình. [взгляд обычный] [голос спокойно]
 10. Không phải vàng. Nhưng nó đẹp mà.
 11. Chỉ là cát bụi, nhưng nhìn xem mình hạnh phúc thế nào!
+12. Giờ mình để lại dấu chân đỏ rồi!
+13. Bụi này mở cửa được không? [тебе]

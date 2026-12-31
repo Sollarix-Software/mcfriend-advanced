@@ -9,3 +9,5 @@
 6. Không còn gì để phát triển. Lấy những gì ở đây. [взгляд обычный] [тебе]
 7. Rừng tiêu rồi. Đây. [взгляд грусть] [тебе]
 8. Mọi thứ gần đây đều ở ngay đây. [взгляд обычный] [тебе]
+9. Đây, chẳng còn gì để chặt nữa. [взгляд обычный] [тебе]
+10. Khúc gỗ cuối cùng quanh đây cũng ở trong đống này. [взгляд обычный] [тебе]

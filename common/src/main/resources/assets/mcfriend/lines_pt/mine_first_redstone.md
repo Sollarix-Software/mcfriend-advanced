@@ -12,3 +12,5 @@
 9. Fazem umas engenhocas com isso. Sei lá. [взгляд обычный] [голос спокойно]
 10. Não é ouro. Mas é bonito.
 11. É só pó, mas olha como eu tô feliz!
+12. Agora deixo pegadas vermelhas!
+13. Dá pra abrir uma porta com esse pó? [тебе]

@@ -28,3 +28,5 @@
 26. Die sind noch nicht weg! [взгляд испуг] [тебе] [много злых]
 27. Steh nicht so rum, der ist nah! [взгляд испуг] [тебе] [один злой]
 28. Steh nicht so rum, die sind nah! [взгляд испуг] [тебе] [много злых]
+29. Der trampelt direkt über meinem Bau! [взгляд испуг] [тебе] [один злой]
+30. Ich hör sie von beiden Seiten! [взгляд испуг] [тебе] [много злых]

@@ -16,3 +16,5 @@
 13. Pas cool. C'est ma nourriture ! [тебе]
 14. Hé ! Je meurs de faim, moi ! [тебе]
 15. Rends-moi mon butin ! [тебе]
+16. Qui a couru et qui a ramassé ? [охота] [тебе]
+17. Rends-moi mon déjeuner tout de suite ! [тебе] [взгляд злость] [голос злой]

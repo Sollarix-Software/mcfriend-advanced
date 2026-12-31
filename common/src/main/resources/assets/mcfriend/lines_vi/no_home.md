@@ -13,3 +13,5 @@
 10. Mình muốn nằm nghỉ một lát. Giá mà có chỗ để nằm.
 11. Tụi mình cần một mái nhà. Nhất là mình ấy.
 12. Không có nhà, đêm dài thật đấy.
+13. Mình muốn ngáp dưới mái nhà riêng.
+14. Ước gì có một góc để cuộn tròn.

@@ -9,3 +9,5 @@
 6. Gió đang thổi xung quanh! [впервые]
 7. Bộ lông của mình đang đứng trên đầu từ gió này! [впервые]
 8. Đúng là một lũ quái kỳ lạ, được tạo ra hoàn toàn từ gió! [впервые]
+9. Cơn gió này có mắt! [впервые]
+10. Gió đang nhắm vào mình! [впервые]

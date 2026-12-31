@@ -15,3 +15,5 @@
 12. Niemand in der Nähe. Ich verhungere. [тебе] [взгляд грусть] [голос ворчит]
 13. Gelaufen und gelaufen, nichts gefunden. [тебе] [взгляд грусть] [голос ворчит]
 14. Na gut, ich geb auf. Füttere mich, bitte. [тебе]
+15. Hier wächst nur Gras, hast du einen Happen? [тебе]
+16. Alle verstecken sich, fütterst du den Jäger? [тебе] [взгляд грусть]

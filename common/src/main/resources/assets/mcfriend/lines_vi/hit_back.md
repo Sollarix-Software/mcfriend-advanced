@@ -12,3 +12,5 @@
 8. Ồ, cậu như thế à? Mình như thế này!
 9. Bao lâu nữa? Cầm lấy!
 10. Một, hai… Ba! Bây giờ là mình!
+11. Cậu đánh thức thú dữ trong mình rồi!
+12. Cho chừa cái tội phá giấc mơ của mình!

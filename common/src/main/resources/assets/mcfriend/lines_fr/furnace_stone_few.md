@@ -16,3 +16,5 @@
 13. Merci ! T'en relances ? Ça suffit pas pour le four. [взгляд вопрос] [голос вопрос] [тебе]
 14. Merci. Ça suffira pas pour le four. [взгляд обычный] [тебе]
 15. Merci ! Encore un peu de pierre taillée et on aura un four. [взгляд радость] [голос радость] [тебе]
+16. Merci, mais j’en ai pas encore huit. [взгляд обычный] [тебе]
+17. T’en as encore pour mon four ? [взгляд вопрос] [тебе]

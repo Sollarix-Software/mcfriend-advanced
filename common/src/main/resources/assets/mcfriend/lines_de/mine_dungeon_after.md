@@ -11,3 +11,5 @@
 8. Endlich Ruhe. So viel Moos hier! [впервые] [взгляд удивление]
 9. Wir haben gewonnen! Jetzt ist das unser Raum. [впервые]
 10. Das war's. Ich hasse solche Orte. [впервые] [взгляд недовольный] [голос ворчит]
+11. Still gefällt mir der Raum besser. [впервые]
+12. Gewonnen, jetzt kann ich die Krallen aus dem Boden ziehen! [впервые]

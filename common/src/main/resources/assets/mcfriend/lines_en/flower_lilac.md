@@ -11,3 +11,5 @@
 167. Such a delicate color. I like it. [взгляд радость] [тебе]
 168. Gonna stuff it in my pocket. If it fits. [взгляд прищур] [голос спокойно] [тебе]
 169. Now I've got lilac! [взгляд радость] [тебе] [первый такой]
+170. Shall we look for a five-petaled one? [взгляд радость] [тебе]
+171. I could smell that lilac from way back there. [взгляд прищур] [тебе]

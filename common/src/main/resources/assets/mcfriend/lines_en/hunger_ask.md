@@ -16,3 +16,5 @@
 13. Nothing edible in your pockets? [тебе]
 14. Few more minutes and I'm eating grass. Throw me a bone, will ya? [тебе]
 15. Food. Me. Now. [тебе]
+16. Got a little nibble for me? [тебе]
+17. My tummy wants to know when lunch is. [тебе]

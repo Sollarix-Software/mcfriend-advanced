@@ -8,3 +8,5 @@
 5. Gotta do it the old-fashioned way. [взгляд недовольный]
 6. It's fine. Paws are tough. [взгляд обычный]
 7. Just don't expect it fast. [взгляд недовольный]
+8. My paw’s on axe duty today.
+9. Splinters, please spare my paw pads! [взгляд испуг]

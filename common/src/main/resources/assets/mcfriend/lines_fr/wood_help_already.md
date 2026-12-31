@@ -9,3 +9,5 @@
 6. À ton avis, je fais quoi ? [взгляд вопрос] [тебе]
 7. J'aide déjà, regarde ! [взгляд радость] [тебе]
 8. Tu vois pas ? Je coupe. [взгляд прищур] [тебе]
+9. Qui fait ce bruit de hache à ton avis ? [взгляд вопрос] [тебе]
+10. Je suis déjà couvert de copeaux ! [взгляд удивление] [тебе]

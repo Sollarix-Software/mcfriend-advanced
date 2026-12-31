@@ -11,3 +11,5 @@
 8. Owner used these to enchant books.
 9. See? Lapis! I got it! [тебе]
 10. Not coal, not iron. It's blue!
+11. Will lapis turn my paws blue?
+12. I didn't know you could mine the sky!

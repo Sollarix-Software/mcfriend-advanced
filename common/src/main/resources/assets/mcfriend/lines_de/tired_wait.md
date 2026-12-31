@@ -16,3 +16,5 @@
 13. Ich sitz, ich warte. Hauptsache, nicht zu früh einnicken.
 14. Muss nur bis zur Dunkelheit durchhalten.
 15. Hey Himmel, werd ein bisschen dunkler. Bitte.
+16. Kissendienst bis Sonnenuntergang.
+17. Sonne, brauchst du noch lange?

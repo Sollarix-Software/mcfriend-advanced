@@ -16,3 +16,5 @@
 13. That's it, I learned! Let's dig together from now on! [тебе]
 14. Owner's pickaxe still got life in it! [тебе]
 15. Look what I've got! Now I'm digging too! [тебе]
+16. Now I know how to hold a pickaxe! [тебе]
+17. Leave the next rock to me, I've got it! [тебе]

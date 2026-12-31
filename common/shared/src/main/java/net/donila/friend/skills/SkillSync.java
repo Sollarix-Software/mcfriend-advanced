@@ -89,7 +89,8 @@ public final class SkillSync extends SkillPackets {
     }
 
     static void mineView(ServerPlayer player, boolean closed) {
-        if (!Companions.connected(player)) return;
+        if (!Companions.connected(player) || !net.donila.friend.entity.SharedAccess.skills(
+                player.serverLevel().getServer(), player.getUUID())) return;
         try (var scope = WorldSkills.activate(player)) {
             if (MineProgress.take(MineProgress.PICKAXE)) {
                 if (closed) MineProgress.inGame();
@@ -99,7 +100,9 @@ public final class SkillSync extends SkillPackets {
     }
 
     static boolean buyFor(ServerPlayer player, String branch, String skill) {
-        boolean bought = player.isAlive() && !player.isSpectator() && SkillPurchases.buy(branch, skill);
+        boolean bought = player.isAlive() && !player.isSpectator()
+            && net.donila.friend.entity.SharedAccess.skills(player.serverLevel().getServer(), player.getUUID())
+            && SkillPurchases.buy(branch, skill);
         if (!bought) PurchaseFeedback.rejected(player, branch, skill);
         if (LIVE_RECORD) HomeSkillNetwork.refresh(player);
         return bought;
@@ -119,7 +122,8 @@ public final class SkillSync extends SkillPackets {
                                Consumer<MinecraftServer> broadcast, Runnable restore) {
         if (!Companions.connected(player)) return;
         try (var scope = WorldSkills.activate(player)) {
-            boolean bought = HomeSkillView.request(branch, id, player.isAlive(), player.isSpectator());
+            boolean bought = net.donila.friend.entity.SharedAccess.skills(player.serverLevel().getServer(), player.getUUID())
+                && HomeSkillView.request(branch, id, player.isAlive(), player.isSpectator());
             if (!bought) PurchaseFeedback.rejected(player, HomeSkillView.rejectedBranch(branch, id), id);
             if (LIVE_RECORD) {
                 if (bought) broadcast.accept(player.serverLevel().getServer());
@@ -201,7 +205,7 @@ public final class SkillSync extends SkillPackets {
         if (current == null || current.connection != player.connection) return;
         boolean changed = false;
         try {
-            if (current == player) {
+            if (current == player && net.donila.friend.entity.SharedAccess.skills(server, id)) {
                 try (var scope = WorldSkills.activate(current)) {
                     changed = request.getAsBoolean();
                 }

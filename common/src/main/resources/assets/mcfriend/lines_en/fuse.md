@@ -9,3 +9,5 @@
 6. Are you crazy?! [тебе]
 7. Mom... I mean... RUN!
 8. WHY?! That's not even funny!
+9. THE FUSE IS LIT! [тебе]
+10. GET AWAY FROM THE TNT! [тебе]

@@ -16,3 +16,5 @@
 13. Giờ mình có cả cuốc dự phòng xịn rồi! Cái cũ cho cậu. [взгляд радость] [тебе]
 14. Lỡ cái của mình hỏng thì đã có cái của cậu. Cậu lấy cái dự phòng cũ nhé. [взгляд обычный] [тебе]
 15. Cảm ơn! Cái này mình để dành, cái cũ cho cậu. Cầm lấy này. [взгляд радость] [тебе]
+16. Cậu cầm cái cuốc thứ hai của mình, cái cậu cho chắc hơn. [взгляд радость] [тебе]
+17. Cầm cuốc dự phòng cũ đi, cái này mình để dành. [взгляд обычный] [тебе]

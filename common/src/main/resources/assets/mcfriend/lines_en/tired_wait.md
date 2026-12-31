@@ -16,3 +16,5 @@
 13. I'll sit, I'll wait. Main thing — don't nod off too early.
 14. Just gotta hold out for the dark.
 15. Hey sky, get a little darker. Please.
+16. On pillow duty till sunset.
+17. Sun, are you nearly done?

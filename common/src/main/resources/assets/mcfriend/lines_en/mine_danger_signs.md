@@ -16,3 +16,5 @@
 13. See the drips? Water up there. Don't dig up. [тебе] [вода сверху]
 14. Dripping... water above, gonna flood us. [тебе] [вода сверху]
 15. Water above this block. Easy does it. [тебе] [вода сверху]
+16. Step aside, gravel's about to fall! [тебе] [гравий]
+17. Those orange drops gave away the lava above us. [тебе] [лава сверху]

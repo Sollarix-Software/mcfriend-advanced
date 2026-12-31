@@ -16,3 +16,5 @@
 13. Valeu, mas é exagero. Toma. [взгляд прищур] [тебе]
 14. Duas já tá ótimo pra mim. Fica com ela, pode ser útil. [взгляд обычный] [тебе]
 15. Chega de picareta! Pega de volta. [взгляд радость] [тебе]
+16. A terceira ocupa o lugar do minério, toma. [взгляд обычный] [тебе]
+17. Duas pra mim, essa pra você, combinado? [взгляд вопрос] [тебе]

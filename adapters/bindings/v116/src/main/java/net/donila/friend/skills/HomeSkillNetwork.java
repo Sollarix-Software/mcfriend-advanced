@@ -26,7 +26,8 @@ public final class HomeSkillNetwork extends HomeSkillView {
         network.onServer(Shown.TYPE, (shown, context) -> context.execute(() -> {
             if (context.server().getPlayerManager().getPlayer(context.player().getUuid()) != context.player()) return;
             try (net.donila.friend.skills.WorldSkills.Scope scope = net.donila.friend.skills.WorldSkills.activate(context.player())) {
-                if (!context.player().isAlive() || context.player().isSpectator()) return;
+                if (!context.player().isAlive() || context.player().isSpectator()
+                        || !net.donila.friend.entity.SharedAccess.skills(context.server(), context.player().getUuid())) return;
                 acknowledge(shown.kind, shown.branch, shown.tier, shown.walls, shown.nodes);
             }
         }));
@@ -34,7 +35,8 @@ public final class HomeSkillNetwork extends HomeSkillView {
             try (net.donila.friend.skills.WorldSkills.Scope scope = net.donila.friend.skills.WorldSkills.activate(context.player())) {
                 ServerPlayerEntity player = context.player();
                 if (context.server().getPlayerManager().getPlayer(player.getUuid()) != player) return;
-                if (request(buy.branch, buy.node, player.isAlive(), player.isSpectator())) broadcast(context.server());
+                if (net.donila.friend.entity.SharedAccess.skills(context.server(), player.getUuid())
+                        && request(buy.branch, buy.node, player.isAlive(), player.isSpectator())) broadcast(context.server());
                 else {
                     String branch = rejectedBranch(buy.branch, buy.node);
                     PurchaseFeedback.rejected(player, branch, buy.node);

@@ -8,3 +8,5 @@
 5. Tem que ser do jeito antigo. [взгляд недовольный]
 6. Tudo bem. As patas são duras. [взгляд обычный]
 7. Só não espera que seja rápido. [взгляд недовольный]
+8. Hoje a pata faz de machado.
+9. Farpas, poupem as almofadinhas! [взгляд испуг]

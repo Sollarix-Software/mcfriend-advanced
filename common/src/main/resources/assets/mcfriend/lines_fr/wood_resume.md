@@ -10,3 +10,5 @@
 7. Reposé. Maintenant, on finit le boulot. [взгляд радость]
 8. Je me souviens du bois. [взгляд обычный]
 9. Bonjour ! On continue. [взгляд радость]
+10. Je reprends la hache ! [взгляд радость]
+11. Pattes reposées, je repars couper du bois. [взгляд обычный]

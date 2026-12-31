@@ -16,3 +16,5 @@
 13. Giờ mình là mèo có nghề rồi. Mình có {item}! [взгляд прищур]
 14. Ai là thợ rèn ở đây nào? Mình! Đây là {item}. [взгляд прищур]
 15. Xem mình làm gì từ sắt này! Là {item} đấy. [взгляд радость]
+16. Vừa ra lò từ bàn chế tạo — {item}! [взгляд радость]
+17. Mấy thỏi sắt hóa thành {item} rồi. [взгляд радость]

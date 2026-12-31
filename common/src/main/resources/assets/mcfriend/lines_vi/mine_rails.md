@@ -10,3 +10,5 @@
 7. Cưỡi chúng sẽ rất vui! [взгляд радость] [голос радость]
 8. Nơi đường ray kết thúc, đó có lẽ là nơi thú vị. [взгляд радость] [голос радость]
 9. Đâu đó ở đằng kia có lẽ là cuối mỏ. [взгляд обычный] [голос спокойно]
+10. Mình đi bộ dọc đường ray nhé? [тебе]
+11. Mình muốn phóng một chuyến trên đường ray này.

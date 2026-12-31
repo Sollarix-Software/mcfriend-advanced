@@ -16,3 +16,5 @@
 13. Je vais travailler au bosquet. [тебе] [роща есть]
 14. Je vais au bosquet. Je te manque ? Viens me voir. [взгляд радость] [тебе] [роща есть]
 15. Bon, j'ai assez de pousses. Je plante mon propre bosquet ! [взгляд радость] [тебе] [рощи нет]
+16. Je vais présenter les pousses à la terre. [тебе]
+17. Je vais étoffer mon bosquet. [взгляд радость] [тебе] [роща есть]

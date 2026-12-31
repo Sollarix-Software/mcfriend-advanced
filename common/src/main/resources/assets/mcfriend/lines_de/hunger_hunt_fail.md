@@ -12,3 +12,5 @@
 9. Verfehlt, falsche Pfoten. Was zu essen? [тебе]
 10. Die Jagd ist gescheitert. Lädst du mich ein? [тебе]
 11. Das war's, ich geb auf. Lass mich essen, bitte. [тебе]
+12. So viel gerannt und nichts zu essen, teilst du? [тебе]
+13. Ein Happen für einen glücklosen Jäger? [тебе]

@@ -13,3 +13,5 @@
 11. He's yours! He's yours! [взгляд испуг] [тебе]
 12. Sorry, I'm out! [взгляд испуг] [тебе]
 13. He's after me! Help! [взгляд испуг] [тебе]
+14. Sorry, I aimed further left! [взгляд испуг]
+15. My paw swung on its own! [взгляд удивление]

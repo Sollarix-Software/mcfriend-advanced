@@ -45,3 +45,5 @@
 43. Une maison à côté du portail. [пауза 1] [взгляд радость] L'adresse la plus cool du coin ! [разрушенный портал] [смотрит на вещи]
 44. Au cas où - le portail est juste là. [пауза 1] [взгляд обычный] Mais je suis très bien ici. [разрушенный портал] [смотрит на вещи]
 45. Toi, tu vas au portail, moi, je garde la maison. [взгляд вопрос] Marché conclu ? [разрушенный портал]
+46. Même les ronrons sont meilleurs ici ! [взгляд радость] [строит сам] [смотрит на вещи]
+47. On a toute une montagne pour toit ! [взгляд радость] [пещера]

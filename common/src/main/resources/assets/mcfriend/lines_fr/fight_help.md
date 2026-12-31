@@ -165,3 +165,5 @@
 163. Un ennemi ! HA ! [взгляд прищур] [уверенный]
 164. Un ennemi, recule, je m'en charge ! [взгляд прищур] [тебе] [уверенный]
 165. Un ennemi, je le chasse tout de suite ! [взгляд прищур] [тебе] [уверенный]
+166. Je couvre tes arrières ! [взгляд настороженный] [тебе] [нейтральный]
+167. Hé, les crocs, attrape-moi un peu ! [взгляд прищур] [уверенный]

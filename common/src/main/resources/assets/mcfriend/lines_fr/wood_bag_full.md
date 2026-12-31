@@ -7,3 +7,5 @@
 4. Nulle part où les mettre. Je te les rendrai plus tard. [взгляд обычный] [тебе]
 5. Pas de place. Libères-en un peu et je te les donne. [взгляд обычный] [тебе]
 6. Inventaire plein ? Je les garde un peu. [взгляд обычный] [тебе]
+7. Tu n’as plus de place, je garde les bûches. [тебе]
+8. Dis-moi quand tu auras de la place pour le bois. [тебе]

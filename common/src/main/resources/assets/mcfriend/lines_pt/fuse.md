@@ -9,3 +9,5 @@
 6. Você é doido?! [тебе]
 7. Mãe... quer dizer... CORRE!
 8. POR QUÊ?! Isso nem é engraçado!
+9. O PAVIO TÁ ACESO! [тебе]
+10. SAI DE PERTO DA TNT! [тебе]

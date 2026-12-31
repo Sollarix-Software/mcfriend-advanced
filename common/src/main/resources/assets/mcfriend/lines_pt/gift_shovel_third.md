@@ -16,3 +16,5 @@
 13. Eu não sou um depósito de pás. Pega de volta. [взгляд прищур] [тебе]
 14. Você me deu outra pá? Eu já tenho duas. Toma. [взгляд вопрос] [тебе]
 15. Chega de pá! Fica você com essa. [взгляд радость] [тебе]
+16. Três pás e só eu cavando! [взгляд прищур] [тебе]
+17. Cava com essa, eu já tenho duas. [взгляд обычный] [тебе]

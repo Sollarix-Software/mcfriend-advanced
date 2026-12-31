@@ -16,3 +16,5 @@
 13. larguei a caça por você. toma. [тебе]
 14. peguei um pouquinho. pega. [тебе]
 15. toma, segura. peguei o que deu. [тебе]
+16. Toma pra viagem, tô indo atrás de você. [тебе]
+17. Pega tudo e vamos lá! [взгляд радость] [тебе]

@@ -11,3 +11,5 @@
 98. Thanks! That's really nice of you. [взгляд радость] [тебе]
 99. I'll put it in my pocket. Keep it with me. [взгляд радость] [тебе]
 100. A daisy! My favorite flower. [взгляд радость] [тебе]
+101. Shall we ask the petals if it's fish for dinner? [взгляд радость] [тебе]
+102. That daisy has longer lashes than me! [взгляд удивление] [тебе]

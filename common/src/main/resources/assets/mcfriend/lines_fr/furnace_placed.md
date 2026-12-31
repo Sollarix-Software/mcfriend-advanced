@@ -16,3 +16,5 @@
 13. J'ai un four ! [взгляд радость] [тебе]
 14. Fini. Il gêne ? [взгляд вопрос] [тебе]
 15. Posé. Il rend bien là. [взгляд радость] [тебе]
+16. Voilà de quoi me réchauffer les pattes ! [взгляд радость] [тебе]
+17. Je l’ai posé bien droit ? [взгляд вопрос] [тебе]

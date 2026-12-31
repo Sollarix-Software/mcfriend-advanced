@@ -11,3 +11,5 @@
 8. Au, Wasser! Ich geh. [взгляд испуг]
 9. Unters Dach! Sofort! [взгляд испуг]
 10. Ich kann Regen nicht ausstehen. [взгляд недовольный]
+11. Ein Tropfen auf die Nase, ich pack ein! [взгляд недовольный]
+12. Soll der Wald trinken, ich geh ins Trockene. [взгляд обычный]

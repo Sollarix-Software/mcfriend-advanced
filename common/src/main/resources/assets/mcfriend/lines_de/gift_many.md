@@ -16,3 +16,5 @@
 13. Guck dir all die Werkzeuge an! Tausend Dank! [взгляд радость] [тебе]
 14. Wow, du lieferst echt! Danke! [взгляд радость] [тебе]
 15. Danke! Jetzt fühl ich mich wie ein echter Profi. [взгляд радость] [тебе]
+16. Hab ich heute Geburtstag? [взгляд вопрос] [тебе]
+17. Bei so vielen Geschenken hab ich mich verzählt! [взгляд удивление] [тебе]

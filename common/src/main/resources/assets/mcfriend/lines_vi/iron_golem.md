@@ -7,3 +7,5 @@
 6. Nếu mình ăn cả tấn cá, liệu mình có lớn đến thế không?
 7. Nhìn nó quan trọng thế nào kìa.
 8. Một người của tụi mình. Đại loại thế.
+9. Nắm đấm của nó to bằng mình luôn!
+10. Thế ai bảo vệ nó khỏi gỉ sét?

@@ -16,3 +16,5 @@
 13. Cậu đã nghĩ đến mình! Cảm ơn! [тебе]
 14. Cảm ơn! Chỉ cần đừng đi quá xa. [тебе]
 15. Mình sẽ nghỉ ngơi và quay lại làm việc. Cảm ơn! [тебе]
+16. Vừa cỡ tớ, cảm ơn nhé! [тебе]
+17. Cả đuôi cũng vừa! [тебе]

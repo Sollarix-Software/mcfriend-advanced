@@ -12,3 +12,5 @@
 9. Vì vậy, mệt mỏi ngay cả nước không làm mình sợ. Gần như.
 10. Để nó chảy. Mình không còn quan tâm nữa.
 11. Ướt… Nhưng giường là giường.
+12. Ngủ dậy chắc khô.
+13. Mệt chẳng rũ nổi nước mưa, tớ đi ngủ đây.

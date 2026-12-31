@@ -10,3 +10,5 @@
 7. Water's freezing
 8. wet...
 9. i didn't deserve this
+10. Stand back, I’m shaking off! [тебе]
+11. My coat weighs a bucket.

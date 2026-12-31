@@ -9,3 +9,5 @@
 6. Được rồi, cứ để nó lớn lên. [взгляд обычный]
 7. Mình sẽ không. Mình sẽ nhìn xa hơn. [взгляд обычный]
 8. Chắc là mình sẽ không đụng vào nó. [взгляд обычный]
+9. Vậy cứ để cây lớn tiếp. [взгляд обычный]
+10. Tớ sẽ tránh cây cậu trồng. [тебе]

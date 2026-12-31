@@ -11,3 +11,5 @@
 8. Un cadre au-dessus de la lave... j'aime pas du tout. [взгляд настороженный] [голос спокойно]
 9. Ce cadre me donne la chair de poule. [взгляд настороженный] [голос спокойно]
 10. Pourquoi quelqu'un aurait besoin d'un cadre au fond de la terre ?
+11. Pourquoi tant d’yeux pour un cadre ?
+12. La lave sous le cadre, c’est aussi pour le portail ?

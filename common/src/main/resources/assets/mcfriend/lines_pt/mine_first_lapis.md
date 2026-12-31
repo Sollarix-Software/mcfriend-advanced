@@ -11,3 +11,5 @@
 8. A dona usava isso pra encantar livros.
 9. Viu? Lápis-lazúli! Eu peguei! [тебе]
 10. Não é carvão, não é ferro. É azul!
+11. Lápis-lazúli deixa as patas azuis?
+12. Não sabia que dava pra minerar o céu!

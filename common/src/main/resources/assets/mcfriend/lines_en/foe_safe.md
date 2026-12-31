@@ -10,3 +10,5 @@
 8. Told you we'd handle it! [взгляд не испугался] [тебе]
 9. Silence. Good. [взгляд радость]
 10. Legs are still shaking. [взгляд испуг]
+11. All my whiskers are still here! [взгляд радость]
+12. I’d already said goodbye to dinner. [взгляд испуг]

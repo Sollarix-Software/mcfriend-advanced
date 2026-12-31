@@ -9,3 +9,5 @@
 6. T'aurais pu attendre, tu sais. Voilà les bûches. [взгляд обида] [тебе]
 7. Tu vas me perdre comme ça. Tiens, prends le bois. [взгляд недовольный] [тебе]
 8. La prochaine fois, attends-moi. Voilà tes bûches. [взгляд недовольный] [тебе]
+9. C’est dur de te courir après chargé de bûches ! [взгляд недовольный] [тебе]
+10. À peine l’arbre tombé, tu avais disparu. [взгляд обида] [тебе]

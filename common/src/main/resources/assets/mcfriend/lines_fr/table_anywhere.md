@@ -16,3 +16,5 @@
 13. Bon, mais me crie pas dessus après. [взгляд прищур] [тебе]
 14. Je le mets chez moi, il te dérangera pas. [взгляд обычный] [тебе]
 15. Génial, mon petit recoin. [взгляд радость] [тебе]
+16. Alors je choisis mon petit coin. [тебе]
+17. Je choisis l’endroit au flair ! [тебе] [взгляд радость]

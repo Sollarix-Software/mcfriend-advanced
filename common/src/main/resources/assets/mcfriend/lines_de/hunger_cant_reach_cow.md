@@ -24,3 +24,5 @@
 21. Der Zaun ist im Weg. Mann. [за преградой]
 22. Ich müsste drumherum, aber es geht nirgends lang. [за преградой]
 23. Kuh, ich seh dich, aber komm nicht ran. [за преградой]
+24. Ich hör ein Muh und komm nicht durch. [за преградой]
+25. Spielst du da oben Bergziege, Kuh? [выше]

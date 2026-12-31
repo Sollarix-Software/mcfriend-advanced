@@ -20,3 +20,5 @@
 17. Rõ, thưa thuyền trưởng!
 18. Đi cùng nhau vui hơn. Đi thôi.
 19. Mình đến đây. Gặp nước thì cho mình xin kiếu.
+20. Mình theo đuôi đây!
+21. Cậu bước một bước, mình bước hai.

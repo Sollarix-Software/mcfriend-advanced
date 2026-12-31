@@ -16,3 +16,5 @@
 13. Tốt, chỉ cần đừng phàn nàn sau. [взгляд прищур] [тебе]
 14. Mình sẽ đặt nó ở chỗ mình, không làm phiền cậu. [взгляд обычный] [тебе]
 15. Ngọt ngào, góc nhỏ của mình. [взгляд радость] [тебе]
+16. Vậy mình đặt ngay tầm chân nhé. [взгляд радость] [тебе]
+17. Mình sẽ chọn chỗ ấm một chút. [взгляд прищур] [тебе]

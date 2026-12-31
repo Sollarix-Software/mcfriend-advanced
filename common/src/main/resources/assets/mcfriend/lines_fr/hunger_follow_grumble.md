@@ -16,3 +16,5 @@
 13. Je veux manger. [тебе]
 14. On oublie pas le déjeuner, hein ? [тебе] [взгляд вопрос] [голос вопрос]
 15. Soupir... [тебе]
+16. On aurait pas dépassé le déjeuner ? [тебе] [взгляд вопрос] [голос вопрос]
+17. Le ventre vide, même ma queue pèse lourd. [тебе]

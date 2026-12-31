@@ -8,3 +8,5 @@
 6. Help! He's camping me! [взгляд испуг] [тебе]
 7. I'll wait until he leaves. [взгляд настороженный]
 8. Ha! You can't get up here! [взгляд не испугался]
+9. Better tuck my tail up… [взгляд испуг]
+10. Go on, walk in circles! [взгляд не испугался]

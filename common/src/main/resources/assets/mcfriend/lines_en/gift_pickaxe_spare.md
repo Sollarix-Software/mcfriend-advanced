@@ -16,3 +16,5 @@
 13. Second pickaxe is right on time. Thanks! [взгляд радость] [тебе]
 14. You gave me another pickaxe? Thanks, taking it as a spare. [взгляд вопрос] [тебе]
 15. Thanks! One for work, one for the bench. [взгляд обычный] [тебе]
+16. Now I won’t get stuck underground without a pick! [взгляд радость] [тебе]
+17. One for the way down, one for the way back. [взгляд обычный] [тебе]

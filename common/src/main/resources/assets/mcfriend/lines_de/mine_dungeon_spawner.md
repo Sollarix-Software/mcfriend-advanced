@@ -13,3 +13,5 @@
 10. Pass auf, Spinnen-Spawner! [тебе] [паук]
 11. Da kriechen Spinnen raus! [тебе] [паук]
 12. Spinnen-Spawner, ich hasse diese Viecher... [паук] [взгляд страх]
+13. Im Käfig dreht sich ein winziger Zombie! [тебе] [зомби]
+14. Der Käfig spuckt Spinnen aus! [тебе] [паук]

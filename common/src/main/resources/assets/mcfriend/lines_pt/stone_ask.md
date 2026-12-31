@@ -16,3 +16,5 @@
 13. Me joga um pedregulho? Depois eu retribuo. [взгляд обычный] [тебе]
 14. Uma pedra ia bem. Você tem? [взгляд обычный] [тебе]
 15. Divide um pouco de pedra? Só preciso de um pouquinho. [взгляд обычный] [тебе]
+16. Sobrou pedregulho para as ferramentas? [тебе] [взгляд вопрос]
+17. O bolso de pedregulho está vazio. [тебе]

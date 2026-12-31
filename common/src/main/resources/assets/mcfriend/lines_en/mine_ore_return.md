@@ -16,3 +16,5 @@
 13. Hold the loot. [тебе]
 14. You dug so fast you missed half of it. Here. [тебе] [взгляд прищур]
 15. It's all yours. I don't need other people's stuff. [тебе]
+16. I picked up the ore you missed, here. [тебе]
+17. I nearly took your haul home. [тебе]

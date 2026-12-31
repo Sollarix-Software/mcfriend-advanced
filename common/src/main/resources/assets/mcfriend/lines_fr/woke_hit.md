@@ -52,3 +52,5 @@
 48. Aïe... je me sens déjà assez mal sans toi... [в обмороке]
 49. Aïe... je suis pas encore reposé... [в обмороке]
 50. Aïe... t'as bien choisi ton moment... [в обмороке]
+51. On peut aussi me réveiller en parlant ! [бодрый] [взгляд злость]
+52. J’ai déjà mal partout… [без сил] [взгляд грусть]

@@ -10,3 +10,5 @@
 6. Elle crie si fort que mes oreilles se bouchent.
 7. Elle fourre son nez partout où il faut pas.
 8. Elle a du lait, paraît-il. Mais laisse tomber...
+9. En voilà une qui grimpe sans échelle.
+10. Laisse-la passer, moi je me suis déjà poussé.

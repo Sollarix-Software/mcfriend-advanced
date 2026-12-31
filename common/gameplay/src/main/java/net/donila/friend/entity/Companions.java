@@ -24,11 +24,15 @@ public final class Companions extends CompanionStorage {
     }
 
     public static void register() {
+        net.donila.friend.task.Pastimes.register();
         Platform.get().events().worldLoad((server, level) -> {
             if (CompanionWorld.overworld(level)) Companions.of(level);
         });
         Platform.get().events().entityLoad((entity, level) -> {
             if (entity instanceof BoryaEntity) onLoad(Companions.of(level.getServer()), (BoryaEntity)entity);
+        });
+        Platform.get().events().playerDisconnect((player, server) -> {
+            if (!personal(server)) CompanionWorld.visitShared(server, who -> who.tasks().queue.disconnected(CompanionWorld.id(player)));
         });
         Platform.get().events().serverTickEnd(server -> {
             if (!CompanionWorld.oncePerSecond(server) || !Companions.personal(server)) return;
@@ -43,7 +47,10 @@ public final class Companions extends CompanionStorage {
 
     private static void onLoad(Companions data, BoryaEntity borya) {
         CompanionRegistry registry = data.registry;
-        if (!registry.personal()) return;
+        if (!registry.personal()) {
+            SharedAccess.loaded(data, borya);
+            return;
+        }
         UUID owner = borya.ownerId().orElse(null);
         UUID id = CompanionWorld.id(borya);
         if (owner == null) {

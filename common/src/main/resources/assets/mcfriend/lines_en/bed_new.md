@@ -21,3 +21,5 @@
 18. Nice spot. Gonna sleep here. [сам]
 19. Thanks for the bed. I noticed. [тебе] [сам]
 20. Now I got a place to sleep. [сам]
+21. Here’s where I'll stretch my paws! [колесом]
+22. I'll mark this bed with fur. [сам]

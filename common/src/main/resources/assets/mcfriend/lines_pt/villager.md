@@ -7,3 +7,5 @@
 6. [взгляд прищур] Acha que eu vou comprar esse graveto por 3 esmeraldas? Não sou doido! Baixa pra duas!
 7. [взгляд прищур] Você é meio suspeito. [взгляд удивление] mas eu gosto!
 8. [взгляд прищур] Tipos importantes andando por aí. Tipos de papelada.
+9. Hum? Cumprimentei bem? [взгляд вопрос]
+10. Há desconto se eu ronronar?

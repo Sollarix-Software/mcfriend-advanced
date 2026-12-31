@@ -7,3 +7,5 @@
 6. Vậy hắn ở đâu? Chủ nhà đâu? [без торговца]
 7. Làm lạc đà không bướu chắc khó lắm. Phải nhổ vào mặt mọi người.
 8. Thử khạc nhổ đi, và mình sẽ cho cậu một trận vào đầu! [взгляд прищур] [голос ворчит]
+9. Lạc đà ơi, họ trả công bằng cỏ khô à?
+10. Đoàn lạc đà có chăn đẹp quá.

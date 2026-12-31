@@ -16,3 +16,5 @@
 13. I don't want holes under the windows. Digging farther away. [тебе]
 14. The house is close. Fine, I'll find a better spot. [тебе]
 15. I'll dig farther away so I don't mess up the house. [тебе]
+16. Last thing we need is a hole under our house. [тебе]
+17. It's a longer walk for dirt now. [тебе]

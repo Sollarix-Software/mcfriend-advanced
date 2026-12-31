@@ -14,3 +14,5 @@
 11. Quente! Tá esquentando! [взгляд прищур] [тебе]
 12. Me escondi bem, né? [взгляд прищур] [тебе]
 13. Chega mais perto, que eu saio! [взгляд радость] [тебе]
+14. Tá ouvindo meu miado aqui embaixo? [взгляд вопрос] [тебе]
+15. Tem um gato esperando debaixo da terra! [взгляд радость] [тебе]

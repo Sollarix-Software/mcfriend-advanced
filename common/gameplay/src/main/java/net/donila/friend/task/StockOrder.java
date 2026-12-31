@@ -21,7 +21,7 @@ abstract class StockOrder<E> implements Task {
     abstract boolean removed(E entity);
 
     final void options(List<WheelShow.Answer> answers, BoryaEntity who, StorageVisit.Stop stop) {
-        if (selected != null || !who.allowsControl(stop.player)
+        if (selected != null || !net.donila.friend.entity.SharedAccess.manager(who, stop.id()) || who.tasks().queue.busy(who)
                 || (!StorageVisit.supported(stop.level(), stop.pos) && !StorageVisit.vanilla(stop.level(), stop.pos))
                 || !HomeStorage.allowed(stop.level(), stop.pos, who.home().home())) return;
         answers.add(new WheelShow.Answer("stock_food", "Взять еду", true, "", FOLDER));
@@ -43,6 +43,8 @@ abstract class StockOrder<E> implements Task {
         job = id;
         return true;
     }
+
+    public UUID requester() { return selected == null ? null : owner; }
 
     @Override public String name() { return "идёт на склад"; }
     @Override public int rank() { return 13; }
@@ -66,7 +68,7 @@ abstract class StockOrder<E> implements Task {
     @Override public void tick(BoryaEntity who) {
         if (selected == null || HouseholdAccess.world(who) == null) return;
         StorageVisit.Stop stop = claims(who) ? locate(who) : null;
-        if (stop == null || !stop.player.isAlive() || stop.player.isSpectator() || !who.allowsControl(stop.player)
+        if (stop == null || !stop.player.isAlive() || stop.player.isSpectator() || !net.donila.friend.entity.SharedAccess.manager(who, stop.id())
                 || who.home().home() == null || !owner.equals(who.home().home().whose())
                 || !HomeStorage.allowed(HouseholdAccess.world(who), stop.pos, who.home().home())
                 || selected != HouseholdAccess.world(who).getBlockEntity(stop.pos)) {

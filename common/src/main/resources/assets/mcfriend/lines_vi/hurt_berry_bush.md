@@ -9,3 +9,5 @@
 6. Ái ái! Bụi cây tấn công mình!
 7. Được rồi, đó là xúc phạm. Một bụi cây cào mình.
 8. Gai! Biết thế đi vòng. [тебе]
+9. Mình hái quả, bụi cây lại tóm mình!
+10. Gai đâm vào kẽ chân rồi!

@@ -9,3 +9,5 @@
 6. Lông của mình dựng đứng lên… Suỵt. [тебе]
 7. Hãy đi vòng qua chỗ này, yên tĩnh và dễ chịu. [тебе]
 8. Không biết nó là gì, nhưng im lặng là vàng. [тебе]
+9. Đừng giẫm lên, nó có thể hét đấy. [тебе]
+10. Nhón chân nhé, mình còn nhấc cả đuôi lên. [тебе]

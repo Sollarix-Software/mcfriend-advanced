@@ -16,3 +16,5 @@
 13. Can't find dirt here. Got any? [тебе]
 14. Need dirt, just a little. Nowhere to dig. [тебе]
 15. Toss me some dirt? I can't dig any myself. [тебе]
+16. Any spare dirt in your pockets? [тебе]
+17. Lend me a couple of blocks for steps? [тебе]

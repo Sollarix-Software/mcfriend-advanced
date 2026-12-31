@@ -16,3 +16,5 @@
 13. Tu vois les gouttes ? Il y a de l'eau là-haut. Creuse pas vers le haut. [тебе] [вода сверху]
 14. Ça goutte... de l'eau au-dessus, on va être inondés. [тебе] [вода сверху]
 15. De l'eau au-dessus de ce bloc. Doucement. [тебе] [вода сверху]
+16. Écarte-toi, le gravier va tomber ! [тебе] [гравий]
+17. Les gouttes orange trahissent la lave au-dessus. [тебе] [лава сверху]

@@ -7,3 +7,5 @@
 4. Acordei. E isso é pra você. [взгляд радость] [тебе]
 5. Tirei um cochilo, mas não te esqueci. Pega. [взгляд радость] [тебе]
 6. Toma o que eu cortei antes de dormir. [взгляд обычный] [тебе]
+7. Sua madeira, passei a noite contando em sonho. [взгляд радость] [тебе]
+8. Descansei e trouxe, pode pegar. [взгляд обычный] [тебе]

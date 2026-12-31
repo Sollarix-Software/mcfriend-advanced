@@ -16,3 +16,5 @@
 13. Creusons ! Je la prends en réserve. Merci ! [взгляд радость] [тебе]
 14. Merci ! Quand la mienne cassera, je prendrai la tienne. [взгляд обычный] [тебе]
 15. Avec une pelle de secours, aucun trou me fait peur. Merci ! [взгляд радость] [тебе]
+16. Je la garde pour le sable. [взгляд обычный] [тебе]
+17. Je peux creuser deux trous de suite ! [взгляд радость] [тебе]

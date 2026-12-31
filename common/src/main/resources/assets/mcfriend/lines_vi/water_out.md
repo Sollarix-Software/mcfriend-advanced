@@ -10,3 +10,5 @@
 7. Nước đang đóng băng.
 8. Ướt…
 9. Mình không xứng đáng với chuyện này.
+10. Lùi ra, tớ sắp rũ nước đây! [тебе]
+11. Bộ lông nặng bằng cả xô nước.

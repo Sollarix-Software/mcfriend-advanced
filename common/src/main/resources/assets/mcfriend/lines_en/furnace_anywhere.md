@@ -16,3 +16,5 @@
 13. Fine, just don't complain later. [взгляд прищур] [тебе]
 14. I'll put it at mine, won't bother you. [взгляд обычный] [тебе]
 15. Sweet, my little nook. [взгляд радость] [тебе]
+16. Then I’ll keep it within paw’s reach. [взгляд радость] [тебе]
+17. I’ll pick a cozy spot. [взгляд прищур] [тебе]

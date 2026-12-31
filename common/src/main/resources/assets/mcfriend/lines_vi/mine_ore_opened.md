@@ -14,3 +14,5 @@
 11. Kim cương! Cậu tìm thấy kim cương rồi! [тебе] [алмаз] [взгляд удивление]
 12. Gì thế, kim cương à? Đúng là kim cương rồi! [тебе] [алмаз] [взгляд удивление]
 13. Ngọc lục bảo! Có nó thì cậu muốn đổi gì với dân làng cũng được. [тебе] [изумруд]
+14. Nhìn kìa, vàng nấp sau đá! [тебе] [золото]
+15. Cậu thấy than rồi, làm đuốc thôi! [тебе] [уголь]

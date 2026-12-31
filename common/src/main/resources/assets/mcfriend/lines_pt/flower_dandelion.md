@@ -11,3 +11,5 @@
 8. Vou guardar no bolso. Com cuidado. [взгляд обычный] [голос спокойно] [тебе]
 9. Amarelo! Minha cor favorita... hoje. [взгляд радость] [тебе]
 10. Agora eu tenho uma flor. Coisa séria. [взгляд прищур] [голос спокойно] [тебе] [первый такой]
+11. Quando ficar branco, vamos competir no sopro. [взгляд радость] [тебе]
+12. Meu nariz ficou amarelo? [взгляд прищур] [тебе]

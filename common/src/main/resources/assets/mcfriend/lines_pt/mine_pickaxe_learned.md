@@ -16,3 +16,5 @@
 13. Pronto, aprendi! Agora a gente cava junto! [тебе]
 14. A picareta da dona ainda tem lenha pra queimar! [тебе]
 15. Olha o que eu tenho! Agora eu também cavo! [тебе]
+16. Aprendi a segurar a picareta! [тебе]
+17. A próxima pedra é minha, já aprendi! [тебе]

@@ -17,3 +17,5 @@
 14. Schaf hinterm Zaun. Unfair. [за преградой]
 15. Ich seh dich, Wollknäuel. Komm nur nicht ran. [за преградой]
 16. Der Zaun ist im Weg. Mann. [за преградой]
+17. Hammelfleisch auf Wolkenhöhe! [выше]
+18. Von da drüben lässt sich’s leicht blöken. [взгляд прищур] [голос спокойно]

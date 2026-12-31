@@ -12,3 +12,5 @@
 8. Nächstes Mal krieg ich dich.
 9. Aha. Da bist du ja. Ich bin immer noch sauer auf dich.
 10. Gekniffen und abgehauen. Gemerkt.
+11. Halb schlafend bin ich langsamer.
+12. Nächstes Mal weck ich dich!

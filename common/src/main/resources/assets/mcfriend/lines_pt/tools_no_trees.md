@@ -16,3 +16,5 @@
 13. Uns troncos iam bem. Nem que sejam poucos. [взгляд грусть] [тебе]
 14. Você tem troncos sobrando? [взгляд вопрос] [тебе]
 15. Ajuda aí, zero árvores aqui. [взгляд грусть] [тебе]
+16. Há algum tronco de sobra? [тебе] [взгляд вопрос]
+17. Nem um cepo, tens madeira? [тебе] [взгляд вопрос]

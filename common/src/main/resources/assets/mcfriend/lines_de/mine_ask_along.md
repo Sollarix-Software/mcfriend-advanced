@@ -14,3 +14,5 @@
 11. Ich will auch mit dir in die Mine. Darf ich? [тебе]
 12. Du hast doch nichts dagegen, wenn ich mit in die Mine komme, oder? [тебе] [взгляд радость]
 13. Nimmst du mich mit in die Mine? So tief war ich noch nie. [тебе] [взгляд удивление]
+14. Darf ich deinen Fackeln folgen? [тебе]
+15. Ist in der Mine noch Platz für einen Kater? [тебе]

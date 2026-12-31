@@ -47,6 +47,7 @@ skills/FriendshipStacks	skills/StoredItems	-	Кодирование предме
 skills/SkillPackets	skills/SkillSnapshot	-	Файловый NBT и префикс подтверждения у снимка
 task/CombatItems	task/Fight	armorSlot(EquipmentSlot) ==; bane(Entity) && == instanceof; smite(Entity) && == instanceof	Тип цели через MobType, слот брони и вызов ProjectileUtil
 task/EncounterProgress	task/FogRetreat	-	Старый тип достижения
+task/FishingTable	task/PlayBindings	-	Старые методы зачарований, имени предмета и менеджера таблиц добычи
 task/Meal	task/Eat	bowlFood(ItemStack) instanceof*2 ||; remainder(ItemStack) ?:	Типы супа и остаток предмета до компонентов еды
 task/RecipeInputs	task/OrderPlanner,task/PlankRecipe	grid(int,int,List<ItemStack>) < for	Плоский Recipe без holder, сборка результата и предварительное заполнение сетки
 task/RepairState	task/HomeRepair	-	Реестр для чтения сохранённого состояния блока

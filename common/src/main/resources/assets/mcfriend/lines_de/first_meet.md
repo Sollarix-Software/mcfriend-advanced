@@ -6,3 +6,5 @@
 3. Hey! Ich bin Borja. Ich mag dich jetzt schon. [тебе]
 4. Hey! Ich bin Borja. Eine Katze. So halb. [тебе]
 5. Hey! Ich bin Borja. Ja, ich bin eine Katze. Frag mich nicht, was für eine. [тебе]
+6. Ich bin Borja, wollen wir die Nasen aneinanderstupsen? [тебе]
+7. Hallo, ich bin Borja, wie heißt du? [тебе]

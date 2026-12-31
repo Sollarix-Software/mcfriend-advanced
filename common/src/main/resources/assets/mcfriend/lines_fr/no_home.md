@@ -13,3 +13,5 @@
 10. Je me roulerais bien en boule. S'il y avait un endroit pour.
 11. Il nous faut une maison. Surtout à moi.
 12. Sans maison, la nuit est longue.
+13. Je veux bâiller sous mon propre toit.
+14. Si on avait un coin où se rouler en boule.

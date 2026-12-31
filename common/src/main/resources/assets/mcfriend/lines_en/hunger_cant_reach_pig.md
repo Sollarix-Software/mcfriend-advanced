@@ -17,3 +17,5 @@
 14. Pig behind a fence. Not fair. [за преградой]
 15. I see you, porky. Just can't reach. [за преградой]
 16. Fence in the way. Ugh. [за преградой]
+17. All I can see is a snout. [за преградой]
+18. Can’t fish pork out of that hole. [ниже]

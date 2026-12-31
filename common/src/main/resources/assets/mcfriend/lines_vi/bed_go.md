@@ -21,3 +21,5 @@
 18. Ngủ đi, ngủ đi.
 19. Một ngày nữa xong. Đi ngủ đi.
 20. Đi ngủ sớm… Sao cũng được.
+21. Gối đang gọi mình kìa.
+22. Mình đi câu cá trong mơ đây.

@@ -15,3 +15,5 @@
 13. A casa é perto! Valeu por andar comigo. [тебе]
 14. Daqui eu me viro, valeu! Você é dos bons. [тебе]
 15. Valeu! Daqui não dá medo. [тебе]
+16. Conheço esse caminho, vou correr o resto! [тебе]
+17. Valeu, daqui minhas patas vão sozinhas pra casa. [тебе]

@@ -16,3 +16,5 @@
 13. Ich brauch auch Eisen. Hab's für mich behalten. [взгляд обычный] [тебе]
 14. Mein Eisen hab ich behalten. Daraus wird Ausrüstung. [взгляд обычный] [тебе]
 15. Das Eisen bleibt bei mir. Ich brauch's. [взгляд обычный] [тебе]
+16. Das Eisen hab ich schon meiner Spitzhacke versprochen. [взгляд обычный] [тебе]
+17. Ohne das Eisen steh ich mit leeren Pfoten da. [взгляд обычный] [тебе]

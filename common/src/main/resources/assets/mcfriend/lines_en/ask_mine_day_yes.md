@@ -16,3 +16,5 @@
 13. I’m ready! Where’s the mine around here? [тебе]
 14. Yay! Today we’ve got a mine! [тебе]
 15. What a day! Off to the mine! [тебе]
+16. I call dibs on the first vein! [тебе]
+17. Into the mine together, like real miners! [тебе]

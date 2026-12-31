@@ -10,3 +10,5 @@
 6. Schreit so laut, dass mir die Ohren knacken.
 7. Steckt ihre Nase, wo sie nicht hingehört.
 8. Gibt anscheinend Milch. Aber egal jetzt...
+9. Die kommt ohne Leiter auf den Berg.
+10. Mach ihr Platz, ich hab’s schon getan.

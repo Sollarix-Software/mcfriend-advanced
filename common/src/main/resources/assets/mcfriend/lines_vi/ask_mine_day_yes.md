@@ -16,3 +16,5 @@
 13. Mình sẵn sàng rồi! Mỏ ở đâu nhỉ? [тебе]
 14. Hoan hô! Hôm nay được đi khai mỏ! [тебе]
 15. Hôm nay tuyệt quá! Xuống mỏ thôi! [тебе]
+16. Mạch quặng đầu tiên để mình đào nhé! [тебе]
+17. Cùng xuống mỏ như thợ mỏ thực thụ nào! [тебе]

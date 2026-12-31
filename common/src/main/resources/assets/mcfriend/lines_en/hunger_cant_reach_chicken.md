@@ -17,3 +17,5 @@
 14. Chicken behind the fence. Not fair. [за преградой]
 15. I see you, feather-brain. Just can't reach you. [за преградой]
 16. Fence is in the way. Ugh. [за преградой]
+17. How do I get up there without wings, chicken? [выше]
+18. So that’s where lunch rolled down to. [ниже]

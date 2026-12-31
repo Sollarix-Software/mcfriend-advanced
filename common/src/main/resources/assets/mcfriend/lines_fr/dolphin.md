@@ -8,3 +8,5 @@
 6. Qu'il est rigolo !
 7. Ne lui donne pas de poisson ! Donne-le-moi !
 8. Il s'amuse.
+9. Dauphin, qui t’a appris à plonger comme ça ?
+10. Des éclaboussures jusque sur mes moustaches !

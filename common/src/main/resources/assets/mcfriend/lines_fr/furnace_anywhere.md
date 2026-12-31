@@ -16,3 +16,5 @@
 13. Bon, mais viens pas te plaindre après. [взгляд прищур] [тебе]
 14. Je le mets chez moi, il te gênera pas. [взгляд обычный] [тебе]
 15. Super, mon petit recoin. [взгляд радость] [тебе]
+16. Alors je le garde à portée de patte. [взгляд радость] [тебе]
+17. Je vais choisir un coin douillet. [взгляд прищур] [тебе]

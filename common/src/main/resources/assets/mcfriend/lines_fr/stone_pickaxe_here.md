@@ -16,3 +16,5 @@
 13. T'inquiète, j'ai tout sur moi. [взгляд прищур]
 14. Je fais une pioche et je m'y remets tout de suite. [взгляд радость]
 15. L'établi est toujours sur moi. Une seconde ! [взгляд прищур]
+16. Je fabrique une pioche sur place.
+17. Pauvre pioche, j’en refais une.

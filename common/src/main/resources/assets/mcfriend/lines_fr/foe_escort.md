@@ -10,3 +10,5 @@
 8. Tout seul la nuit, j'y arrive pas. Tu me raccompagnes ? [взгляд грусть] [тебе]
 9. Youpi, t'es là ! Tu me raccompagnes à la maison ? [взгляд радость] [тебе]
 10. J'ai peur. Tu veux bien me raccompagner ? [взгляд грусть] [тебе]
+11. Je peux marcher à tes pieds jusqu’à la maison ? [взгляд вопрос] [тебе]
+12. Reste avec moi au moins jusqu’à la porte. [взгляд грусть] [тебе]

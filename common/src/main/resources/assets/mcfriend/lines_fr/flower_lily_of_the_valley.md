@@ -11,3 +11,5 @@
 118. Ça sent divinement bon ! [взгляд радость] [тебе]
 119. Ça me plaît vraiment ! Merci ! [взгляд радость] [тебе]
 120. Merci ! Je vais le renifler tout le chemin du retour. [взгляд радость] [тебе]
+121. Tant de clochettes et pas un son ! [взгляд удивление] [тебе]
+122. Le muguet sent la forêt après l’averse. [взгляд радость] [тебе]

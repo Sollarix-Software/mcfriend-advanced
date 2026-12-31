@@ -16,3 +16,5 @@
 13. Show me, I'll place it. [взгляд обычный] [тебе]
 14. Fine, you're the boss. [взгляд радость] [тебе]
 15. Go on, surprise me. [взгляд прищур] [тебе]
+16. Lead on, I’ve got the table. [тебе]
+17. Point a paw where it goes. [тебе]

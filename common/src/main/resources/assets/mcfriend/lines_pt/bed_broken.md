@@ -10,3 +10,5 @@
 6. E agora eu durmo onde? Cadê a cama?
 7. Muito engraçado. Devolve.
 8. A cama sumiu... Isso é um sinal. Dos ruins.
+9. Não sobrou nem o travesseiro…
+10. E agora vou me enroscar onde?

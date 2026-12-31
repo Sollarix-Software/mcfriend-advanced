@@ -15,3 +15,5 @@
 13. Une autre fois ! [взгляд испуг]
 14. Match nul ! Match nul ! [взгляд испуг]
 15. C'était une mauvaise idée ! [взгляд испуг]
+16. Ma patte lâche, je file ! [взгляд испуг] [ранен]
+17. Mais vous sortez d’où, tous autant que vous êtes ? [взгляд недовольный] [ещё]

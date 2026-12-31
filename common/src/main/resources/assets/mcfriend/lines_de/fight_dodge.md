@@ -10,3 +10,5 @@
 8. Puh, das war knapp. [взгляд удивление]
 9. Versuch's noch mal! [взгляд прищур]
 10. Gerade noch ausgewichen! [взгляд испуг]
+11. Ich bin schon neben dir! [взгляд прищур]
+12. Mitten durch die Schnurrhaare! [взгляд удивление]

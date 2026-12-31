@@ -8,3 +8,5 @@
 6. Kann man das Ding überhaupt melken?
 7. Die ist ganz rot.
 8. Muuuuh-Pilz! HEH-HEH! Hab ich mir selbst ausgedacht. [тебе]
+9. Die Pilzwiese geht spazieren!
+10. Gibt die Milch oder Suppe?

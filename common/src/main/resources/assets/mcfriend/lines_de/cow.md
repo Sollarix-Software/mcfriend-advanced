@@ -7,3 +7,5 @@
 6. Was machst du hier so ganz allein? [нет других]
 7. Kuh! Ich mag Kühe.
 8. Spannend! Kann man sich mit einer Kuh überhaupt anfreunden? Aber dann könnte man sie nicht essen. Mist.
+9. Hat jede Kuh ihr eigenes Fleckenmuster?
+10. Für einen Becher Milch kraul ich dir das Ohr.

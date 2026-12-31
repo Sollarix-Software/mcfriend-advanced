@@ -14,3 +14,5 @@
 11. Moment, das Eisen ist noch nicht geschmolzen! Gib den Brennstoff zurück. [взгляд недовольный] [тебе]
 12. Nicht cool. Ich hab nichts zum Verbrennen! [взгляд недовольный] [тебе]
 13. Hey-hey-hey, und das Feuer? Gib den Brennstoff zurück! [взгляд недовольный] [тебе]
+14. Leg’s zurück, sonst geht der Ofen aus! [взгляд недовольный] [тебе]
+15. Das war mein letzter Brennstoff! [взгляд недовольный] [тебе]

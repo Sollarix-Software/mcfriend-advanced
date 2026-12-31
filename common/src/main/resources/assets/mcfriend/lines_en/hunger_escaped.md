@@ -16,3 +16,5 @@
 13. Missed it.
 14. Well, damn.
 15. Fine, your loss.
+16. Dinner’s getting fast these days.
+17. Missed by a paw!

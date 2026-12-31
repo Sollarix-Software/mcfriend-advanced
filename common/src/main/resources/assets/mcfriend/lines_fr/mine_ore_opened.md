@@ -14,3 +14,5 @@
 11. Des diamants ! T'as trouvé des diamants ! [тебе] [алмаз] [взгляд удивление]
 12. C'est... un diamant ? C'est un diamant ! [тебе] [алмаз] [взгляд удивление]
 13. Une émeraude ! Les villageois vendraient leur grand-mère pour ça. [тебе] [изумруд]
+14. Regarde, de l’or se cachait derrière la pierre ! [тебе] [золото]
+15. Tu as trouvé du charbon, à nous les torches ! [тебе] [уголь]

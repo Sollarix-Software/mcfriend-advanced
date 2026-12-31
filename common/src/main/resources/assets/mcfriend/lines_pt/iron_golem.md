@@ -7,3 +7,5 @@
 6. Se eu comer um monte de peixe, fico grande assim?
 7. Olha que pose de importante.
 8. Um dos nossos. Mais ou menos.
+9. O punho dele é do meu tamanho!
+10. E quem protege ele da ferrugem?

@@ -16,3 +16,5 @@
 13. te peguei. pega. [тебе] [взгляд радость] [голос спокойно]
 14. nem tava me esperando? toma. [тебе]
 15. te achei pelo cheiro. brincadeira. toma. [тебе]
+16. Achei a comida mais rápido que você. [тебе]
+17. Para aí, o almoço te alcançou! [взгляд радость] [тебе]

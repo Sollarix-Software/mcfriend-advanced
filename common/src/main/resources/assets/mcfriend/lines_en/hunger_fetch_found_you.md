@@ -16,3 +16,5 @@
 13. gotcha. take it. [тебе] [взгляд радость] [голос спокойно]
 14. weren't expecting me at all? here. [тебе]
 15. tracked you by smell. joking. here. [тебе]
+16. Finding dinner was easier than finding you. [тебе]
+17. Hold still, lunch caught up! [взгляд радость] [тебе]

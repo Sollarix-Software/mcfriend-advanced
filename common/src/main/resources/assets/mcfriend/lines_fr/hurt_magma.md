@@ -9,3 +9,5 @@
 6. Ça brillait et j'ai marché dessus. Malin, hein ?
 7. Bloc brûlant ! Viens pas ici ! [тебе]
 8. Qui met un truc pareil par terre ?
+9. J’ai marché sur une poêle ?!
+10. Ça sent la patte roussie !

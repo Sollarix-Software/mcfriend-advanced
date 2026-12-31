@@ -16,3 +16,5 @@
 13. Attends, je suis pas encore sorti ! [взгляд недовольный] [тебе]
 14. Bon, j'y vais. Je creuserai plus tard. [взгляд недовольный] [тебе]
 15. Attends ! J'aurai de la pierre plus tard. [взгляд недовольный] [тебе]
+16. Je mine de la pierre, tu vas où ? [тебе] [взгляд недовольный]
+17. Bon, je te rejoins sans pierre. [тебе] [взгляд грусть]

@@ -16,3 +16,5 @@
 13. Diamond? I'd just ruin it. Here. [взгляд испуг] [алмазный] [тебе]
 14. An axe from the Nether? Scares me. Here. [взгляд испуг] [незеритовый] [тебе]
 15. Only masters swing these. Here. [взгляд прищур] [незеритовый] [тебе]
+16. I need a simpler axe, take this back. [взгляд обычный] [тебе]
+17. I’d chop my paw off with that! [взгляд удивление] [тебе]

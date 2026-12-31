@@ -16,3 +16,5 @@
 13. Voilà ton lit. Et me laisse plus jamais seul. [тебе] [взгляд недовольный] [голос ворчит]
 14. J'ai rattrapé mon sommeil ! [взгляд вопрос] [голос вопрос] Mais le refais pas, d'accord ? [тебе]
 15. [взгляд недовольный] [голос ворчит] Réveillé seul dans le noir... Brr. [взгляд радость] [голос радость] Mais je suis reposé ! Attrape le lit. [тебе]
+16. La prochaine fois, réveille-moi avant de partir. [взгляд грусть] [голос спокойно] [тебе]
+17. Seul au réveil, j’ai serré le lit dans mes bras. [взгляд грусть] [голос спокойно] [тебе]

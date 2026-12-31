@@ -16,3 +16,5 @@
 13. Ném đá cuội cho mình? Mình sẽ làm tốt. [взгляд обычный] [тебе]
 14. Có thể dùng đá. Có không? [взгляд обычный] [тебе]
 15. Chia sẻ đá nhé? Chỉ cần một chút thôi. [взгляд обычный] [тебе]
+16. Cho tớ ít đá cuội để chế đồ nhé? [тебе] [взгляд вопрос]
+17. Ngăn đựng đá cuội của tớ trống rồi. [тебе]

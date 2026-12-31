@@ -9,3 +9,5 @@
 6. Une poule. Bon, une poule, c'est une poule.
 7. Elle tombe de haut et ne se casse pas. J'ai vérifié. Ne demande pas pourquoi... [тебе]
 8. Des plumes.
+9. Un oreiller sur pattes avec un bec.
+10. Tu crois que l’œuf est prêt ? [тебе]

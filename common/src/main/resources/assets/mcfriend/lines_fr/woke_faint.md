@@ -12,3 +12,5 @@
 9. Je me lève... doucement... très doucement.
 10. Ouf... j'ai fait le rêve le plus bizarre.
 11. Le sol est froid. Zéro étoile. Je recommande pas.
+12. Pourquoi je suis par terre ? [взгляд вопрос]
+13. Tout est devenu noir. [взгляд удивление]

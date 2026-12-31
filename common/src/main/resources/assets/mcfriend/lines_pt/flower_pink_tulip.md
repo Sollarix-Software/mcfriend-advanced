@@ -11,3 +11,5 @@
 88. Valeu! Vou guardar com carinho. [взгляд радость] [тебе]
 89. A flor mais fofa de todas! [взгляд радость] [тебе]
 90. Rosa combina comigo? [взгляд радость] [тебе]
+91. Da cor das almofadinhas das minhas patas! [взгляд удивление] [тебе]
+92. Acho que eu e a tulipa ficamos corados. [взгляд радость] [тебе]

@@ -16,3 +16,5 @@
 13. No fim você é honesto. [тебе]
 14. Valeu! Vou comer agora. [тебе]
 15. Ufa. Achei que tinha perdido pra sempre. [тебе]
+16. Olha meu almoço fujão de volta! [тебе] [взгляд радость] [голос радость]
+17. Valeu, agora posso comer. [тебе]

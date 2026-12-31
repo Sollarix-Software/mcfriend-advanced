@@ -9,3 +9,5 @@
 6. Ouais ! On a gagné ! Bon, t'as gagné. Mais moi, j'ai attendu ! [тебе]
 7. Je me suis tellement inquiété ! Mais t'as battu le dragon ! [тебе]
 8. C'était comment, ce dragon ? Grand ? [тебе] [взгляд вопрос] [голос вопрос]
+9. Je peux dire à tout le monde qui a vaincu le dragon ? [тебе]
+10. Mon ami a vaincu un vrai dragon ! [тебе]

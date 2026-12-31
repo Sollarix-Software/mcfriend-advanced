@@ -16,3 +16,5 @@
 13. Nếu có chuyện gì, mình sẽ đi tìm đất. [тебе]
 14. Đào một chút. Đó là vì một mục đích tốt. [тебе]
 15. Đi tìm đất khi trời còn sáng. [тебе]
+16. Mình đi tìm chỗ đào đất đây. [тебе]
+17. Mình sẽ mang đất đầy hai chân về! [тебе]

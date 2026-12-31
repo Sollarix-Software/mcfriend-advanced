@@ -16,3 +16,5 @@
 13. Du fer pour moi ? Eh bien, merci ! [взгляд удивление] [тебе]
 14. T'as deviné tout seul ? Merci ! [взгляд удивление] [тебе]
 15. Oh, du fer ! Juste ce qu'il me fallait. [взгляд удивление] [тебе]
+16. J’avais même pas encore demandé ! [взгляд удивление] [тебе]
+17. Du fer en cadeau, trop gentil ! [взгляд радость] [тебе]

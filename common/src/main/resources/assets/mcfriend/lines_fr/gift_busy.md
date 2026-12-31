@@ -16,3 +16,5 @@
 13. Merci, merci ! Occupé pour l'instant. [взгляд радость] [тебе]
 14. Merci beaucoup ! Je me laisse pas distraire, sinon je perds le fil. [взгляд обычный] [тебе]
 15. Merci ! Je suis occupé, mais super content. [взгляд радость] [тебе]
+16. Merci, je regarderai ça à tête reposée. [взгляд радость] [тебе]
+17. J’ai les pattes prises, mais merci pour le cadeau ! [взгляд радость] [тебе]

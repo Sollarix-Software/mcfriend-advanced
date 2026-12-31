@@ -11,3 +11,5 @@
 8. Olha só, um prédio inteiro debaixo da terra! [впервые]
 9. Olha esses vasos chiques! [тебе] [впервые] [взгляд радость] [голос радость]
 10. Que lugar esquisito... [впервые] [взгляд настороженный]
+11. Quem poliu todo esse cobre? [впервые]
+12. É aqui que vão testar nossa coragem? [впервые] [взгляд вопрос] [голос вопрос]

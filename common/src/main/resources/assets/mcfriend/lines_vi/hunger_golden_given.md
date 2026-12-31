@@ -16,3 +16,5 @@
 13. Cậu thật hào phóng! [тебе]
 14. Không đùa đâu. Cảm ơn nhiều nhé. [тебе]
 15. Bỏ nó vào túi quần mình. [тебе]
+16. Phải giấu quả táo này khỏi mình thôi. [тебе]
+17. Mình có vàng dự trữ rồi! [тебе] [взгляд удивление] [голос радость]

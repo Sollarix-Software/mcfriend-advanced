@@ -12,3 +12,5 @@
 9. À mains nues ? Mais oui, bien sûr. Je vais faire une hache. [взгляд прищур] [тебе]
 10. J'ai encore besoin de mes pattes. Je vais faire une hache. [взгляд радость] [тебе]
 11. Je m'en occupe moi-même. [взгляд радость] [тебе]
+12. Pas besoin de commander une hache, je sais faire. [тебе]
+13. Ma hache commence par un bâton. [тебе]

@@ -9,3 +9,5 @@
 6. Hinter dir, hinter dir! [взгляд испуг] [тебе]
 7. Dreh dich um, schnell! [взгляд испуг] [тебе]
 8. Pass auf! [взгляд испуг] [тебе]
+9. Die zielen auf deinen Rücken! [взгляд испуг] [тебе]
+10. Direkt hinter deiner Schulter! [взгляд испуг] [тебе]

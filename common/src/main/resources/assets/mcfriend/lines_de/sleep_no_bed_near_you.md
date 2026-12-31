@@ -16,3 +16,5 @@
 13. Ich schlaf nicht auf dem Boden. Ich brauch ein Bett. [тебе] [взгляд недовольный] [голос ворчит]
 14. Nacht... Ich hätte auch gern ein Bett. [тебе]
 15. Ich brauch auch ein Bett. Machst du eins? [тебе] [взгляд вопрос] [голос вопрос]
+16. Stellst du ein zweites daneben? [тебе] [взгляд вопрос]
+17. Für mich bleibt nur der Boden. [тебе]

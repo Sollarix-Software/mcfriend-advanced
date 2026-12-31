@@ -16,3 +16,5 @@
 13. Main thing's the fire doesn't go out. [взгляд обычный]
 14. Burning good. [взгляд обычный]
 15. Waiting on ingots. [взгляд обычный]
+16. I’ll warm up while it heats up. [взгляд радость]
+17. How’s my iron coming along? [взгляд обычный]

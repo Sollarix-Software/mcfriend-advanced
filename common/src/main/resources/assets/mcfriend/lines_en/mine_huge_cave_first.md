@@ -10,3 +10,5 @@
 7. Feeling a bit off in here, it's just too huge. [впервые] [взгляд настороженный]
 8. Look at this cavern! [тебе] [впервые]
 9. Now that's what I call elbow room! [впервые] [взгляд радость] [голос радость]
+10. A whole village could fit in here! [впервые]
+11. Even a bat would tire out flying to that ceiling. [впервые]

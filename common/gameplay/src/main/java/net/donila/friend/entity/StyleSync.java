@@ -45,16 +45,18 @@ final class StyleSync {
     static boolean update(MinecraftServer server, UUID player, boolean host, BoryaEntity borya, CompanionStyle.Update update) {
         if (borya == null || !canImport(server, player, host, borya)) return false;
         String cleaned = CompanionLooks.strip(update.name());
-        if (!CompanionLooks.valid(cleaned, update.skin(), update.scarf())) return false;
+        if (!CompanionLooks.valid(cleaned, update.skin(), update.scarf())
+                || update.ears() != -1 && !EarStyle.valid(update.ears())) return false;
         borya.setPersonalStyle(cleaned, update.skin(), update.scarf());
+        if (update.ears() != -1) borya.earStyle(update.ears());
         APPLIED.put(player, CompanionWorld.id(borya));
         return true;
     }
 
     private static boolean canImport(MinecraftServer server, UUID player, boolean host, BoryaEntity borya) {
         if (CompanionWorld.id(borya).equals(APPLIED.get(player))) return false;
-        return Companions.personal(server) ? borya.ownedById(player)
-            : host && !CompanionWorld.dedicated(server) && !borya.ownerId().isPresent();
+        // An automatic base or a LAN host does not confer ownership of a shared companion.
+        return SharedAccess.manager(borya, player);
     }
 
     static CompanionStyle.State changes(MinecraftServer server, UUID player, BoryaEntity borya, boolean editable, boolean host) {
@@ -65,7 +67,7 @@ final class StyleSync {
         CompanionStyle.State state = new CompanionStyle.State(
             borya.hasCustomName() ? borya.getCustomName().getString() : "",
             borya.named(), borya.coat(), borya.baseSkin(), CompanionLooks.scarfIndex(borya.scarf()),
-            editable && canImport(server, player, host, borya));
+            editable && canImport(server, player, host, borya), borya.earStyle());
         return state.equals(SENT.put(player, state)) ? null : state;
     }
 }

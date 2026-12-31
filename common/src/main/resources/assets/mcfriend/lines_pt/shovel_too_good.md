@@ -15,3 +15,5 @@
 13. Tá doido? Diamante é só pra tesouro. Toma. [взгляд удивление] [тебе] [алмазная]
 14. Uma pá do Nether? Me dá medo. Toma. [взгляд испуг] [тебе] [незеритовая]
 15. Só mestre cava com isso. Toma. [взгляд прищур] [тебе] [незеритовая]
+16. Ainda não cresci o suficiente para esta pá. [тебе]
+17. Fica com ela, posso estragá-la. [тебе]

@@ -15,3 +15,5 @@
 12. Só tava tirando um cochilo! [взгляд прищур] [тебе]
 13. Me escondi bem, né? [взгляд прищур] [тебе]
 14. Vamos nessa! Mas você primeiro. [взгляд прищур] [тебе]
+15. Vou sacudir a terra e já vou com você! [взгляд радость] [тебе]
+16. Reconheci seus passos e saí. [взгляд радость] [тебе] [ты пришёл]

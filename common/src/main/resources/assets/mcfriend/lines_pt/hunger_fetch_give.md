@@ -16,3 +16,5 @@
 13. Trouxe comida. Pega. [тебе]
 14. Toma. Agora a gente não passa fome. [тебе]
 15. Toma, é crua, mas é comida. [сырое] [тебе] [взгляд обычный] [голос спокойно]
+16. Janta entregue direto nas patas! [тебе]
+17. Só assa antes. [сырое] [тебе]

@@ -11,3 +11,5 @@
 8. Ugh, didn't let us look. Whatever, we'll see it later. [тебе] [общее] [взгляд грусть] [голос спокойно]
 9. I saw some crazy stuff down there before they ruined it! [тебе] [общее]
 10. Those mobs ruined everything. I just wanted to look! [общее] [взгляд обида] [голос ворчит]
+11. Can we go back to that underground garden? [тебе] [пышная]
+12. It all kicked off before I could even blink. [тебе] [общее] [взгляд грусть] [голос спокойно]

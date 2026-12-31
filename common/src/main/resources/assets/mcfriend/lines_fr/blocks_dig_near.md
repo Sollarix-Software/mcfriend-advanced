@@ -16,3 +16,5 @@
 13. J'en prends un peu, et on y va. [тебе]
 14. Un peu de terre, ce serait bien... Un, deux, fini. [тебе]
 15. Fais pas attention à moi, je creuse. [тебе]
+16. Je vais prendre de la terre ici. [тебе]
+17. Encore deux pelletées et je suis prêt. [тебе]

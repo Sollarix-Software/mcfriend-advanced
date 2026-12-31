@@ -16,3 +16,5 @@
 13. Das ist mal ein Geschenk! Die ist zum Arbeiten, meine kommt ins Lager. [взгляд радость] [тебе]
 14. Besser als meine! Damit grab ich ab jetzt. [взгляд радость] [тебе]
 15. Danke! Jetzt hab ich eine richtige Spitzhacke. [взгляд радость] [тебе]
+16. Die Spitzhacke geht durch Stein wie durch Butter! [взгляд радость] [тебе]
+17. Bei der Spitzhacke vermiss ich meine nicht. [взгляд радость] [тебе]

@@ -9,3 +9,5 @@
 6. Sua árvore cresceu. Posso pegar? [взгляд вопрос] [тебе]
 7. Não quero cortar sem perguntar. É sua? [взгляд вопрос] [тебе]
 8. Aqui só tem as suas. Você deixa? [взгляд вопрос] [тебе]
+9. Posso usar a tua árvore para lenha? [тебе]
+10. Plantaste estas árvores, posso cortá-las? [тебе]

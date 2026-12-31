@@ -13,3 +13,5 @@
 10. Katzen schwimmen nicht. Erst recht keine erschöpften.
 11. Wenn ich ertrinke, ist das irgendwie deine Schuld. [тебе]
 12. Halt durch... halt kaum noch durch...
+13. Meine Pfoten versagen, zieh mich raus! [взгляд страх]
+14. Allein schaff ich’s nicht ans Ufer! [взгляд страх]

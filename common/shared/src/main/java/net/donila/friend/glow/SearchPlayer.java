@@ -29,7 +29,8 @@ public final class SearchPlayer extends SearchSight {
 
     @Override BoryaEntity candidate() { return BoryaWindowServer.whose(player); }
     @Override boolean inWorld(BoryaEntity who) { return who.level() == player.level(); }
-    @Override boolean allowed(BoryaEntity who) { return who.allowsControl(player); }
+    @Override boolean allowed(BoryaEntity who) { return net.donila.friend.entity.SharedAccess.orders(who, id())
+        && !net.donila.friend.task.Pastimes.hidden(who, player); }
     @Override double distance(BoryaEntity who) { return player.distanceTo(who); }
     @Override boolean visible(BoryaEntity who) { return player.hasLineOfSight(who); }
     @Override boolean inView(BoryaEntity borya) {

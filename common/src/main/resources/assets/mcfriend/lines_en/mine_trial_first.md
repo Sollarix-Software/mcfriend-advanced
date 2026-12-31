@@ -11,3 +11,5 @@
 8. Would you look at that, a whole building underground! [впервые]
 9. Look at those fancy pots! [тебе] [впервые] [взгляд радость] [голос радость]
 10. What a weird place... [впервые] [взгляд настороженный]
+11. Who polished all this copper? [впервые]
+12. Is this where they test our courage? [впервые] [взгляд вопрос] [голос вопрос]

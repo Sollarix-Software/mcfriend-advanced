@@ -16,3 +16,5 @@
 13. Thanks, but that's overkill. Here. [взгляд прищур] [тебе]
 14. Two's plenty for me. You hold onto it, might come in handy. [взгляд обычный] [тебе]
 15. That's enough pickaxes! Take it back. [взгляд радость] [тебе]
+16. A third would take up ore space, here. [взгляд обычный] [тебе]
+17. Two for me, this one for you, deal? [взгляд вопрос] [тебе]

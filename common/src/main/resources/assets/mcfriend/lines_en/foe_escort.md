@@ -10,3 +10,5 @@
 8. Can't do alone at night. Walk me? [взгляд грусть] [тебе]
 9. Yay, you're here! Walk me home? [взгляд радость] [тебе]
 10. I'm scared. Will you walk me home? [взгляд грусть] [тебе]
+11. Can I walk at your feet all the way home? [взгляд вопрос] [тебе]
+12. Stay with me at least till the doorstep. [взгляд грусть] [тебе]

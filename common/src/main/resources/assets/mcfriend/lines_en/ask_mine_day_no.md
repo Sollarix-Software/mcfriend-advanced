@@ -16,3 +16,5 @@
 13. There you go. I really wanted to. [тебе] [взгляд обида]
 14. Understood. Not today. [тебе] [взгляд обычный]
 15. Fine, I’ll ask another day. [тебе] [взгляд обычный]
+16. Then the pickaxe gets a day off. [тебе]
+17. What if the diamonds miss us down there? [тебе]

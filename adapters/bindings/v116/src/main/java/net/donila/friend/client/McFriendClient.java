@@ -92,7 +92,7 @@ public class McFriendClient {
             Object target = context.client().world.getEntityById(payload.entityId());
             if (target instanceof net.donila.friend.entity.BoryaEntity) {
                 net.donila.friend.entity.BoryaEntity borya = (net.donila.friend.entity.BoryaEntity)target;
-                if (borya.ownerId().isPresent() && borya.allowsControl(context.client().player)) {
+                if (borya.allowsControl(context.client().player)) {
                     borya.bubble().acceptPrivateSpeech(payload.speech());
                 }
             }

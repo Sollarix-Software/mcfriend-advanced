@@ -20,3 +20,5 @@
 17. Cansado como se tivesse carregado pedra o dia todo.
 18. Você não tá cansado? Eu tô. [тебе]
 19. Eu dormia até amanhã. Ou depois de amanhã.
+20. A cauda pesa o dobro.
+21. Até bocejar cansa.

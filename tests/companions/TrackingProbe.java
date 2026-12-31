@@ -10,6 +10,11 @@ public final class TrackingProbe {
         Tracking.accept(new TrackPayload(TrackPayload.POS, 20, -40, 100, true), world);
         if (!Tracking.searching() || !Tracking.remote(world) || Tracking.remote(new Object())
                 || Tracking.remoteY != -40) throw new AssertionError("tracking world");
+        Tracking.accept(new TrackPayload(TrackPayload.HIDE), world);
+        Tracking.accept(new TrackPayload(TrackPayload.POS, 30, -40, 100, true), world);
+        if (Tracking.searching() || Tracking.remote(world)) throw new AssertionError("hide and seek");
+        Tracking.accept(new TrackPayload(TrackPayload.SHOW), world);
+        if (!Tracking.searching() || Tracking.remote(world)) throw new AssertionError("restore without stale target");
         Tracking.accept(new TrackPayload(TrackPayload.POS), world);
         if (Tracking.remote(world)) throw new AssertionError("missing target");
         Tracking.accept(new TrackPayload(TrackPayload.SEARCH_FOUND), world);

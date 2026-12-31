@@ -12,3 +12,5 @@
 8. Ich bin wütend. Wütende Katzen laufen nicht.
 9. Du hast mich geschlagen. Ich geh nicht mit dir.
 10. Nachgedacht. Fertig nachgedacht. Nein.
+11. Erst vertragen, dann kommandieren.
+12. Ich klopfe immer noch mit dem Schwanz auf den Boden.

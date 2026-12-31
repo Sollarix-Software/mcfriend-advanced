@@ -62,7 +62,12 @@ public final class Wheel extends WheelRules {
         return s.get((Property)BedBlock.PART) == BedPart.HEAD ? where : where.offset((Direction)s.get((Property)BedBlock.FACING));
     }
 
+    static int entityId(BoryaEntity who) { return who.getEntityId(); }
     static UUID uuid(BoryaEntity borya) { return borya.getUuid(); }
+
+    public static boolean guestProfile(ServerPlayerEntity player) {
+        return WheelMenu.guestProfile(new Session(player, null));
+    }
 
     static BoryaEntity selectForWindow(ServerPlayerEntity player) {
         return WheelMenu.select(new Session(player, null));
@@ -143,6 +148,31 @@ public final class Wheel extends WheelRules {
             this.position = player.getBlockPos();
             this.owner = player.getUuid();
             this.now = level.getTime();
+        }
+
+        BoryaEntity pointed() {
+            Vec3d start = new Vec3d(player.getX(), player.getEyeY(), player.getZ());
+            Vec3d end = start.add(player.getRotationVec(1.0F).multiply(HAND));
+            return level.getEntitiesByClass(BoryaEntity.class, player.getBoundingBox().expand(HAND),
+                b -> b.isAlive() && distanceSquared(b) <= HAND * HAND && player.canSee(b)
+                    && b.getBoundingBox().expand(0.1).raycast(start, end).isPresent()).stream()
+                .min(Comparator.comparingDouble(this::distanceSquared)).orElse(null);
+        }
+        boolean visible(BoryaEntity who) { return player.canSee(who); }
+        static Session online(BoryaEntity who, UUID id) {
+            ServerPlayerEntity target = who.getEntityWorld().getServer().getPlayerManager().getPlayer(id);
+            return target == null ? null : new Session(target, null);
+        }
+        java.util.Map<UUID, String> players() {
+            java.util.Map<UUID, String> current = new java.util.LinkedHashMap<>();
+            for (ServerPlayerEntity other : level.getServer().getPlayerManager().getPlayerList()) {
+                if (!other.isSpectator()) current.put(other.getUuid(), other.getName().getString());
+            }
+            return current;
+        }
+        void tell(UUID target, String text) {
+            ServerPlayerEntity other = level.getServer().getPlayerManager().getPlayer(target);
+            if (other != null) other.sendMessage(new LiteralText(net.donila.friend.talk.PlayerLanguage.tr(other, text)), false);
         }
 
         boolean day() { return level.isDay(); }

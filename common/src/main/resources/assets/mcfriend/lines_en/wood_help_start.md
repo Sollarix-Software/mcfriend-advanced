@@ -10,3 +10,5 @@
 7. Mine's that one, right there. [взгляд обычный]
 8. Starting now! [взгляд радость]
 9. Alright, let's go. [взгляд радость]
+10. Picked a nice thick trunk for myself. [взгляд прищур]
+11. I’ll start with the one next to it. [взгляд обычный]

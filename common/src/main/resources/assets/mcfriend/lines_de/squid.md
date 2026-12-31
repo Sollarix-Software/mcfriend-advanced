@@ -7,3 +7,5 @@
 6. Lecker? Nie probiert.
 7. So viele Freaks unter Wasser. Deshalb hasse ich Wasser!
 8. Wenn ich so drüber nachdenke, braten ist nicht schwer. Muss nur rausfinden, wie man den in den Ofen stopft
+9. So viele Beine und kein Schritt an Land.
+10. Hat der seine eigene Tinte dabei?

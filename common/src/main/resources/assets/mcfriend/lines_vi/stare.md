@@ -20,3 +20,5 @@
 18. Cậu nhìn mình chằm chằm. Mình nhìn chằm chằm vào cậu. Vậy giờ thì sao?
 19. Muốn mình nhìn lại không? [пауза 1] Đấy. Hạnh phúc?
 20. Thôi đi với cái nhìn chằm chằm. Làm mình không thoải mái
+21. Mũi tớ dính gì à? [тебе]
+22. Đang đếm râu tớ à? [тебе]

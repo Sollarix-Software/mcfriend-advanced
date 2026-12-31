@@ -16,3 +16,5 @@
 13. Đào mỏ mệt thật đấy… [тебе]
 14. Thôi, chân mình rã rời rồi. [тебе]
 15. Ước gì được nghỉ một lát… Mình không đào nữa đâu. [тебе]
+16. Mình đuối rồi, cậu đào nốt nhé? [тебе]
+17. Mình chẳng còn sức đập thêm lần nào. [тебе]

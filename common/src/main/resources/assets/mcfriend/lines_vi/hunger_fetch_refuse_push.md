@@ -16,3 +16,5 @@
 13. Không. Mình không nói chuyện với cậu. [тебе]
 14. Đẩy mình xuống nước, và mong đợi mình cho cậu ăn? [тебе] [взгляд злость] [голос злой]
 15. Sau này. Ngay bây giờ mình bị xúc phạm và ướt. [тебе]
+16. Mình còn nhỏ nước mà cậu đòi ăn à? [тебе]
+17. Đi câu ngay chỗ cậu đẩy mình xuống ấy. [тебе] [взгляд прищур]

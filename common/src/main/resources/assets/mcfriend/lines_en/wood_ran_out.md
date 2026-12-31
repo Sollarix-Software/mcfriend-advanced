@@ -9,3 +9,5 @@
 6. Nothing left growing. Take what's here. [взгляд обычный] [тебе]
 7. Forest's done. Here. [взгляд грусть] [тебе]
 8. Everything nearby is right here. [взгляд обычный] [тебе]
+9. Here, there's nothing left to chop. [взгляд обычный] [тебе]
+10. Even the last log around here is in this pile. [взгляд обычный] [тебе]

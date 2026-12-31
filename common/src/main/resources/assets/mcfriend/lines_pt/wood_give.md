@@ -21,3 +21,5 @@
 18. Como prometido! [взгляд радость] [тебе]
 19. Pega! [взгляд радость] [тебе]
 20. Pronto. E agora, chefe? [взгляд вопрос] [тебе]
+21. Os troncos são seus, as farpas são minhas. [взгляд прищур] [тебе]
+22. Toma, ainda tem cheiro de floresta! [взгляд радость] [тебе]

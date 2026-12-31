@@ -9,3 +9,5 @@
 6. Huhn. Na ja, Huhn ist Huhn.
 7. Fällt von ganz oben und geht nicht kaputt. Hab's getestet. Frag nicht, warum... [тебе]
 8. Federn.
+9. Ein laufendes Kissen mit Schnabel.
+10. Ob das Ei schon fertig ist? [тебе]

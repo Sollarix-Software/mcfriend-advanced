@@ -7,3 +7,5 @@
 4. Ôi trời, màu xanh lá cây và trơn trượt! [впервые]
 5. Một chất nhờn! Đừng có dính vào mình! [впервые] [взгляд страх]
 6. Phễu nhỏ vui nhộn! Nhưng xấu tính. [впервые]
+7. Khối vuông ấy rung như thạch! [впервые]
+8. Bên trong nó còn một khối vuông nữa à? [впервые]

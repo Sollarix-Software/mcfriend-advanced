@@ -69,11 +69,18 @@ public class WalkerRenderer extends HumanoidMobRenderer<WalkerEntity, AvatarRend
         boolean flower = item.getItem() instanceof BlockItem block && block.getBlock().defaultBlockState().is(BlockTags.FLOWERS);
         frame.showOffhand = WalkerAppearance.showOffhand(item, flower, who instanceof BoryaEntity companion && companion.show3());
         if (who instanceof BoryaEntity borya) {
+            frame.showHat = !borya.helmetHidesEars();
+            frame.earStyle = frame.showHat ? borya.earStyle() : 0;
+            frame.earExpression = borya.earExpression();
+            frame.previewEars = borya.previewingEars();
             frame.gesture = borya.currentGesture();
             frame.gestureStart = borya.gestureStartedAt();
             frame.coat = borya.coat();
-            frame.baseSkin = borya.baseSkin();
+            frame.baseSkin = borya.baseSkin() < 0 ? LocalCoats.selected() : borya.baseSkin();
         } else {
+            frame.earStyle = frame.earExpression = 0;
+            frame.showHat = true;
+            frame.previewEars = false;
             frame.gesture = null;
             frame.gestureStart = 0;
             frame.coat = WalkerAppearance.NO_COAT;

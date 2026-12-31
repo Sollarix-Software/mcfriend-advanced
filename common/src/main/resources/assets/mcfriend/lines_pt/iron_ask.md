@@ -10,3 +10,5 @@
 7. Tem ferro sobrando? Preciso pro equipamento. [взгляд вопрос] [тебе]
 8. Me joga um pouco de ferro? Depois eu retribuo. [взгляд обычный] [голос спокойно] [тебе]
 9. Tem ferro? Vou fazer coisas melhores pra mim. [взгляд вопрос] [тебе]
+10. Me dá uma barra de ferro? [взгляд вопрос] [тебе]
+11. Sobrou ferro pra gente fazer algo? [взгляд вопрос] [тебе]

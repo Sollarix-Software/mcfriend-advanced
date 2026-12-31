@@ -5,6 +5,7 @@ import net.donila.friend.move.Move;
 import net.donila.friend.move.Route;
 import net.donila.friend.move.Walking;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.platform.CompanionTag;
 
 /** The real selector, with deterministic claims independent of the Minecraft world. */
 public final class TaskAcceptance {
@@ -40,7 +41,39 @@ public final class TaskAcceptance {
         System.out.println("CI_WALKING_OK");
     }
 
+    private static void fishing() {
+        CompanionTag save = new CompanionTag();
+        Angling first = new Angling();
+        first.load(save);
+        if (first.level() != 0 || first.favorite() != -1) throw new AssertionError("legacy fishing defaults");
+        first.lessons = 3;
+        first.catchItem(2, 1);
+        first.catchItem(5, -1);
+        first.water = "minecraft:overworld";
+        first.x = -23;
+        first.y = 63;
+        first.z = 100;
+        first.wins = 2;
+        first.invited = 1234;
+        first.save(save);
+        Angling restored = new Angling();
+        restored.load(save);
+        if (restored.level() != 2 || restored.treasure != 1 || restored.wins != 2 || restored.favorite() != 1
+                || !first.water.equals(restored.water) || restored.x != -23 || restored.y != 63 || restored.z != 100
+                || restored.invited != 0) throw new AssertionError("fishing progress and lake round trip");
+        CompanionTag invalid = save.child("CompanionFishing");
+        invalid.putIntArray("Shore", new int[]{1});
+        invalid.putIntArray("Kinds", new int[]{-1});
+        invalid.putInt("Lessons", -1);
+        invalid.putInt("Treasure", 12);
+        save.put("CompanionFishing", invalid);
+        restored.load(save);
+        if (restored.level() != 0 || !restored.water.isEmpty() || restored.favorite() != -1
+                || restored.treasure > restored.catches) throw new AssertionError("invalid fishing data");
+    }
+
     public static void verify() {
+        fishing();
         class Pile {
             int amount;
             Pile(int count) { amount = count; }

@@ -16,3 +16,5 @@
 13. maybe later. offended right now. [тебе]
 14. i remember who hit me. [тебе]
 15. no way. yourself. [тебе]
+16. My side still hurts and you want lunch? [тебе]
+17. Whoever hit me can do the searching! [тебе] [взгляд злость] [голос злой]

@@ -11,3 +11,5 @@
 9. [пауза 1] Mein Fell ist ganz elektrisch. Nicht anfassen, sonst kriegst du einen Schlag. [тебе]
 12. Miau! [прячется] [есть укрытие]
 14. [пауза 1] Was, wenn er in einen Fisch einschlägt? Sofort Grillfisch?
+15. [пауза 1] Sogar meine Schnurrhaare sind hochgehüpft!
+16. [пауза 1] Ist der Himmel gerade durchgebrochen?!

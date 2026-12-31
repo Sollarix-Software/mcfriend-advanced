@@ -347,6 +347,8 @@ public abstract class MineState<P> extends MinePreparation<P> {
         this.returnButton = false;
     }
 
+    public UUID requesterId() { return trip == null ? requester : trip.whose; }
+
     public boolean canFinish(UUID owner) {
         return owner != null && (trip == null ? ownsPreparation(owner)
             : owner.equals(trip.whose) && trip.outbound() && trip.throwName.isEmpty());

@@ -14,3 +14,5 @@
 10. Das hast du mit Absicht gemacht, oder?
 11. Und wo soll ich schlafen? Na gut, ich find schon ein Plätzchen.
 12. Super. Komme zum Schlafen – und du bist da.
+13. Ist noch Platz für den Besitzer des Betts?
+14. Die Kuhle hab ich mir zurechtgelegen!

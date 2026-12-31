@@ -2,7 +2,6 @@ package net.donila.friend.client;
 
 import net.donila.friend.platform.ClientOnly;
 
-import java.util.List;
 import net.donila.friend.entity.BoryaEntity;
 import net.minecraft.world.item.DyeColor;
 import net.donila.friend.entity.WalkerEntity;
@@ -33,6 +32,7 @@ public final class BoryaModel extends CoatModel {
     /** Покой: назад и чуть вверх, затем загиб. Углы в радианах. */
     /** Сон и плавание: хвост вдоль ног, кончик чуть внутрь. */
 
+    private final EarParts ears;
     private final ModelPart tail1;
     private final ModelPart tail2;
     private final ModelPart tail3;
@@ -47,6 +47,7 @@ public final class BoryaModel extends CoatModel {
 
     BoryaModel(ModelPart root) {
         super(root, WalkerAppearance.SLIM);
+        this.ears = new EarParts(this.head);
         this.tail1 = this.body.getChild("tail_1");
         this.tail2 = this.tail1.getChild("tail_2");
         this.tail3 = this.tail2.getChild("tail_3");
@@ -54,6 +55,7 @@ public final class BoryaModel extends CoatModel {
 
     public static LayerDefinition createBodyLayer() {
         MeshDefinition mesh = PlayerModel.createMesh(CubeDeformation.NONE, WalkerAppearance.SLIM);
+        EarParts.attach(mesh.getRoot().getChild("head"));
         PartDefinition body = mesh.getRoot().getChild("body");
         PartDefinition tail1 = body.addOrReplaceChild(
             "tail_1",
@@ -88,17 +90,18 @@ public final class BoryaModel extends CoatModel {
     public void setupAnim(WalkerEntity who, float step2, float span, float time, float head, float tilt) {
         super.setupAnim(who, step2, span, time, head, tilt);
         this.coat = who instanceof BoryaEntity borya ? borya.coat() : WalkerAppearance.NO_COAT;
+        BoryaEntity wearer = who instanceof BoryaEntity ? (BoryaEntity)who : null;
+        int expression = wearer == null ? 0 : wearer.earExpression();
+        boolean helmet = wearer != null && wearer.helmetHidesEars();
+        int style = wearer == null || helmet ? 0 : wearer.earStyle();
+        int skin = wearer != null && wearer.baseSkin() >= 0 ? wearer.baseSkin() : LocalCoats.selected();
+        float age = wearer != null && wearer.previewingEars() ? EarPreview.age() : time;
+        this.hat.visible = !ears.apply(style, skin, expression, age) && !helmet;
+        this.swayTail(who, step2, span, time, expression);
         if (who.hasPose(Pose.SLEEPING)) {
-            for (ModelPart parts2 : List.of(this.rightArm, this.leftArm, this.rightLeg, this.leftLeg)) {
-                parts2.xRot = 0.0F;
-                parts2.yRot = 0.0F;
-                parts2.zRot = 0.0F;
-            }
-
-            this.rightSleeve.copyFrom(this.rightArm);
-            this.leftSleeve.copyFrom(this.leftArm);
-            this.rightPants.copyFrom(this.rightLeg);
-            this.leftPants.copyFrom(this.leftLeg);
+            rightArm.yRot = leftArm.yRot = rightLeg.yRot = leftLeg.yRot = 0F;
+            rightLeg.zRot = leftLeg.zRot = 0F;
+            applyLimbs();
         } else {
             boolean show3 = who instanceof BoryaEntity borya && borya.show3();
             var item = who.getOffhandItem();
@@ -113,7 +116,6 @@ public final class BoryaModel extends CoatModel {
                 && !who.isInWater() && !who.isPassenger()) {
             this.animateGesture(borya, time);
         }
-        this.swayTail(who, step2, span, time);
     }
 
     private final BodyMotion motion = new BodyMotion();
@@ -127,6 +129,10 @@ public final class BoryaModel extends CoatModel {
         if (gesture == null) return;
         motion.gesture(gesture, time - borya.gestureStartedAt(), rightArm.xRot, rightArm.zRot,
             leftArm.xRot, leftArm.zRot, rightLeg.xRot, leftLeg.xRot);
+        applyLimbs();
+    }
+
+    private void applyLimbs() {
         rightArm.xRot = motion.rightArmX;
         rightArm.zRot = motion.rightArmZ;
         leftArm.xRot = motion.leftArmX;
@@ -143,16 +149,17 @@ public final class BoryaModel extends CoatModel {
      * Покачивание в покое и на ходу, с переходом к прижатой позе.
      * Амплитуды в градусах: первая кость вокруг вертикали (yRot), вторая и третья вбок (zRot).
      */
-    private void swayTail(WalkerEntity who, float step2, float span, float time) {
-        motion.tail(step2, span, time, this.tailBlend, who.hasPose(Pose.SLEEPING), false);
+    private void swayTail(WalkerEntity who, float step2, float span, float time, int expression) {
+        motion.tail(step2, span, time, this.tailBlend, who.hasPose(Pose.SLEEPING), false, expression);
         applyTail();
     }
 
-    void preview(float time, float yaw, float pitch) {
+    void preview(float time, float yaw, float pitch, int style, int skin, int expression) {
         head.yRot = yaw;
         head.xRot = pitch;
         hat.copyFrom(head);
-        motion.tail(0, 0, time, 0, false, false);
+        hat.visible = !ears.apply(style, skin, expression, time);
+        motion.tail(0, 0, time, 0, false, false, expression);
         applyTail();
     }
 

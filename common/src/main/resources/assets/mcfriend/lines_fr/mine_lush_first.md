@@ -9,3 +9,5 @@
 6. J'ai jamais vu autant de verdure chez ma maîtresse. [впервые] [взгляд радость]
 7. On est sous terre, mais il y a plus de verdure qu'en surface ! [впервые]
 8. Ça, *c'est* une grotte ! Un chat pourrait vivre ici. [впервые]
+9. Cette mousse est plus douce que mon lit ! [впервые]
+10. Qui arrose ce jardin ? [впервые]

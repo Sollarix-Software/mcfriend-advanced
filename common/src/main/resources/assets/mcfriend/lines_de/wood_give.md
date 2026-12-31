@@ -21,3 +21,5 @@
 18. Wie versprochen! [взгляд радость] [тебе]
 19. Nimm! [взгляд радость] [тебе]
 20. Fertig. Was jetzt, Boss? [взгляд вопрос] [тебе]
+21. Du kriegst die Stämme, ich die Splitter. [взгляд прищур] [тебе]
+22. Hier, die duften noch nach Wald! [взгляд радость] [тебе]

@@ -9,3 +9,5 @@
 6. Just in time to harvest this. [взгляд обычный]
 7. The garden beds are fine — I'm right here. [тебе]
 8. Finishing the planting, hang on. [взгляд обычный]
+9. I'll tend the rows while you rest. [тебе]
+10. There's room for one more row here! [взгляд радость]

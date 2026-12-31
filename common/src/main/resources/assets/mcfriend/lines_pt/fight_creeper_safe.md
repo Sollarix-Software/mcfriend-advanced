@@ -14,3 +14,5 @@
 12. [пауза 1] Pelo inteiro. Rabo ainda no lugar. [взгляд радость]
 13. [пауза 1] E o creeper sumiu. [взгляд обычный]
 14. [пауза 1] Corri bem na hora! [взгляд радость]
+15. [пауза 1] As quatro patas estão aqui! [взгляд радость]
+16. [пауза 1] Só arrepiei o pelo. [взгляд не испугался]

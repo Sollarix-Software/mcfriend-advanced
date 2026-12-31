@@ -9,3 +9,5 @@
 6. Behind you, behind you! [взгляд испуг] [тебе]
 7. Turn around, quick! [взгляд испуг] [тебе]
 8. Watch out! [взгляд испуг] [тебе]
+9. They’re aiming at your back! [взгляд испуг] [тебе]
+10. Right over your shoulder! [взгляд испуг] [тебе]

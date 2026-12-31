@@ -15,3 +15,5 @@
 12. Đừng vội vàng, mình đang chơi! [тебе]
 13. Viên pha lê này to nhất!
 14. Leng keng! Mình thích tiếng này.
+15. Chân trái gõ nghe trong hơn.
+16. Giờ mình chơi bằng đuôi!

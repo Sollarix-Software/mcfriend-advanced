@@ -60,6 +60,7 @@ final class CompanionBehavior {
             who.relations().hitThreshold(player, FriendshipMind.hitThreshold(who, hit.player)));
         int hits = who.playerHits.hit(player, now, threshold);
         who.relations().hit(player, now);
+        LivingSocial.record(who, player, hits >= threshold ? "attack" : "hit", "");
         if (hits >= threshold) {
             who.pouts(hit.player, now + 1200L);
             if (hits == threshold && who.ordered) {
@@ -451,6 +452,7 @@ final class CompanionBehavior {
                 && (BoryaEntity.throwByYou(item) && !who.flowerTrash(item) && !who.throwName2.waitJudgment(item)
                     && !Underground.excessStone(who, item) || who.wantsLifts(item)));
         for (Drops.Taken taken : Drops.gather(who, nearby.box, who::stow, nearby.filter)) {
+            CompanionVisits.found(who, taken);
             who.take(taken);
         }
         who.inventory.picksUp(who, nearby.box, nearby.filter);

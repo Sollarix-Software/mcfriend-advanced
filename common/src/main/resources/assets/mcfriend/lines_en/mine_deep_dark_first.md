@@ -11,3 +11,5 @@
 8. Don't you wander off, got it? [тебе] [впервые]
 9. Yikes, it's spooky as hell... [впервые]
 10. Feeling like we shouldn't be here. [тебе] [впервые]
+11. Even purring sounds loud here. [впервые]
+12. I think the floor can hear us. [впервые]

@@ -2,3 +2,5 @@
 1. Ronronne près du feu. [мурчит]
 2. Ronronne doucement à tes côtés. [мурчит]
 3. S’assoit tout près et ronronne. [мурчит]
+4. Ronronne au rythme de son souffle. [мурчит]
+5. Ferme les yeux et ronronne tout bas. [мурчит]

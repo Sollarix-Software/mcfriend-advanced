@@ -16,3 +16,5 @@
 13. Mình sẽ để nó với phần còn lại. Đã có nhiều rồi. [тебе]
 14. Bây giờ mình sẽ không phải đi săn trong nhiều năm. [тебе]
 15. Nhiều thức ăn. Cậu có thể ngừng ném nó. [тебе]
+16. Cậu vỗ béo mình để qua mùa đông à? [тебе]
+17. Mình có bữa sáng, bữa trưa và thêm ba bữa sáng nữa. [тебе]

@@ -43,6 +43,8 @@ public abstract class CompanionBindings extends CompanionState {
     static final EntityDataAccessor<Integer> BASE_SKIN =
         SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.INT);
     static final EntityDataAccessor<Integer> SCARF = SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.INT);
+    static final EntityDataAccessor<Integer> EAR_STYLE = SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.INT);
+    static final EntityDataAccessor<Integer> EAR_POSE = SynchedEntityData.defineId(CompanionBindings.class, EntityDataSerializers.INT);
 
     static final ResourceLocation SHIELD_SLOW = CompanionDefaults.SHIELD_SLOW;
     static final AttributeModifier SHIELD_MODIFIER =

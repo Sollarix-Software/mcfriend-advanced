@@ -15,3 +15,5 @@
 13. Au moins, on a pas besoin de plisser les yeux pour la regarder.
 14. Si ronde ! [полнолуние]
 15. Pleine lune... j'en ai le poil hérissé [полнолуние]
+16. La lune me suit partout.
+17. Revoilà la soucoupe de lait dans le ciel ! [полнолуние]

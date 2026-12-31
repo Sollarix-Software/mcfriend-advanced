@@ -16,3 +16,5 @@
 13. Peguei! Valeu. [взгляд радость] [тебе]
 14. Valeu! Agora termino mais rápido. [взгляд радость] [тебе]
 15. Uau, pra mim? Muito obrigado! [взгляд удивление] [тебе]
+16. Material para o cabo, obrigado! [тебе] [взгляд радость]
+17. Poupaste-me uma ida à floresta! [тебе] [взгляд радость]

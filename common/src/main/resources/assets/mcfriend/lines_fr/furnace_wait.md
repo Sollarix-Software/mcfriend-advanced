@@ -16,3 +16,5 @@
 13. L'important, c'est que le feu s'éteigne pas. [взгляд обычный]
 14. Ça brûle bien. [взгляд обычный]
 15. J'attends les lingots. [взгляд обычный]
+16. Tant que ça chauffe, je me réchauffe. [взгляд радость]
+17. Alors, il en est où, mon fer ? [взгляд обычный]

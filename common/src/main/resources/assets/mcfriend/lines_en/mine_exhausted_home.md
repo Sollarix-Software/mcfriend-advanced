@@ -16,3 +16,5 @@
 13. I'm so tired I'm about to drop. Home? [тебе] [взгляд вопрос]
 14. Let's head back? I want my bed. [тебе] [взгляд вопрос]
 15. If we don't go home, I'm keeling over right here... [тебе]
+16. Is it far to bed if I crawl? [тебе] [взгляд вопрос]
+17. Can we go home before I fall asleep standing up? [тебе] [взгляд вопрос]

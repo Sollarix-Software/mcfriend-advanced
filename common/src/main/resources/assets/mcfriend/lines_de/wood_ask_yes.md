@@ -9,3 +9,5 @@
 6. Na gut. Du hast's erlaubt. [взгляд прищур] [тебе]
 7. Super. Bin unterwegs. [взгляд обычный] [тебе]
 8. Betrachte es als erledigt. [взгляд обычный] [тебе]
+9. Danke, jetzt kann’s losgehen. [тебе] [взгляд радость]
+10. Mit Erlaubnis des Besitzers geht’s los! [тебе]

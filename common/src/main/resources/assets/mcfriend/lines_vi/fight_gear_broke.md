@@ -27,3 +27,5 @@
 25. Bây giờ mình bị kẹt mà không có cung. [взгляд грусть] [лук]
 26. Chắc là mình phải đi mà không có cung. [взгляд прищур] [лук]
 27. Eh, mình không giỏi bắn cung lắm. [взгляд грусть] [лук]
+28. Cái khiên chỉ còn mỗi tay cầm! [взгляд испуг] [щит]
+29. Dây cung của mình vừa đứt à? [взгляд удивление] [лук]

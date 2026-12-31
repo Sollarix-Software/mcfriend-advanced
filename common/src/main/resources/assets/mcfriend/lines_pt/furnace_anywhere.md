@@ -16,3 +16,5 @@
 13. Tá, só não reclama depois. [взгляд прищур] [тебе]
 14. Vou colocar no meu canto, não vai te atrapalhar. [взгляд обычный] [тебе]
 15. Boa, meu cantinho. [взгляд радость] [тебе]
+16. Então vai ficar ao alcance da pata. [взгляд радость] [тебе]
+17. Vou escolher um cantinho quentinho. [взгляд прищур] [тебе]

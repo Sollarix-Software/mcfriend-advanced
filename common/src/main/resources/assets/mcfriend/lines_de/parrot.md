@@ -8,3 +8,5 @@
 6. Papagei. Sieht man selten.
 7. Keine Kekse für den. Auf keinen Fall.
 8. der zwitschert nervig. [взгляд прищур] [голос ворчит]
+9. Kannst du auch miauen?
+10. Papagei, äff mich nicht nach! [взгляд прищур] [голос ворчит]

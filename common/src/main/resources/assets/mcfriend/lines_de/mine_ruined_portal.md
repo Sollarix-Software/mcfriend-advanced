@@ -9,3 +9,5 @@
 6. Die Besitzerin sagte, durch solche Tore geht man in die Hölle. [взгляд обычный]
 7. Das ist ein Tor zur Hölle, nur in Stücke gehauen.
 8. Solche Tore sind nichts für mich. [взгляд грусть]
+9. Und wenn drüben auch nur Trümmer sind?
+10. Da hat jemand das Tor nie fertiggebaut. [взгляд грусть]

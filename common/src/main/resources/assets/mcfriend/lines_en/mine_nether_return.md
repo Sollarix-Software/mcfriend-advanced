@@ -11,3 +11,5 @@
 8. Yay, together again! [тебе]
 9. There you are! [тебе]
 10. Finally! Let's keep going together! [тебе]
+11. You smell like smoke, it really is you! [тебе]
+12. Every rustle sounded like your footsteps. [тебе]

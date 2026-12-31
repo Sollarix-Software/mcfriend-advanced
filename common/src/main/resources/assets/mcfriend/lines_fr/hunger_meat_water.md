@@ -15,3 +15,5 @@
 12. Soupir. Je me suis donné tant de mal.
 13. Je plonge pas pour manger. Question de principe. [взгляд испуг] [голос ворчит]
 14. Adieu, la viande.
+15. La viande sera pour les poissons. [голос ворчит]
+16. Je plonge pas pour un morceau.

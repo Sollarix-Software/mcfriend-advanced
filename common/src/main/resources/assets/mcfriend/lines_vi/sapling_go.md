@@ -16,3 +16,5 @@
 13. Nếu cậu tìm mình thì mình đi lấy cây non nhé. [тебе] [роща есть]
 14. Mình ra chỗ cây kia nhé. Ở đó có cây non. [тебе] [роща есть]
 15. Mình đi nhặt cây non đây. Sẽ có lúc cần đấy. [тебе] [роща есть]
+16. Tớ đi cứu mấy cái cây tương lai đây. [тебе] [роща есть]
+17. Tớ đi nhặt cây non trước khi chúng biến mất. [тебе] [рощи нет]

@@ -10,3 +10,5 @@
 8. Das ist keine Rüstung. Aber danke. [взгляд прищур] [тебе] [броня]
 9. Darin kann man nicht rumlaufen. Aber danke. [взгляд прищур] [тебе] [броня]
 10. Schönes Teil. Aber Rüstung? [взгляд вопрос] [тебе] [броня]
+11. Noch ein Schwert für die freie Pfote? [взгляд вопрос] [тебе] [меч]
+12. Hast du noch eine Rüstung für meine Rippen? [взгляд вопрос] [тебе] [броня]

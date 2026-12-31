@@ -7,3 +7,5 @@
 6. Bloß nicht schreien.
 7. Langsam, aber zuverlässig.
 8. Auch ein Pferd, nur auf seine Art.
+9. Die Ohren ragen einen halben Block hoch!
+10. Ein Kollege im Lastentragen.

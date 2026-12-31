@@ -90,3 +90,5 @@
 88. An Land hab ich keine Angst vor dir. [взгляд прищур] [утопленник] [на суше]
 89. Mit Dreizack? Jetzt reicht's. [взгляд прищур] [утопленник] [трезубец]
 90. Bloß nicht der Dreizack. [взгляд испуг] [утопленник] [трезубец]
+91. Krallen raus, Schwanz in Sicherheit. [взгляд настороженный] [нейтральный]
+92. Wer will die erste Ohrfeige? [взгляд прищур] [уверенный]

@@ -22,14 +22,16 @@ final class WardrobePreview {
     private final BoryaModel model = new BoryaModel(root);
     private final ModelPart scarf = ScarfLayer.createScarf();
 
-    void draw(GuiGraphics g, int x, int y, int w, int h, int skin, int color, float angle, int mx, int my) {
+    void draw(GuiGraphics g, int x, int y, int w, int h, int skin, int color, float angle, int mx, int my,
+              int ears, int expression, boolean zoom) {
         long time = Util.getMillis();
         int center = x + w / 2;
-        float scale = Math.min(w * 0.68F, (h * 0.88F - 25) / 2);
-        float neck = y + h * 0.88F - scale * 1.5F;
+        float scale = zoom ? Math.min(w * 1.28F, (h - 28) * .86F)
+            : Math.min(w * 0.68F, (h * 0.88F - 25) / 2.25F);
+        float neck = zoom ? y + 22 + scale * .8F : y + h * 0.88F - scale * 1.5F;
         float lookX = (float)Math.tanh((mx - center) / 70F);
         float lookY = (float)Math.tanh((my - neck + scale / 4) / 70F);
-        model.preview((time % 120000) / 50F, lookX * 0.28F, lookY * 0.13F);
+        model.preview((time % 120000) / 50F, lookX * 0.28F, lookY * 0.13F, ears, skin, expression);
         PoseStack pose = g.pose();
         var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
         g.flush();

@@ -16,3 +16,5 @@
 13. Relaxa, tenho tudo comigo. [взгляд прищур]
 14. Faço uma picareta e já começo. [взгляд радость]
 15. A bancada de trabalho tá sempre comigo. Um segundo! [взгляд прищур]
+16. Faço a picareta aqui mesmo.
+17. Coitada da picareta, vou fazer outra.

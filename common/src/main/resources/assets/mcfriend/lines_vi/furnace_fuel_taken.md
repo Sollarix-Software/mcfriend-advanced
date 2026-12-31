@@ -16,3 +16,5 @@
 13. Về mặt kỹ thuật đó là nhiên liệu của mình. [взгляд недовольный]
 14. Trời. Chắc là mình đang tự thiêu. [взгляд недовольный]
 15. Được rồi, mình sẽ cho nó ăn. Chỉ cần đừng lấy thêm. [взгляд недовольный]
+16. May mà mình giấu sẵn ít nhiên liệu. [взгляд недовольный]
+17. Lại phải lục túi tìm nhiên liệu rồi. [взгляд недовольный]

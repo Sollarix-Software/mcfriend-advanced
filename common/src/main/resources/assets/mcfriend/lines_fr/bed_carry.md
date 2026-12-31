@@ -13,3 +13,5 @@
 10. Il y a un toit là-bas. Je l'emmène là.
 11. Ça va aller, le lit, tu seras bientôt au sec.
 12. Je ne dors pas dans une flaque.
+13. Pourvu que l’oreiller reste sec.
+14. Je cache mon lit aux nuages !

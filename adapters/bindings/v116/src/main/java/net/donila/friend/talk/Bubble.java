@@ -17,6 +17,10 @@ public final class Bubble extends SpeechDisplay {
         return snapshot().value().getList("SpeechHistory", 10).copy();
     }
 
+    public NbtList historyFor(UUID viewer) {
+        return snapshotFor(viewer).value().getList("SpeechHistory", 10).copy();
+    }
+
     public void readHistory(NbtCompound nbt) {
         restore(new CompanionTag(nbt));
     }

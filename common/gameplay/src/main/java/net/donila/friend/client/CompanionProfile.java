@@ -21,7 +21,7 @@ public final class CompanionProfile extends ProfilePlatform {
             if (!state.editable() || !canUpdate()) return;
             SettingsFlow profile = draft();
             if (profile.saved()) {
-                Platform.get().sendToServer(new CompanionStyle.Update(profile.name, profile.skin, profile.scarf));
+                Platform.get().sendToServer(new CompanionStyle.Update(profile.name, profile.skin, profile.scarf, profile.ears));
             }
         });
         Platform.get().client().playDisconnect((player, client) -> current = null);
@@ -35,6 +35,8 @@ public final class CompanionProfile extends ProfilePlatform {
     }
 
     public static void applyPreview(net.donila.friend.entity.BoryaEntity doll) {
-        if (current != null && doll != null) doll.previewStyle(current.coat(), current.skin(), current.scarf());
+        if (current == null || doll == null) return;
+        doll.previewStyle(current.coat(), current.skin(), current.scarf());
+        doll.previewEars(current.ears(), net.donila.friend.entity.EarStyle.IDLE);
     }
 }

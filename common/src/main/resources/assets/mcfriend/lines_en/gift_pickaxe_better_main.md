@@ -16,3 +16,5 @@
 13. Now that's a gift! This one's for work, mine's for the stash. [взгляд радость] [тебе]
 14. Better than mine! I'll be digging with this. [взгляд радость] [тебе]
 15. Thanks! Now I've got a proper pickaxe. [взгляд радость] [тебе]
+16. This pick cuts through stone like butter! [взгляд радость] [тебе]
+17. With this pick I won’t miss mine. [взгляд радость] [тебе]

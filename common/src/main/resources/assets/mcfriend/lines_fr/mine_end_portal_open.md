@@ -9,3 +9,5 @@
 6. Tu y vas sans moi, hein ? Reviens vite, c'est tout. [тебе]
 7. Si tu vas là-bas, je rentre à la maison. [тебе] [дом]
 8. Pas de chemin pour moi là-bas... Reviens, d'accord ? [тебе]
+9. J’attendrai chez nous, même toute la nuit. [тебе] [дом]
+10. Promets-moi de revenir de l’End. [тебе]

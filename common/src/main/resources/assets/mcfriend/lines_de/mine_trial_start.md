@@ -8,3 +8,5 @@
 5. Es wacht auf! Bleib nah bei mir! [тебе]
 6. Gleich wird's heiß!
 7. Los geht's! [взгляд удивление]
+8. Rücken an Rücken, es geht los! [тебе]
+9. Pass auf, da kommen noch mehr! [тебе]

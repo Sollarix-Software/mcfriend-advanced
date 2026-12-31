@@ -16,3 +16,5 @@
 13. Não acho terra aqui. Tem aí? [тебе]
 14. Preciso de terra, só um pouquinho. Não tem onde cavar. [тебе]
 15. Me joga um pouco de terra? Eu mesmo não consigo cavar. [тебе]
+16. Sobrou terra nos bolsos? [тебе]
+17. Me empresta uns blocos pra fazer degraus? [тебе]

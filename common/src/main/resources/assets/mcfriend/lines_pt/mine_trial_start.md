@@ -8,3 +8,5 @@
 5. Tá acordando! Fica perto! [тебе]
 6. O bicho vai pegar!
 7. Lá vamos nós! [взгляд удивление]
+8. Costas com costas, começou! [тебе]
+9. Olha em volta, vem mais por aí! [тебе]

@@ -16,3 +16,5 @@
 13. Eu fico de vigia aqui em cima! [взгляд прищур] [голос спокойно] [тебе]
 14. Grita se precisar de mim. Eu não vou descer. [взгляд настороженный] [голос ворчит] [тебе]
 15. Ah, não. Tô bem aqui. [взгляд настороженный] [голос спокойно] [тебе]
+16. Vou vigiar a entrada. [взгляд настороженный] [голос спокойно] [тебе]
+17. Minhas patas não querem avançar. [взгляд испуг] [голос ворчит] [тебе]

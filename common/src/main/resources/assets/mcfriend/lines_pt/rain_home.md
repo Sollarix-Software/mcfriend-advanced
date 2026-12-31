@@ -20,3 +20,5 @@
 78. Que bom que a gente não ficou preso no meio do campo.
 79. Tá com cheiro de... [пауза 1] [взгляд вопрос] perto da fornalha. Tá cozinhando alguma coisa? [тебе]
 80. Em casa, a chuva não dá medo.
+81. Foi pra isso que fizemos um teto!
+82. Lá fora chove e eu aqui encolhidinho.

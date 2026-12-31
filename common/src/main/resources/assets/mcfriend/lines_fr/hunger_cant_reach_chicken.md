@@ -17,3 +17,5 @@
 14. La poule est derrière une clôture. C'est pas juste. [за преградой]
 15. Je te vois, tête de plume. Mais j'arrive pas à t'atteindre. [за преградой]
 16. La clôture gêne. Pff. [за преградой]
+17. Et moi je monte comment sans ailes, poulette ? [выше]
+18. C’est là que mon déjeuner a dégringolé. [ниже]

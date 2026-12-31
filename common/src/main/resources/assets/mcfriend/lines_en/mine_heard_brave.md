@@ -34,3 +34,5 @@
 31. Someone in the dark. Let them know I see them. [тебе] [кто-то] [в темноте] [взгляд прищур]
 32. Enemy there, in the dark. I won't lose him. [тебе] [кто-то] [в темноте]
 33. Enemy in the dark. Easy now, I'm with you. [тебе] [кто-то] [в темноте]
+34. That rattling gave the skeleton away. [тебе] [скелет]
+35. Let it scuttle, I'm not scared of spiders. [тебе] [паук]

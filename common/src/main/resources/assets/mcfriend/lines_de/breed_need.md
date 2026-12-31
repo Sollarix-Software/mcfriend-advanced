@@ -6,3 +6,5 @@
 3. Gib mir Weizen, Karotten oder Samen, und ich kümmere mich um die Herde! [тебе]
 4. Eine Schere wär gut, wenn du Wolle von den Schafen willst. [тебе]
 5. Gerade ist keiner bereit zur Zucht – lass sie sich ein bisschen ausruhen. [тебе]
+6. Lauter hungrige Augen starren auf meine leeren Pfoten. [тебе]
+7. Ohne Schere kann ich die Schafe nur streicheln. [тебе]

@@ -9,3 +9,5 @@
 6. ich geh nicht, bis du dich entschuldigst. [тебе]
 7. vielleicht später. gerade bin ich beleidigt. [тебе]
 8. auf keinen Fall. mach du. [тебе]
+9. Was, wenn du mich wieder einmauerst? [тебе]
+10. Such doch selbst hinter der Mauer! [тебе] [взгляд злость] [голос злой]

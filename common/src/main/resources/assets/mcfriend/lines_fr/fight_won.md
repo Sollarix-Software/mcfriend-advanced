@@ -61,3 +61,5 @@
 59. C'est dur de se battre contre quelqu'un qui sent la maison. [взгляд грусть] [ведьма] [один злой]
 60. Heureusement que ma maîtresse a pas vu ça. [взгляд грусть] [ведьма]
 61. C'est fini. Sans rancune, la sorcière. [взгляд обычный] [ведьма] [один злой]
+62. Même pas une moustache de travers. [взгляд прищур] [уверенный]
+63. Je peux souffler maintenant ? [взгляд удивление] [неуверенный]

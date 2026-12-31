@@ -11,3 +11,5 @@
 8. Finally quiet. So much moss here! [впервые] [взгляд удивление]
 9. We won! Now this is our room. [впервые]
 10. That's it. I hate places like this. [впервые] [взгляд недовольный] [голос ворчит]
+11. I like this room better quiet. [впервые]
+12. We won, I can pull my claws out of the floor! [впервые]

@@ -13,3 +13,5 @@
 10. Eu saio sozinho, para de ficar olhando. [тебе] [взгляд обида]
 11. Ótimo, agora tô todo grudento. [взгляд грусть] [голос спокойно]
 12. Teia pra todo lado! Como é que eu vou andar?
+13. Meus bigodes grudaram!
+14. Me embrulhei de presente pra aranha.

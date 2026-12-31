@@ -15,3 +15,5 @@
 12. Bon, on vivra un jour de plus.
 13. Désolé. Mais un chat doit manger. [взгляд грусть] [голос спокойно]
 14. Ma prise !
+15. Le déjeuner est servi !
+16. Ça valait le coup de ramper. [взгляд прищур] [голос спокойно]

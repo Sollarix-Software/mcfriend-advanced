@@ -16,3 +16,5 @@
 13. Rá, tilinta quando a gente pisa! [впервые] [зазвенел] [взгляд радость] [голос радость]
 14. Tilintando! Posso correr mais um pouquinho? [тебе] [впервые] [зазвенел] [взгляд радость] [голос радость]
 15. Que nem sininhos! [впервые] [зазвенел] [взгляд радость] [голос радость]
+16. Aqui as pedras dão flores roxas! [впервые] [первый взгляд]
+17. Pisei numa nota musical! [впервые] [зазвенел] [взгляд радость] [голос радость]

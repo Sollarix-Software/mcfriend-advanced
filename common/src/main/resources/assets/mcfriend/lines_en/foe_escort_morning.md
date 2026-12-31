@@ -8,3 +8,5 @@
 6. Yay, light! No need to be scared. [взгляд радость]
 7. Right, morning. Thanks for the night! [взгляд радость] [тебе]
 8. Night's over! [взгляд радость] [тебе]
+9. Daybreak, now I'm brave all by myself! [взгляд радость] [тебе]
+10. Thanks, I can see the path in the morning light. [взгляд радость] [тебе]

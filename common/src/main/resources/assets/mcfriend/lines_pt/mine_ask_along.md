@@ -14,3 +14,5 @@
 11. Eu também quero ir pra mina com você. Posso? [тебе]
 12. Você não se importa se eu for pra mina com você, né? [тебе] [взгляд радость]
 13. Vai me levar pra mina? Nunca estive tão fundo. [тебе] [взгляд удивление]
+14. Posso seguir suas tochas? [тебе]
+15. Tem lugar pra um gato na mina? [тебе]

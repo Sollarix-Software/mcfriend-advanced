@@ -11,3 +11,5 @@
 8. Warum hast du überhaupt den Boden gesprengt? Was hat er dir getan? [тебе]
 9. Mach das noch mal, und ich zieh zu den Hühnern. Und ich hasse Hühner. [тебе]
 10. Hättest wenigstens ein paar Fische betäuben können. Wäre nützlich gewesen. [тебе]
+11. Kannst du nicht leiser sprengen? [тебе]
+12. Jetzt trau ich meinen Ohren nicht mehr. [тебе]

@@ -16,3 +16,5 @@
 13. Đuổi kịp rồi nhé. Lấy đi. [тебе] [взгляд радость] [голос спокойно]
 14. Cậu chẳng đợi mình gì cả à? Cầm lấy này. [тебе]
 15. Mình đánh hơi tìm ra cậu đấy. Đùa thôi. Cầm lấy này. [тебе]
+16. Tìm đồ ăn còn nhanh hơn tìm cậu. [тебе]
+17. Đứng yên, bữa trưa đuổi kịp cậu rồi! [взгляд радость] [тебе]

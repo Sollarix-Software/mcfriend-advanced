@@ -12,6 +12,7 @@ import net.donila.friend.platform.CompanionTag;
 public abstract class SpeechDisplay extends SpeechSequence {
     private final BoryaEntity companion;
     private CompanionTag privateSpeech;
+    private UUID lastRecipient;
     private final List<CompanionTag> history = new ArrayList<>();
     private static final int HISTORY_LIMIT = 32;
     private String text = "";
@@ -32,6 +33,9 @@ public abstract class SpeechDisplay extends SpeechSequence {
     @Override void remember(Lines.Phrase phrase) {
         CompanionTag entry = new CompanionTag();
         entry.putString("text", phrase.text());
+        if (whose instanceof CompanionChat.Recipient) {
+            entry.putUuid("Recipient", ((CompanionChat.Recipient)whose).id);
+        }
         String speaker = customName();
         if (speaker != null) entry.putString("speaker", speaker);
         entry.putLong("tick", gameTime());
@@ -59,6 +63,17 @@ public abstract class SpeechDisplay extends SpeechSequence {
         return copy;
     }
 
+    final CompanionTag snapshotFor(UUID viewer) {
+        CompanionTag copy = new CompanionTag();
+        List<CompanionTag> visible = new ArrayList<>();
+        for (CompanionTag entry : history) {
+            UUID recipient = entry.uuid("Recipient");
+            if (recipient == null || recipient.equals(viewer)) visible.add(entry);
+        }
+        copy.putChildren("SpeechHistory", visible);
+        return copy;
+    }
+
     final void restore(CompanionTag nbt) {
         history.clear();
         for (CompanionTag entry : nbt.children("SpeechHistory")) {
@@ -73,12 +88,17 @@ public abstract class SpeechDisplay extends SpeechSequence {
 
     @Override void placed2(String text, Map<String, String> textTranslations) {
         CompanionTag bundle = stackUp(text, textTranslations, mood, number);
-        if (whose == BoryaChat.class) bundle.putBoolean("chatReply", true);
+        boolean chat = whose instanceof CompanionChat.Recipient;
+        if (chat || whose == BoryaChat.class) bundle.putBoolean("chatReply", true);
         boolean social = whose instanceof net.donila.friend.entity.CompanionMeetings;
         if (social) bundle.putBoolean("social", true);
-        if (companion != null && !clientSide() && companion.ownerId().isPresent()) {
-            sendPrivate(companion.ownerId().get(), social ? emptySpeech() : bundle);
-            publish(social ? bundle : emptySpeech());
+        UUID recipient = chat ? ((CompanionChat.Recipient)whose).id
+            : companion == null || social ? null : companion.ownerId().orElse(null);
+        if (lastRecipient != null && !lastRecipient.equals(recipient)) sendPrivate(lastRecipient, emptySpeech());
+        lastRecipient = recipient;
+        if (recipient != null && !clientSide()) {
+            sendPrivate(recipient, bundle);
+            publish(emptySpeech());
             readSpeech(bundle);
         } else {
             publish(bundle);

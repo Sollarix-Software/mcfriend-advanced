@@ -11,3 +11,5 @@
 28. Mùi như đầm lầy. Nhưng đẹp! [взгляд прищур] [голос спокойно] [тебе]
 29. Cảm ơn! Cậu không tìm thấy những thứ này mỗi ngày. [взгляд радость] [тебе]
 30. Màu sắc của bầu trời sau khi mưa. [взгляд радость] [тебе]
+31. Cậu đến tận đầm lầy hái hoa này à? [взгляд удивление] [тебе]
+32. Cứ như bướm xanh đậu trên cành. [взгляд радость] [тебе]

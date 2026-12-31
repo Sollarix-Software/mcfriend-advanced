@@ -9,3 +9,5 @@
 6. Got a pickaxe, I'm gone. [тебе]
 7. Going to dig. Back soon. [тебе]
 8. Miner Borya reporting for duty. [тебе] [взгляд радость]
+9. Pickaxe in paw and down I go! [тебе]
+10. Time to see what's under us. [тебе]

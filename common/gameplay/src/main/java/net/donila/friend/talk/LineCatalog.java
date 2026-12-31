@@ -174,12 +174,22 @@ final class LineCatalog<K> extends LineGrammar {
             List<String> source = Lines.readIt(file);
             if (source == null) continue;
             String group = Lines.group(source);
-            if (group == null) parse(kind, source, Lines.readTranslations(file));
-            else groups.put(kind, key.apply(group));
+            if (group != null) groups.put(kind, key.apply(group));
+            if (group == null || !Lines.number2(source).isEmpty()) {
+                parse(kind, source, Lines.readTranslations(file));
+            }
         }
         for (K group : new LinkedHashSet<>(groups.values())) {
             if (!loadFile(group)) McFriend.LOGGER.warn("Реплики: нет группы {}{}.md", FOLDER, path.apply(group));
         }
+        // Pure aliases share the group identity. Species with their own lines also
+        // inherit the shared pool, without leaking species-specific lines to siblings.
+        groups.entrySet().removeIf(entry -> {
+            List<Lines.SpokenLine> specific = lines.get(entry.getKey());
+            if (specific == null) return false;
+            specific.addAll(lines.getOrDefault(entry.getValue(), List.of()));
+            return true;
+        });
         for (K kind : topics) loadFile(kind);
         for (K kind : flowers) loadFile(kind);
         for (K kind : food) loadFile(kind);

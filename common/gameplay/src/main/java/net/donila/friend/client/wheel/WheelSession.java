@@ -23,6 +23,7 @@ final class WheelSession {
     }
 
     private final boolean portrait;
+    final Integer visitorTarget;
     private ToIntFunction<String> measure;
     private int width;
     private int height;
@@ -51,6 +52,19 @@ final class WheelSession {
         this.released = !keyDown;
         this.wheel = wheel;
         this.portrait = portrait;
+        this.visitorTarget = wheel == null ? null : visitorTarget(wheel);
+    }
+
+    private static Integer visitorTarget(WheelShow wheel) {
+        for (WheelShow.Answer option : wheel.answer()) {
+            if (!"visitor_menu".equals(option.id())) continue;
+            try {
+                return Integer.valueOf(option.text());
+            } catch (NumberFormatException missing) {
+                return -1;
+            }
+        }
+        return null;
     }
 
     interface Caption {
@@ -102,7 +116,7 @@ final class WheelSession {
         this.cy = height / 2.0F;
         if (!began) {
             began = true;
-            TrackingWheel.add(wheel.answer());
+            if (!wheel.answer().removeIf(a -> "visitor_menu".equals(a.id()))) TrackingWheel.add(wheel.answer());
             for (WheelShow.Answer answer : WheelShow.inFolder(wheel.answer(), folder)) {
                 button.add(new Button(answer));
             }

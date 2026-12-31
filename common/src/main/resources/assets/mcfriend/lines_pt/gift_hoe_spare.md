@@ -16,3 +16,5 @@
 13. Minha dona também tinha duas enxadas. Valeu! [взгляд радость] [тебе]
 14. Valeu! Quando a minha quebrar, pego a sua. [взгляд обычный] [тебе]
 15. Uma enxada reserva, isso que é planejamento! Valeu. [взгляд радость] [тебе]
+16. Vou guardar essa pro segundo canteiro. [взгляд радость] [тебе]
+17. Mesmo quebrando uma, dá tempo de plantar! [взгляд радость] [тебе]

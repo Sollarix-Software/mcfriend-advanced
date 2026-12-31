@@ -13,3 +13,5 @@
 10. Heading into the woods for a bit. [взгляд обычный] [тебе]
 11. Going for wood while it's still light. [взгляд обычный] [тебе]
 12. Be back soon, just gotta chop some wood. [взгляд радость] [тебе]
+13. I need sticks for handles, off for wood. [тебе]
+14. I’ll gather wood for my tools. [тебе]

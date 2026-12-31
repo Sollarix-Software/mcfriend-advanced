@@ -16,3 +16,5 @@
 13. Hier passt nichts mehr rein. Hier. [взгляд обычный] [тебе]
 14. Danke, aber ich trag so schon kaum alles. Hier. [взгляд обычный] [тебе]
 15. Kein Platz, sonst würde ich's nehmen. Hier. [взгляд радость] [тебе]
+16. Nicht mal ein Schnurrhaar passt rein, nimm’s zurück. [взгляд грусть] [тебе]
+17. Mein Beutel platzt, wenn ich das noch nehm! [взгляд удивление] [тебе]

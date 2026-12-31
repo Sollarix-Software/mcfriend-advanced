@@ -11,6 +11,11 @@ import net.minecraft.entity.Entity;
 final class CompanionWorld {
     private CompanionWorld() {}
 
+    static MinecraftServer server(BoryaEntity who) { return ((ServerWorld)who.getEntityWorld()).getServer(); }
+    static void visitShared(MinecraftServer server, java.util.function.Consumer<BoryaEntity> visitor) {
+        visit(server, who -> { if (who.sharedCompanion()) visitor.accept(who); });
+    }
+
     static UUID id(Entity entity) { return entity.getUuid(); }
     static void discard(BoryaEntity entity) { entity.remove(); }
     static boolean dedicated(MinecraftServer server) { return server.isDedicated(); }

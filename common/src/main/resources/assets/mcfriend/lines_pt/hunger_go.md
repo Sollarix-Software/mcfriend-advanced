@@ -16,3 +16,5 @@
 13. Não demoro. Com fome. [тебе]
 14. Espera ou vai andando, eu te alcanço. [тебе]
 15. Certo, pausa pro almoço. [тебе] [взгляд радость] [голос радость]
+16. Vou ficar duas mordidas pra trás. [тебе]
+17. Um lanche e disparo atrás de você! [тебе] [взгляд радость] [голос радость]

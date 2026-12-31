@@ -11,3 +11,5 @@
 28. Riecht nach Sumpf. Aber hübsch! [взгляд прищур] [голос спокойно] [тебе]
 29. Danke! So was findet man nicht jeden Tag. [взгляд радость] [тебе]
 30. Die Farbe vom Himmel nach dem Regen. [взгляд радость] [тебе]
+31. Warst du extra dafür im Sumpf? [взгляд удивление] [тебе]
+32. Wie ein blauer Schmetterling auf einem Stängel. [взгляд радость] [тебе]

@@ -16,3 +16,5 @@
 13. Olha quanta ferramenta! Muito obrigado! [взгляд радость] [тебе]
 14. Uau, você manda bem mesmo! Valeu! [взгляд радость] [тебе]
 15. Valeu! Agora me sinto um profissional de verdade. [взгляд радость] [тебе]
+16. Hoje é meu aniversário? [взгляд вопрос] [тебе]
+17. Tanto presente que perdi a conta! [взгляд удивление] [тебе]

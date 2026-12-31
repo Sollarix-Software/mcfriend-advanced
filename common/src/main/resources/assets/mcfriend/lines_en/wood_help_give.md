@@ -8,3 +8,5 @@
 5. Here. Nice working with you. [взгляд радость] [тебе]
 6. Here, chopped it while you were chopping. [взгляд обычный] [тебе]
 7. We're awesome! [взгляд радость] [тебе]
+8. Add my logs to yours. [взгляд обычный] [тебе]
+9. Look how much we chopped together! [взгляд радость] [тебе]

@@ -8,3 +8,5 @@
 5. Hier. Schön, mit dir zu arbeiten. [взгляд радость] [тебе]
 6. Hier, hab gehackt, während du gehackt hast. [взгляд обычный] [тебе]
 7. Wir sind klasse! [взгляд радость] [тебе]
+8. Leg meine Stämme zu deinen. [взгляд обычный] [тебе]
+9. So viel haben wir zusammen gefällt! [взгляд радость] [тебе]

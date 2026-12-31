@@ -16,3 +16,5 @@
 13. Quase me afoguei! Por que você fez isso? [тебе]
 14. Argh, água no ouvido. Culpa sua. [взгляд недовольный] [тебе]
 15. Era só falar que eu tava sujo. [тебе]
+16. Não pedi pra você me dar banho! [тебе]
+17. Agora vou me sacudir em cima de você! [взгляд недовольный] [тебе]

@@ -16,3 +16,5 @@
 13. O inventário tá explodindo. Tenho que descarregar em casa. [тебе]
 14. Zero espaço. Volta pra casa, descarrega, depois continua. [тебе]
 15. Inventário cheio. Se a gente não passar em casa, vou largar equipamento. [взгляд недовольный] [тебе]
+16. Casa tá longe e o saco já tá estourando. [тебе]
+17. Dá pra esvaziar um bolso meu antes? [тебе]

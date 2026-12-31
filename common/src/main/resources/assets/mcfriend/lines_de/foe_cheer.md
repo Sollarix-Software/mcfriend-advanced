@@ -11,3 +11,5 @@
 9. Fester! [взгляд злость] [тебе]
 10. Das war mal ein Treffer! [взгляд радость] [тебе]
 11. Gib nicht auf! [взгляд испуг] [тебе]
+12. Genau so, noch mal! [взгляд радость] [тебе]
+13. Ich drück dir alle vier Pfoten! [взгляд радость] [тебе]

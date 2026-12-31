@@ -16,3 +16,5 @@
 13. Komm da endlich raus! Ich bin zu Hause. [взгляд грусть] [голос спокойно] [тебе]
 14. Ich geh nach Hause und warte. Da ist es wenigstens hell. [взгляд обычный] [голос спокойно] [тебе]
 15. Ich will nicht ins Dunkle. Ich geh nach Hause. [взгляд испуг] [голос спокойно] [тебе]
+16. Du in die Mine, ich an den Ofen. [взгляд обычный] [голос спокойно] [тебе]
+17. Von zu Hause seh ich das Loch wenigstens nicht. [взгляд испуг] [голос ворчит] [тебе]

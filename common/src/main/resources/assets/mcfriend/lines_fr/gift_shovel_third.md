@@ -16,3 +16,5 @@
 13. Je suis pas un entrepôt de pelles. Reprends-la. [взгляд прищур] [тебе]
 14. Tu m'as donné une autre pelle ? J'en ai déjà deux. Tiens. [взгляд вопрос] [тебе]
 15. Assez de pelles ! Prends celle-là. [взгляд радость] [тебе]
+16. Trois pelles et je suis seul à creuser ! [взгляд прищур] [тебе]
+17. Creuse avec celle-ci, j’en ai deux. [взгляд обычный] [тебе]

@@ -9,3 +9,5 @@
 6. Nếu có ai cắn mình, liệu mình có biến thành ma cà rồng không? Hay mèo dơi?
 7. Rung động như một người điên. [летает]
 8. Có cả tấn vào ban đêm.
+9. Nó ngủ treo ngược, mình thì rớt mất.
+10. Chuột ơi, trần nhà không tính là chỗ trốn đâu!

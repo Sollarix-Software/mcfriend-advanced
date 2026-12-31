@@ -11,3 +11,5 @@
 8. T'éloigne pas, compris ? [тебе] [впервые]
 9. Aïe, c'est vraiment lugubre... [впервые]
 10. J'ai l'impression qu'on devrait pas être ici. [тебе] [впервые]
+11. Même ronronner, c’est trop fort ici. [впервые]
+12. Je crois que le sol nous entend. [впервые]

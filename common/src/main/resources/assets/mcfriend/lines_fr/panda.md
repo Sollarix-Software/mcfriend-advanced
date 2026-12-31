@@ -7,3 +7,5 @@
 6. Garçon ou fille ?
 7. Ils aiment le poisson ? C'est des ours, non ?
 8. Des yeux tristes.
+9. On entend le bambou craquer à des kilomètres.
+10. Le panda est déjà en pyjama.

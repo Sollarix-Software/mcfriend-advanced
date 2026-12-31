@@ -8,3 +8,5 @@
 6. Ça sent quelque chose de bon. Ou alors je l'imagine. [взгляд вопрос]
 7. C'est joli ici, si on regarde bien. [взгляд радость]
 8. Ma maîtresse disait : qui va doucement garde sa queue intacte. [взгляд прищур]
+9. Les poissons ont des chats préférés ? [взгляд вопрос]
+10. Il faudrait inventer une poche à soleil.

@@ -7,3 +7,5 @@
 6. Olha essa crina!
 7. Aposto que ela é rápida.
 8. Gosta de maçã. Esquisito. Peixe é bem mais gostoso...
+9. Isso que é rabo pra espantar moscas!
+10. Só chego perto dela pela frente. [взгляд прищур] [голос ворчит] [тебе]

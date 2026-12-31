@@ -10,3 +10,5 @@
 8. Thanks! On our way. [взгляд радость] [тебе]
 9. Knew you wouldn't ditch me! [взгляд радость] [тебе]
 10. Ooh, come on, let's hurry! [взгляд радость] [тебе]
+11. Then I'm sticking close! [взгляд радость] [тебе]
+12. Let's go, my paws are warmed up! [взгляд радость] [тебе]

@@ -16,3 +16,5 @@
 13. I'll put these with the rest. There's already loads. [тебе]
 14. Now I won't have to dig for ages. [тебе]
 15. Plenty of blocks. You can stop throwing 'em. [тебе]
+16. You're stuffing a whole hill in my bag! [тебе]
+17. Keep those, I'm stocked up. [тебе]

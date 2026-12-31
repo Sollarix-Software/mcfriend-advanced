@@ -13,3 +13,5 @@
 10. Vou dar um pulo na floresta. [взгляд обычный] [тебе]
 11. Vou buscar madeira enquanto ainda tá claro. [взгляд обычный] [тебе]
 12. Volto logo, só tenho que cortar um pouco de madeira. [взгляд радость] [тебе]
+13. Preciso de cabos, vou buscar madeira. [тебе]
+14. Vou juntar madeira para as minhas ferramentas. [тебе]

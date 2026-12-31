@@ -16,3 +16,5 @@
 13. Mình thấy hơi nóng rồi. Để yên chỗ quặng này thôi. [тебе]
 14. Dung nham ở ngay sau quặng. Mình không đào đâu. [тебе] [взгляд страх]
 15. Chủ cũ từng dạy mình, đá ấm là gần đó có dung nham. [тебе]
+16. Đập quặng ra là dung nham tràn vào đây! [тебе] [взгляд испуг]
+17. {ore} {where} đang chặn dung nham. [тебе]

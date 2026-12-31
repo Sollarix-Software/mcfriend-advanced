@@ -51,3 +51,5 @@
 48. Đi ngủ ngon nhất từ trước tới giờ. Được rồi, nó không phải là tốt nhất. [энергия 9-10]
 49. Nạp tiền cho cả tuần tới. [энергия 9-10]
 50. Mình dậy rồi! Đầy năng lượng! [энергия 9-10]
+51. Trả lại đoạn cuối giấc mơ cho tớ. [вена] [энергия 3-5]
+52. Rồi, tớ mở một mắt rồi. [энергия 9-10] [взгляд прищур]

@@ -16,3 +16,5 @@
 13. Plus rien ne rentre là-dedans. Tiens. [взгляд обычный] [тебе]
 14. Merci, mais j'arrive à peine à tout porter. Tiens. [взгляд обычный] [тебе]
 15. Pas de place, sinon je l'aurais pris. Tiens. [взгляд радость] [тебе]
+16. Même une moustache ne rentre plus, reprends ça. [взгляд грусть] [тебе]
+17. Mon sac va craquer si je prends ça ! [взгляд удивление] [тебе]

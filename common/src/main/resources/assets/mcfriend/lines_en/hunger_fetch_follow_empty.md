@@ -16,3 +16,5 @@
 13. ugh, almost had it. fine, coming. [тебе]
 14. didn't catch a single critter. coming. [тебе]
 15. came back empty-pawed. you called too fast. [тебе]
+16. Search is off, I’m coming empty-pawed. [тебе]
+17. So we’re setting off hungry? [взгляд вопрос] [тебе]

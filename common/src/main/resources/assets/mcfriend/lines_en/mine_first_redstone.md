@@ -12,3 +12,5 @@
 9. They make contraptions with it. Beats me. [взгляд обычный] [голос спокойно]
 10. Not gold. But it's pretty.
 11. Just dust, but look how happy I am!
+12. Now I'm leaving red paw prints!
+13. Can you open a door with this dust? [тебе]

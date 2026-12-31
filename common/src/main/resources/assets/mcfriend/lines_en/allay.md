@@ -8,3 +8,5 @@
 6. Bluish.
 7. Pretty neat.
 8. They say it's useful. But I'm more useful.
+9. Allay, can you find me another fish?
+10. Would he dance to my purring?

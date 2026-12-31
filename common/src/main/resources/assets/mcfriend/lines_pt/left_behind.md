@@ -11,3 +11,5 @@
 8. Você é rápido demais pra um gato cansado.
 9. Te achei! Achei que você tinha me perdido. Ou eu te perdi.
 10. Da próxima vez corre mais devagar.
+11. Um passo seu vale três meus!
+12. Perdi meu próprio rastro te procurando.

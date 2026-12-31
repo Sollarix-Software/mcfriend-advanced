@@ -8,3 +8,5 @@
 5. Can reach from here. Catch! [взгляд прищур] [тебе]
 6. Climbed up high. Catch! [взгляд удивление] [тебе]
 7. Catching? Throwing! [взгляд вопрос] [тебе]
+8. Hey up there, logs coming up! [взгляд радость] [тебе]
+9. Reach down, I'll toss it up! [взгляд обычный] [тебе]

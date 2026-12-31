@@ -16,3 +16,5 @@
 13. Merci ! Avec des blocs, je ne serai pas coincé. [тебе]
 14. Merci ! Ça m'a fait gagner du temps. [тебе]
 15. Merci ! Maintenant, je peux grimper cette colline aussi. [тебе]
+16. Merci, mes pattes creuseront moins ! [тебе]
+17. De quoi faire un joli petit pont ! [тебе]

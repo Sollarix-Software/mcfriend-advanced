@@ -16,3 +16,5 @@
 13. Se tivesse outra árvore, eu ajudava. [взгляд обычный] [тебе]
 14. Ai, ajudaria, mas não tem outra árvore. [взгляд грусть] [тебе]
 15. Não tem outra árvore, senão eu ajudava. [взгляд обычный] [тебе]
+16. Uma árvore pra dois é meio pouco. [взгляд грусть] [тебе]
+17. Por aqui só sobrou mato pra cortar. [взгляд обычный] [тебе]

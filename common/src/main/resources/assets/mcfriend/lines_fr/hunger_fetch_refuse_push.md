@@ -16,3 +16,5 @@
 13. non. je te parle pas. [тебе]
 14. tu me pousses dans l'eau, et tu crois que je vais te nourrir ? [тебе] [взгляд злость] [голос злой]
 15. plus tard. là, je suis vexé et mouillé. [тебе]
+16. Je dégouline encore et tu veux à manger ? [тебе]
+17. Va pêcher là où tu m’as baigné. [тебе] [взгляд прищур]

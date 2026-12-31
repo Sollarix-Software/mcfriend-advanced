@@ -7,3 +7,5 @@
 6. Wenn ich tonnenweise Fisch esse, werd ich dann auch so groß?
 7. Guck mal, wie wichtig der aussieht.
 8. Einer von uns. Irgendwie.
+9. Seine Faust ist so groß wie ich!
+10. Wer schützt ihn vor Rost?

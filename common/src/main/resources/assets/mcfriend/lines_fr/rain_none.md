@@ -21,3 +21,5 @@
 98. Chat mouillé = chat fâché. Retiens-le. [тебе]
 99. C'est pas de la pluie. C'est une épreuve.
 100. Donne-moi au moins un poncho ! [тебе]
+101. Rien qu’un bloc au-dessus de ma tête !
+102. Je peux m’abriter sous ton menton ? [тебе]

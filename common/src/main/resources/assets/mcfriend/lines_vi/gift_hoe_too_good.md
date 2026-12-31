@@ -16,3 +16,5 @@
 13. Cuốc kim cương á? Cậu đùa à, mình làm hỏng mất. Cậu lấy lại đi. [взгляд испуг] [алмазная] [тебе]
 14. Cuốc từ Địa ngục à? Mình sợ dùng cái này lắm. Trả cậu này. [взгляд испуг] [незеритовая] [тебе]
 15. Chỉ có cao thủ mới dùng được cái này. Cậu giữ nhé. [взгляд прищур] [незеритовая] [тебе]
+16. Mình còn phải lớn thêm mới dùng nổi cuốc này. [взгляд грусть] [тебе]
+17. Dạy mình trước đã, giờ cậu cứ giữ nhé. [взгляд обычный] [тебе]

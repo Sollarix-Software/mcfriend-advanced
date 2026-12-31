@@ -64,3 +64,5 @@
 61. I didn't do anything! [взгляд испуг] [зверь]
 62. Don't bite! [взгляд испуг] [зверь]
 63. Back off, I'm friendly! [взгляд испуг] [зверь]
+64. Let me get behind you! [взгляд испуг] [тебе]
+65. It’s grabbing at my tail! [взгляд испуг] [тебе]

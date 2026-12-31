@@ -34,3 +34,5 @@
 31. Ai đó trong bóng tối. Cho họ biết mình thấy họ. [тебе] [кто-то] [в темноте] [взгляд прищур]
 32. Có kẻ địch trong bóng tối. Mình sẽ không để nó thoát. [тебе] [кто-то] [в темноте]
 33. Kẻ thù trong bóng tối. Bình tĩnh, mình sẽ đi với cậu. [тебе] [кто-то] [в темноте]
+34. Tiếng xương lách cách làm lộ bộ xương rồi. [тебе] [скелет]
+35. Cứ sột soạt đi, mình chẳng sợ nhện. [тебе] [паук]

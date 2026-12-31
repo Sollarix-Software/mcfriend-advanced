@@ -16,3 +16,5 @@
 13. Wurde auch Zeit. Ich warte schon ewig.
 14. Und da ist das Mittagessen.
 15. Aha! Gefunden!
+16. Mein Mittagessen läuft weg!
+17. Leise, sonst verscheuch ich mein Abendessen. [взгляд прищур] [голос спокойно]

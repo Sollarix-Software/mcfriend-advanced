@@ -2,3 +2,5 @@
 1. Xis!
 2. Pronto, não vou me mexer.
 3. Tô sorrindo!
+4. Peeixe!
+5. Pega esse sorriso!

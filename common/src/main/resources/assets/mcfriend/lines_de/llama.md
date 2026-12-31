@@ -7,3 +7,5 @@
 6. Die sind süß. Aber sie spucken. Dann nicht mehr süß.
 7. Guckt auf alle herab. Wortwörtlich.
 8. Ich hab mal ein Anstarr-Duell mit einem Lama gemacht. Verloren. Weil es angefangen hat zu spucken. Ziemlich sicher, dass das Schummeln ist. Aber hey, was weiß ich schon? [тебе]
+9. Darf ich hinter dem Lama stehen?
+10. Oje, sie bläst die Backen auf! [взгляд испуг] [голос урон]

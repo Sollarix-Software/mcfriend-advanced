@@ -9,3 +9,5 @@
 6. Chicken. Well, a chicken is a chicken.
 7. It falls from a height and doesn't break. I tested it. Don't ask why... [тебе]
 8. Feathers.
+9. A walking pillow with a beak.
+10. Think the egg's ready yet? [тебе]

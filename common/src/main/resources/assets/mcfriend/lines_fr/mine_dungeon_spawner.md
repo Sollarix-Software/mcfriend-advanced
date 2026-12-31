@@ -13,3 +13,5 @@
 10. Attention, générateur d'araignées ! [тебе] [паук]
 11. Des araignées sortent de là ! [тебе] [паук]
 12. Générateur d'araignées, je déteste ces trucs... [паук] [взгляд страх]
+13. Un tout petit zombie tourne dans la cage ! [тебе] [зомби]
+14. Cette cage fabrique des araignées ! [тебе] [паук]

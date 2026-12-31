@@ -10,3 +10,5 @@
 8. Hab doch gesagt, wir schaffen das! [взгляд не испугался] [тебе]
 9. Stille. Gut. [взгляд радость]
 10. Die Beine zittern immer noch. [взгляд испуг]
+11. Alle Schnurrhaare noch dran! [взгляд радость]
+12. Ich hatte mich schon vom Abendessen verabschiedet. [взгляд испуг]

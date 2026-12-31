@@ -7,3 +7,5 @@
 6. C'est bon ? J'en ai jamais goûté.
 7. Tant de monstres sous l'eau. C'est pour ça que je déteste l'eau !
 8. À bien y penser, le faire griller, c'est pas dur. Faut juste trouver comment le fourrer dans le four
+9. Tant de pattes et pas un pas sur terre.
+10. Il transporte sa propre encre ?

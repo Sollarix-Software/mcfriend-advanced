@@ -16,3 +16,5 @@
 13. Tá vendo as gotas? Tem água lá em cima. Não cava pra cima. [тебе] [вода сверху]
 14. Pingando... água em cima, vai inundar a gente. [тебе] [вода сверху]
 15. Água em cima desse bloco. Com calma. [тебе] [вода сверху]
+16. Sai pro lado, vai cair cascalho! [тебе] [гравий]
+17. Essas gotas laranjas entregaram a lava lá em cima. [тебе] [лава сверху]

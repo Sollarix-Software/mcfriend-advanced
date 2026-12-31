@@ -16,3 +16,5 @@
 13. Lại không có cuốc chim nữa.
 14. Cuốc chim hỏng rồi. [взгляд обычный] [голос спокойно]
 15. Thôi, vừa làm xong là hỏng luôn. [взгляд обычный] [голос спокойно]
+16. Cuốc chim vỡ vụn ngay trong tay mình.
+17. Mình cứ tưởng đá nứt cơ.

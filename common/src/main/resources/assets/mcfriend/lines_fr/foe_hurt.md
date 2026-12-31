@@ -8,3 +8,5 @@
 5. Ouille, j'ai mal au flanc... Faut que je me cache. [взгляд грусть]
 6. Encore un coup et je suis fichu ! [взгляд испуг]
 7. Faut que je me fasse oublier un moment ! [взгляд грусть]
+8. Même remuer la queue me fait mal. [взгляд грусть]
+9. Encore un coup et je tombe ! [взгляд испуг]

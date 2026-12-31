@@ -16,3 +16,5 @@
 13. Fine, just don't yell at me later. [взгляд прищур] [тебе]
 14. I'll put it at my place, won't bother you. [взгляд обычный] [тебе]
 15. Sweet, my little nook. [взгляд радость] [тебе]
+16. I’ll pick a corner then. [тебе]
+17. I’ll sniff out a spot! [тебе] [взгляд радость]

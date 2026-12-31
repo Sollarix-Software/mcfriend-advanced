@@ -14,3 +14,5 @@
 11. Chờ đã, sắt vẫn chưa tan chảy! Trả nhiên liệu. [взгляд недовольный] [тебе]
 12. Không hay đâu. Mình không có gì để đốt! [взгляд недовольный] [тебе]
 13. Này, còn vụ cháy thì sao? Trả nhiên liệu! [взгляд недовольный] [тебе]
+14. Trả lại đi, lửa sắp tắt rồi! [взгляд недовольный] [тебе]
+15. Đó là chỗ nhiên liệu cuối cùng đấy! [взгляд недовольный] [тебе]

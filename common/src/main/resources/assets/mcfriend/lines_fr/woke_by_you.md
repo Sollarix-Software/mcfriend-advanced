@@ -51,3 +51,5 @@
 48. Adieu, la meilleure sieste de tous les temps. Bon, c'était pas la meilleure. [энергия 9-10]
 49. Reposé pour toute la semaine. [энергия 9-10]
 50. Je suis debout ! Plein d'énergie ! [энергия 9-10]
+51. Rends-moi la fin de mon rêve. [вена] [энергия 3-5]
+52. Bon, j’ai déjà un œil ouvert. [энергия 9-10] [взгляд прищур]

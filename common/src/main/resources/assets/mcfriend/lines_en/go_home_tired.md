@@ -19,3 +19,5 @@
 16. Going home. If I spot a bed on the way, I'm crashing. [взгляд грусть] [тебе]
 17. Home... If I find a bed en route, I'm napping. [взгляд грусть] [тебе]
 18. Heading home. Gonna scout for a nap spot on the way. [взгляд обычный] [голос спокойно] [тебе]
+19. Just let me crawl as far as the bed. [взгляд грусть] [тебе]
+20. Paws, carry me home… [взгляд обычный] [голос спокойно] [тебе]

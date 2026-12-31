@@ -12,3 +12,5 @@
 8. Lần sau mình sẽ bắt kịp cậu.
 9. Uh-hả. Cậu đã xuất hiện. Cậu vẫn còn giận cậu.
 10. Chờ đợi và bỏ chạy. Ghi chú.
+11. Ngái ngủ nên mình chạy chậm hơn thôi.
+12. Lần sau tới lượt mình gọi cậu dậy!

@@ -11,3 +11,5 @@
 78. La plus jolie des fleurs blanches ! [взгляд радость] [тебе]
 79. Je la mets dans ma poche. Très délicatement. [взгляд обычный] [голос спокойно] [тебе]
 80. Blanche ! Ma couleur préférée. [взгляд радость] [тебе]
+81. Un flocon sur une tige verte ! [взгляд радость] [тебе]
+82. Il faut que je me lave les pattes avant de toucher ces pétales. [взгляд обычный] [тебе]

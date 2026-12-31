@@ -6,3 +6,5 @@
 3. Donne-moi du blé, des carottes ou des graines, et je m'occupe du troupeau ! [тебе]
 4. Il me faudrait une paire de cisailles si tu veux la laine des moutons. [тебе]
 5. Personne n'est prêt à se reproduire pour l'instant — laisse-les se reposer un peu. [тебе]
+6. Tous ces yeux affamés fixent mes pattes vides. [тебе]
+7. Sans cisailles, je peux juste caresser les moutons. [тебе]

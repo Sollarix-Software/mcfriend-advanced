@@ -10,3 +10,5 @@
 8. Sozinho de noite não dá. Me acompanha? [взгляд грусть] [тебе]
 9. Eba, você tá aqui! Me leva pra casa? [взгляд радость] [тебе]
 10. Tô com medo. Você me leva pra casa? [взгляд грусть] [тебе]
+11. Posso ir junto dos seus pés até em casa? [взгляд вопрос] [тебе]
+12. Fica comigo pelo menos até a porta. [взгляд грусть] [тебе]

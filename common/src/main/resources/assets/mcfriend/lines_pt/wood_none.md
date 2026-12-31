@@ -7,3 +7,5 @@
 4. Procurei. Nenhuma árvore em lugar nenhum. [взгляд грусть] [тебе]
 5. Nem uma árvore à vista. Nem lá longe. [взгляд удивление] [тебе]
 6. Não tem floresta nenhuma aqui. [взгляд грусть] [тебе]
+7. Corri tanto e nem uma lasca. [взгляд грусть] [тебе]
+8. Que tal plantar uma floresta primeiro? [взгляд вопрос] [тебе]

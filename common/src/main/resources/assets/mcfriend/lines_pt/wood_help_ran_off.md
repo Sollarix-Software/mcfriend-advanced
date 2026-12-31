@@ -9,3 +9,5 @@
 6. Podia ter esperado, sabia. Toma os troncos. [взгляд обида] [тебе]
 7. Assim você vai me perder. Toma, pega a madeira. [взгляд недовольный] [тебе]
 8. Da próxima vez me espera. Toma seus troncos. [взгляд недовольный] [тебе]
+9. É difícil correr atrás de você com os troncos! [взгляд недовольный] [тебе]
+10. A árvore mal caiu e você já tinha sumido. [взгляд обида] [тебе]

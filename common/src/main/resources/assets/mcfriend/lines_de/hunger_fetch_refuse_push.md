@@ -16,3 +16,5 @@
 13. nein. ich rede nicht mit dir. [тебе]
 14. mich ins Wasser schubsen und erwarten, dass ich dich füttere? [тебе] [взгляд злость] [голос злой]
 15. später. gerade bin ich beleidigt und nass. [тебе]
+16. Ich tropfe noch und du willst Essen? [тебе]
+17. Geh da angeln, wo du mich gebadet hast. [тебе] [взгляд прищур]

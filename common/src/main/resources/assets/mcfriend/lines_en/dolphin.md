@@ -8,3 +8,5 @@
 6. What a goofy one!
 7. Don't give him fish! Give it to me!
 8. He's playing.
+9. Dolphin, who taught you to dive like that?
+10. Splashed me right up to my whiskers!

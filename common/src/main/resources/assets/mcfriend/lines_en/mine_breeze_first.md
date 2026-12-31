@@ -9,3 +9,5 @@
 6. It's chucking wind around! [впервые]
 7. My fur's standing on end from this wind! [впервые]
 8. What a weird mob, made entirely of wind! [впервые]
+9. That draft has eyes! [впервые]
+10. The wind's aiming at me! [впервые]

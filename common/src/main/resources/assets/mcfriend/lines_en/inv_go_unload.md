@@ -16,3 +16,5 @@
 13. Picked up a whole mountain of stuff. Taking it home and returning. [тебе]
 14. Inventory full. Be quick, just home and back. [тебе]
 15. Nowhere to put it. Popping home to dump the junk. [тебе]
+16. Time to take the haul home. [тебе]
+17. I'll drop this at home and carry on. [тебе]

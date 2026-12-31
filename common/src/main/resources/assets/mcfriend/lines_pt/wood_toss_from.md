@@ -8,3 +8,5 @@
 5. Daqui alcança. Pega! [взгляд прищур] [тебе]
 6. Subiu lá no alto. Pega! [взгляд удивление] [тебе]
 7. Vai pegar? Jogando! [взгляд вопрос] [тебе]
+8. Ei, aí em cima, lá vai a lenha! [взгляд радость] [тебе]
+9. Estende as mãos que eu jogo pra cima! [взгляд обычный] [тебе]

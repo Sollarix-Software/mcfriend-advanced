@@ -19,3 +19,5 @@
 138. Gehen wir raus? [тебе]
 139. Die Welt ist nass, ich bin trocken. Gut versteckt. [сухой]
 140. Na gut, dann kann ich wohl arbeiten. [пауза 1] Oder auch nicht.
+141. Jetzt kann der letzte Tropfen aus dem Schnurrbart raus!
+142. Ohne Regen ist es ungewohnt still.

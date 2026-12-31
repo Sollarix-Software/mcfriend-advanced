@@ -7,3 +7,5 @@
 6. How do they breathe underwater? I tried once. Didn't work. Though I tried real hard. [тебе]
 7. I'll eat you. The second you let your guard down.
 8. Bucket that bad boy.
+9. Look at those fins go.
+10. One good sweep with a net would do it.

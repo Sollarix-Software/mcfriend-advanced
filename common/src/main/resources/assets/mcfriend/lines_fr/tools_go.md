@@ -13,3 +13,5 @@
 10. Je vais faire un tour dans les bois. [взгляд обычный] [тебе]
 11. Je vais chercher du bois tant qu'il fait jour. [взгляд обычный] [тебе]
 12. Je reviens vite, faut juste que je coupe du bois. [взгляд радость] [тебе]
+13. Il me faut des manches, je vais chercher du bois. [тебе]
+14. Je vais chercher du bois pour mes outils. [тебе]

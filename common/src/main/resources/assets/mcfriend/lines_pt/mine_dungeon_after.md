@@ -11,3 +11,5 @@
 8. Finalmente silêncio. Quanto musgo aqui! [впервые] [взгляд удивление]
 9. A gente venceu! Agora essa sala é nossa. [впервые]
 10. Pronto. Odeio lugares assim. [впервые] [взгляд недовольный] [голос ворчит]
+11. Gosto mais dessa sala quietinha. [впервые]
+12. Ganhamos, já posso tirar as garras do chão! [впервые]

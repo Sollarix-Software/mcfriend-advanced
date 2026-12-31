@@ -16,3 +16,5 @@
 13. Me sentindo dourado.
 14. Certo, agora vamos lutar.
 15. Maçã comida, gato inteiro.
+16. Me preocupei com os dentes à toa. [голос спокойно]
+17. Então esse é o gosto do ouro!

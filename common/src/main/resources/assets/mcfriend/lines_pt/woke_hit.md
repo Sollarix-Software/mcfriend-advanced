@@ -52,3 +52,5 @@
 48. Ai... já tô mal o bastante sem você... [в обмороке]
 49. Ai... ainda não descansei... [в обмороке]
 50. Ai... escolheu bem a hora... [в обмороке]
+51. Também dá para me acordar com a voz! [бодрый] [взгляд злость]
+52. Já me dói tudo… [без сил] [взгляд грусть]

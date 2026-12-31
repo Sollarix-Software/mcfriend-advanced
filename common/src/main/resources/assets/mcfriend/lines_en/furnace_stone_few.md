@@ -16,3 +16,5 @@
 13. Thanks! Tossing in more? Not enough for the furnace. [взгляд вопрос] [голос вопрос] [тебе]
 14. Thanks. This won't be enough for the furnace. [взгляд обычный] [тебе]
 15. Thanks! More cobblestone and we'll have a furnace. [взгляд радость] [голос радость] [тебе]
+16. Thanks, still short of eight though. [взгляд обычный] [тебе]
+17. Got any more for my furnace? [взгляд вопрос] [тебе]

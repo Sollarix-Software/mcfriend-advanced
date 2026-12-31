@@ -11,3 +11,5 @@
 9. Harder! [взгляд злость] [тебе]
 10. Now that's a hit! [взгляд радость] [тебе]
 11. Don't give up! [взгляд испуг] [тебе]
+12. Just like that, one more time! [взгляд радость] [тебе]
+13. All four paws are rooting for you! [взгляд радость] [тебе]

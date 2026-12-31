@@ -9,3 +9,5 @@
 6. J'attends que ça se calme. [взгляд обычный]
 7. Des feuilles, c'est mieux que rien. [взгляд недовольный]
 8. On attend que ça passe. La pluie dure pas éternellement. [взгляд обычный]
+9. Cet arbre va me servir de parapluie. [взгляд прищур]
+10. Je vais me serrer contre le tronc. [взгляд обычный]

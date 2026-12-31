@@ -8,3 +8,5 @@
 6. Cáo con!
 7. Cáo kìa! Mình thấy nó ăn quả mọng đấy.
 8. Thế rốt cuộc cáo kêu thế nào nhỉ?
+9. Nhìn chóp đuôi trắng kìa!
+10. Lũ gà nhìn là nhận ra nó ngay.

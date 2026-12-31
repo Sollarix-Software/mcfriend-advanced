@@ -11,3 +11,5 @@
 8. Ai, nem deixaram a gente olhar. Tanto faz, a gente vê depois. [тебе] [общее] [взгляд грусть] [голос спокойно]
 9. Eu vi umas coisas incríveis lá embaixo antes de estragarem tudo! [тебе] [общее]
 10. Aqueles mobs estragaram tudo. Eu só queria olhar! [общее] [взгляд обида] [голос ворчит]
+11. Vamos voltar àquele jardim subterrâneo? [тебе] [пышная]
+12. Nem deu tempo de piscar e já começou. [тебе] [общее] [взгляд грусть] [голос спокойно]

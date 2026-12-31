@@ -11,3 +11,5 @@
 8. Isso sim é esqueleto! [впервые]
 9. Será que ele era amigável? [впервые] [взгляд вопрос] [голос вопрос]
 10. Nunca vi ossos tão grandes! [впервые]
+11. Eu passava entre essas costelas! [впервые]
+12. Queria achar uma pegada dele. [впервые]

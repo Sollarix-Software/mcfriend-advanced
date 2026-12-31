@@ -10,3 +10,5 @@
 8. Je t'avais dit qu'on s'en sortirait ! [взгляд не испугался] [тебе]
 9. Le silence. Bien. [взгляд радость]
 10. Mes pattes tremblent encore. [взгляд испуг]
+11. Toutes mes moustaches sont là ! [взгляд радость]
+12. J’avais déjà dit adieu à mon dîner. [взгляд испуг]

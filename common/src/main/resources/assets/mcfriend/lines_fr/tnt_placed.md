@@ -9,3 +9,5 @@
 6. Surtout, sors pas de briquet, d'accord ?! [тебе]
 7. De la TNT ?! Non-non-non, je reste pas à côté de ça.
 8. J'espère que tu construis juste... un truc bizarre. [тебе]
+9. Pas d’étincelles à côté ! [тебе] [взгляд испуг]
+10. Je préfère m’éloigner de la TNT. [взгляд настороженный]

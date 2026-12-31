@@ -16,3 +16,5 @@
 13. Cuốc chim vàng à? Dùng để đào đá thì tiếc lắm. Cậu cầm lấy nhé. [взгляд прищур] [золотая] [тебе]
 14. Cuốc chim kim cương á? Mình còn chẳng dám cầm. Trả cậu này. [взгляд испуг] [алмазная] [тебе]
 15. Chà, nặng quá! Chân mình cầm không nổi. Cậu giữ đi. [взгляд удивление] [незеритовая] [тебе]
+16. Giờ mình chỉ biết ngắm cây cuốc chim này thôi. [взгляд удивление] [тебе]
+17. Mình còn phải học, cậu lấy lại cuốc chim đi. [взгляд грусть] [тебе]

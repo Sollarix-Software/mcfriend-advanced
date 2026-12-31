@@ -13,3 +13,5 @@
 10. Bei Stämmen bin ich dabei! [взгляд радость] [тебе]
 11. Ich helf dir mit den Stämmen. [взгляд обычный] [тебе]
 12. Ich bring gleich mehr Stämme. [взгляд обычный] [тебе]
+13. Soll ich am anderen Ende anfangen? [взгляд вопрос] [тебе]
+14. Mit zwei Äxten macht’s mehr Spaß! [взгляд радость] [тебе]

@@ -17,6 +17,18 @@ final class WheelExtras {
         return order == null ? null : order.action(player, who);
     }
 
+    static java.util.UUID extraRequester(BoryaEntity who) {
+        var orders = who.tasks();
+        if (orders.kitchen != null && orders.kitchen.requester() != null) return orders.kitchen.requester();
+        return orders.lootr == null ? null : orders.lootr.requester();
+    }
+
+    static void cancelExtra(BoryaEntity who, java.util.UUID player) {
+        var orders = who.tasks();
+        if (orders.kitchen != null && player.equals(orders.kitchen.requester())) orders.kitchen.end(who);
+        if (orders.lootr != null && player.equals(orders.lootr.requester())) orders.lootr.end(who);
+    }
+
     static boolean chooseKitchen(ServerPlayer player, BoryaEntity who, String id) {
         var order = who.tasks().kitchen;
         return order != null && order.choose(player, who, id);

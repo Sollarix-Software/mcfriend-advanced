@@ -11,3 +11,5 @@
 8. Dormir maintenant, le bois plus tard. [взгляд обычный] [тебе]
 9. Je suis vidé. Désolé. [взгляд грусть] [тебе]
 10. Juste... pas maintenant. Zéro énergie. [взгляд недовольный] [тебе]
+11. Je suis moi-même une bûche, laisse-moi dormir. [взгляд грусть] [тебе]
+12. Il me faut déjà des forces pour le premier coup. [взгляд грусть] [тебе]

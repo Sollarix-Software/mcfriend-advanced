@@ -10,3 +10,5 @@
 8. Agora eu sei usar armadura. Divide um pouco? [взгляд вопрос] [тебе] [броня]
 9. Quero ser igual a você. Tem armadura sobrando? [взгляд вопрос] [тебе] [броня]
 10. Pelo não segura zumbi. Tem armadura? [взгляд грусть] [тебе] [броня]
+11. Tem uma espada do tamanho da minha pata? [взгляд вопрос] [тебе] [меч]
+12. Tem armadura com espaço pra cauda? [взгляд вопрос] [тебе] [броня]

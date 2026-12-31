@@ -11,3 +11,5 @@
 8. here, on the floor. don't forget it. [тебе]
 9. pick it up later, it's food. [тебе]
 10. I'll put it here, deal? [тебе]
+11. Clear a pocket, food’s at your feet. [тебе]
+12. I’ll leave it here, don’t step on it. [тебе]

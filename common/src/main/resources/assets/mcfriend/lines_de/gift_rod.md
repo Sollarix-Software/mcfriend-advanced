@@ -16,3 +16,5 @@
 13. Seufz, wenn sie doch von allein Fische fangen würde. Hier. [взгляд обычный] [тебе]
 14. Fang einen Fisch, dann hol mich. Hier. [взгляд радость] [тебе]
 15. Angeln ist nichts für mich. Aber Fisch? Fisch ist was für mich! Hier. [взгляд радость] [тебе]
+16. Zeig mir lieber, wie man auswirft. [взгляд обычный] [тебе]
+17. Was, wenn ich selber am Haken hänge? [взгляд вопрос] [тебе]

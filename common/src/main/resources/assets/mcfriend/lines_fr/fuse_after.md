@@ -11,3 +11,5 @@
 8. Pourquoi t'as fait sauter le sol, d'ailleurs ? Qu'est-ce qu'il t'a fait ? [тебе]
 9. Refais ça et je vais vivre avec les poules. Et je déteste les poules. [тебе]
 10. T'aurais pu au moins assommer quelques poissons. Ça aurait servi. [тебе]
+11. Tu peux pas faire exploser ça moins fort ? [тебе]
+12. Maintenant je me méfie de mes oreilles. [тебе]

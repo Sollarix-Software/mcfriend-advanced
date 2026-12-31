@@ -9,3 +9,5 @@
 6. Quay về còn sống, hiểu chưa? [тебе]
 7. Tiếc là mình không thể đi cùng. [тебе]
 8. Cẩn thận dưới đó, trong Địa ngục. [тебе]
+9. Nghe tiếng ù ù này mình sẽ nhớ cậu lắm. [тебе]
+10. Đừng quên đường từ Nether về nhé. [тебе]

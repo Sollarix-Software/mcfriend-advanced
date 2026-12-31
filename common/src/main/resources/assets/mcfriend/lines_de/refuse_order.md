@@ -13,3 +13,5 @@
 10. Lass mich ausruhen. Bitte.
 11. Ich will nur zu meinem Kissen, und du: „folge mir“.
 12. Später. Versprochen. Aber später.
+13. Ich schaff’s kaum bis zur Tür. [взгляд грусть]
+14. Erst will ich meine Kraft zurück.

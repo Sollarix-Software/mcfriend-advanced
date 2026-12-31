@@ -7,3 +7,5 @@
 4. Missed. Let's try that again. [взгляд обычный] [тебе]
 5. You missed it. One more go. [взгляд прищур] [тебе]
 6. I'll fetch it and chuck it again. [взгляд обычный] [тебе]
+7. Take two, catch! [взгляд радость] [тебе]
+8. Should’ve put more swing into that. [взгляд прищур] [тебе]

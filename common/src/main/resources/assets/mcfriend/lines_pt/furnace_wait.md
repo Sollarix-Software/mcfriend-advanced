@@ -16,3 +16,5 @@
 13. O principal é o fogo não apagar. [взгляд обычный]
 14. Queimando bem. [взгляд обычный]
 15. Esperando os lingotes. [взгляд обычный]
+16. Enquanto esquenta, vou me aquecer. [взгляд радость]
+17. Como tá indo meu ferro? [взгляд обычный]

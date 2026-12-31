@@ -10,3 +10,5 @@
 7. Ce serait drôle de rouler dessus ! [взгляд радость] [голос радость]
 8. Là où les rails finissent, c'est sûrement là que ça devient intéressant. [взгляд радость] [голос радость]
 9. Quelque part là-bas, il y a sûrement le bout de la mine. [взгляд обычный] [голос спокойно]
+10. On va suivre les rails à pied ? [тебе]
+11. Je filerais bien à toute vitesse là-dessus.

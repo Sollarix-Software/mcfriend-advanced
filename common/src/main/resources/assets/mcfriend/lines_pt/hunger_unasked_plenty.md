@@ -16,3 +16,5 @@
 13. Vou juntar com o resto. Já tem bastante. [тебе]
 14. Agora não vou precisar caçar por um bom tempo. [тебе]
 15. Comida de sobra. Pode parar de jogar. [тебе]
+16. Tá me engordando pro inverno? [тебе]
+17. Já tenho café da manhã, almoço e mais três cafés da manhã. [тебе]

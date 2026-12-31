@@ -16,3 +16,5 @@
 13. Die Truhe ist leer. Die Stämme hast du wohl dabei. [взгляд вопрос] [тебе]
 14. Du warst schneller. Die Stämme gehören schon dir. [взгляд удивление] [тебе]
 15. Gut, dass du sie genommen hast. Weniger für mich zu tragen. [взгляд радость] [тебе]
+16. Du warst schneller an der Truhe! [тебе] [взгляд удивление]
+17. Du hast die Stämme also schon. [тебе]

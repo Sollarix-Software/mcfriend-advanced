@@ -7,3 +7,5 @@
 6. Swamp's crawling with 'em.
 7. Frogs eat bugs. Not fish...
 8. Sure, ribbit.
+9. Jumps higher than me!
+10. What a long tongue!

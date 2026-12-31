@@ -8,3 +8,5 @@
 6. Sollen die erst mal verschwinden. [взгляд недовольный]
 7. Schlafen mit Monstern in der Nähe? Nein danke. [взгляд злость]
 8. Ich kann mich nicht hinlegen. Zu viel Angst. [взгляд грусть]
+9. Ich zähl Monster statt Schäfchen. [взгляд недовольный]
+10. Was, wenn sie sich anschleichen, sobald ich die Augen zumache? [взгляд настороженный]

@@ -9,3 +9,5 @@
 6. Don't look at me like that. I meant to do that!
 7. Ow, my knees! Do I even have knees?
 8. I fell. Did anyone see that? [тебе]
+9. Ground, could you be a bit softer?
+10. It looked shorter from up there.

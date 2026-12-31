@@ -9,3 +9,5 @@
 6. Der ist riesig... Lass uns hier verschwinden! [тебе]
 7. Komm schon, gehen wir! [тебе]
 8. Ich hab Angst, lass uns hier raus! [тебе]
+9. Er findet uns am Geräusch, leise! [тебе]
+10. Zurück, bevor er uns riecht! [тебе]

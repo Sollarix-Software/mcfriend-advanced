@@ -4,3 +4,5 @@
 2. Siehst du, allein schaff ich das nicht. Nimmst du mich mit? [взгляд грусть] [тебе]
 3. Nimmst du mich jetzt aber bestimmt mit? [взгляд вопрос] [тебе]
 4. Ohne dich werde ich gefressen. [взгляд грусть] [тебе]
+5. Darf ich dir denn jetzt folgen? [взгляд вопрос] [тебе]
+6. Allein setz ich da keine Pfote mehr hin. [взгляд грусть] [тебе]

@@ -9,3 +9,5 @@
 6. What if one bites me, will I turn into a vampire? Or a bat‑cat?
 7. Flutters like a madwoman. [летает]
 8. There’s a ton of them at night.
+9. It sleeps upside down, I'd fall off.
+10. Mouse, the ceiling doesn't count as a hiding spot!

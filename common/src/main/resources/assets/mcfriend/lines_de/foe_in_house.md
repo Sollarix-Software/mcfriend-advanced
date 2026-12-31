@@ -7,3 +7,5 @@
 4. Das war's, kein Versteck mehr übrig! [взгляд испуг]
 5. Wer hat den reingelassen?! [взгляд злость]
 6. Das Haus ist verloren! Nichts wie weg! [взгляд испуг]
+7. Wer hat das Vieh reingelassen? [взгляд злость]
+8. Der ist schon auf unserer Seite der Tür! [взгляд испуг]

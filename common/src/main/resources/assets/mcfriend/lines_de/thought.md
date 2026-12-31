@@ -8,3 +8,5 @@
 6. Riecht nach was Leckerem. Oder ich bild's mir ein. [взгляд вопрос]
 7. Hübsch hier, wenn man genau hinschaut. [взгляд радость]
 8. Die Besitzerin sagte: Wer langsam geht, behält seinen Schwanz. [взгляд прищур]
+9. Haben Fische Lieblingskatzen? [взгляд вопрос]
+10. Ich erfinde eine Tasche für Sonnenlicht.

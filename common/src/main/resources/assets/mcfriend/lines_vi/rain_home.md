@@ -20,3 +20,5 @@
 78. Mừng là tụi mình không bị kẹt ở cánh đồng.
 79. Mùi như… [пауза 1] [взгляд вопрос] Bên lò nung. Cậu đang nấu gì à? [тебе]
 80. Về nhà và mưa không đáng sợ.
+81. Lợp mái chính là để làm thế này!
+82. Ngoài kia mưa lớn, mình nằm cuộn tròn.

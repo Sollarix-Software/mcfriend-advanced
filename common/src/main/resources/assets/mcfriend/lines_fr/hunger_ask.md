@@ -16,3 +16,5 @@
 13. Rien de mangeable dans tes poches ? [тебе]
 14. Encore quelques minutes et je mange de l'herbe. Lance-moi un os, tu veux ? [тебе]
 15. Manger. Moi. Maintenant. [тебе]
+16. Tu me donnes un petit morceau ? [тебе]
+17. Mon ventre demande à quelle heure on mange. [тебе]

@@ -7,3 +7,5 @@
 6. Só não grita.
 7. Devagar, mas confiável.
 8. Também é cavalo, só que do jeito dele.
+9. Orelhas meio bloco acima da cabeça!
+10. Um colega de carregar peso.

@@ -16,3 +16,5 @@
 13. Você nunca cansa, né? Como você consegue?
 14. Se eu cair, você me carrega.
 15. Tô indo. Mas não espera nenhum heroísmo.
+16. Espera pelas minhas patas de trás.
+17. Já te sigo a dormir.

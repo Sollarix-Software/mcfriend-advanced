@@ -10,3 +10,5 @@
 7. Eisen übrig? Ich brauch's für Ausrüstung. [взгляд вопрос] [тебе]
 8. Wirfst du mir etwas Eisen rüber? Ich bin's wert. [взгляд обычный] [голос спокойно] [тебе]
 9. Hast du Eisen? Dann mach ich mir besseres Zeug. [взгляд вопрос] [тебе]
+10. Hast du einen Eisenbarren übrig? [взгляд вопрос] [тебе]
+11. Haben wir noch Eisen zum Basteln? [взгляд вопрос] [тебе]

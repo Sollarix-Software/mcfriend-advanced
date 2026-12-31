@@ -17,3 +17,5 @@
 14. Ovelha atrás da cerca. Não é justo. [за преградой]
 15. Tô te vendo, lanuda. Só não alcanço. [за преградой]
 16. A cerca tá no caminho. Ah. [за преградой]
+17. Carneiro lá nas nuvens! [выше]
+18. Daí é fácil ficar berrando. [взгляд прищур] [голос спокойно]

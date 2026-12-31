@@ -11,3 +11,5 @@
 8. Enfin le calme. Il y a tellement de mousse ici ! [впервые] [взгляд удивление]
 9. On a gagné ! Maintenant, c'est notre salle. [впервые]
 10. Voilà. Je déteste ce genre d'endroit. [впервые] [взгляд недовольный] [голос ворчит]
+11. Je préfère cette pièce au calme. [впервые]
+12. On a gagné, je peux décrocher mes griffes du sol ! [впервые]

@@ -16,3 +16,5 @@
 13. Schon wieder ohne Spitzhacke.
 14. Die Spitzhacke ist erledigt. [взгляд обычный] [голос спокойно]
 15. Tja, hat ihren Job gemacht und aufgehört. [взгляд обычный] [голос спокойно]
+16. Die Spitzhacke ist mir in den Pfoten zerfallen.
+17. Ich dachte, der Stein wär gesprungen.

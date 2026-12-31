@@ -16,3 +16,5 @@
 13. J'ai failli me noyer ! Pourquoi t'as fait ça ? [тебе]
 14. Pff, de l'eau dans les oreilles. C'est ta faute. [взгляд недовольный] [тебе]
 15. T'avais qu'à dire que j'étais sale. [тебе]
+16. Je t’ai pas demandé de me donner un bain ! [тебе]
+17. Je vais me secouer juste à côté de toi ! [взгляд недовольный] [тебе]

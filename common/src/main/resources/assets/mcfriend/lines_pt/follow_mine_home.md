@@ -16,3 +16,5 @@
 13. Sai logo daí! Tô em casa. [взгляд грусть] [голос спокойно] [тебе]
 14. Vou pra casa esperar. Pelo menos lá tem luz. [взгляд обычный] [голос спокойно] [тебе]
 15. Não quero escuro. Vou pra casa. [взгляд испуг] [голос спокойно] [тебе]
+16. Você vai pra mina, eu vou pro meu fogão. [взгляд обычный] [голос спокойно] [тебе]
+17. De casa pelo menos não vejo esse buraco. [взгляд испуг] [голос ворчит] [тебе]

@@ -8,3 +8,5 @@
 6. Mèo rừng kìa! Mình không chia cá đâu. Đằng nào mình cũng tự ăn hết.
 7. Mèo rừng! Có mèo rừng kìa! Đừng làm nó sợ!
 8. Trời ơi! Mèo rừng!
+9. Mấy đốm kia có đuôi kìa!
+10. Con mèo rừng kia bước nhẹ hơn cả mình.

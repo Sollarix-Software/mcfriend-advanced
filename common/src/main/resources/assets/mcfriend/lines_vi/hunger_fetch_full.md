@@ -11,3 +11,5 @@
 8. Đây, trên sàn nhà. Đừng quên nó. [тебе]
 9. Lấy sau đi, đó là thức ăn. [тебе]
 10. Mình sẽ để nó ở đây, thỏa thuận? [тебе]
+11. Dọn túi đi, thức ăn ngay dưới chân cậu. [тебе]
+12. Mình để cạnh đây, đừng giẫm lên nhé. [тебе]

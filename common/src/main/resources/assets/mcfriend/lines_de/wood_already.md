@@ -11,3 +11,5 @@
 8. Frag noch mal, schneller wird's davon nicht. [взгляд прищур] [тебе]
 9. Das hast du schon gesagt. [взгляд прищур] [тебе]
 10. Ich weiß noch. Ich hack. [взгляд обычный] [тебе]
+11. Hörst du’s hacken? Das bin ich. [тебе] [взгляд прищур]
+12. Mir wächst keine zweite Axt! [тебе] [взгляд недовольный]

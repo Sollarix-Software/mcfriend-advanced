@@ -20,3 +20,5 @@
 17. À vos ordres, capitaine !
 18. À deux, c'est plus drôle. Allons-y.
 19. J'arrive. S'il y a de l'eau, je me tire.
+20. Je ferme la marche !
+21. Un pas pour toi, deux pour moi.

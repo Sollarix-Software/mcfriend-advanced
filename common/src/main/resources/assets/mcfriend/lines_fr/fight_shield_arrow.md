@@ -8,3 +8,5 @@
 6. Heureusement que j'ai un bouclier. [взгляд обычный]
 7. Elle a rebondi ! [взгляд удивление]
 8. Tire autant que tu veux ! [взгляд прищур]
+9. Mon bouclier a des plumes maintenant ! [взгляд радость]
+10. Toc, la flèche est plantée. [взгляд обычный]

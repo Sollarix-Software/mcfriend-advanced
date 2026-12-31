@@ -45,3 +45,5 @@
 43. Ein Haus am Portal. [пауза 1] [взгляд радость] Die coolste Adresse im ganzen Viertel! [разрушенный портал] [смотрит на вещи]
 44. Falls was ist – das Portal ist gleich da. [пауза 1] [взгляд обычный] Aber mir gefällt's hier auch so. [разрушенный портал] [смотрит на вещи]
 45. Du gehst durchs Portal, ich bewache das Haus. [взгляд вопрос] Abgemacht? [разрушенный портал]
+46. Hier schnurrt sich’s gleich besser! [взгляд радость] [строит сам] [смотрит на вещи]
+47. Jetzt haben wir einen ganzen Berg als Dach! [взгляд радость] [пещера]

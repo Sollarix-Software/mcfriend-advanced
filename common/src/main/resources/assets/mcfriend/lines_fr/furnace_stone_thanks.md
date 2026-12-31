@@ -16,3 +16,5 @@
 13. Merci ! Maintenant, j'aurai un four. [взгляд радость] [тебе]
 14. Merci ! C'est pour mon four. [взгляд радость] [тебе]
 15. Merci ! Je m'en souviendrai. [взгляд радость] [тебе]
+16. On va l’avoir, ce four, merci ! [взгляд радость] [тебе]
+17. Ça fait juste assez pour un four. [взгляд радость] [тебе]

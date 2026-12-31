@@ -7,3 +7,5 @@
 6. Tại sao người tuyết vẫn còn sống?
 7. Nói thật nhé. Nếu nheo mắt lại… trông cậu cũng hơi… à thôi. Vẫn là một tên kỳ quặc lạnh cóng.
 8. Nó có cái nhìn lạnh lùng, chết chóc.
+9. Tuyết tự ném mình kìa!
+10. Mùa đông theo sát gót nó.

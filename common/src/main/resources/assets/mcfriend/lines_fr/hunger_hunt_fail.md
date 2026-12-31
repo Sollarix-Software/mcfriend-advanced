@@ -12,3 +12,5 @@
 9. Raté, pas les bonnes pattes. T'as à manger ? [тебе]
 10. La chasse a foiré. Tu me régales ? [тебе]
 11. C'est bon, j'abandonne. Laisse-moi manger, s'il te plaît. [тебе]
+12. Tant couru pour rien, tu partages ? [тебе]
+13. Une bouchée pour un chasseur malchanceux ? [тебе]

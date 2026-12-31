@@ -9,3 +9,5 @@
 6. Volta vivo, entendeu? [тебе]
 7. Pena que eu não posso ir junto. [тебе]
 8. Toma cuidado lá no Nether. [тебе]
+9. Vou sentir sua falta ouvindo esse zumbido. [тебе]
+10. Não esquece o caminho de volta do Nether. [тебе]

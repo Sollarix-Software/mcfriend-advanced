@@ -11,3 +11,5 @@
 8. Cuối cùng cũng yên tĩnh. Ở đây nhiều rêu quá! [впервые] [взгляд удивление]
 9. Tụi mình đã thắng! Đây là phòng của tụi mình. [впервые]
 10. Đúng rồi. Mình ghét những nơi như thế này. [впервые] [взгляд недовольный] [голос ворчит]
+11. Phòng này yên tĩnh dễ chịu hơn hẳn. [впервые]
+12. Thắng rồi, rút móng khỏi sàn được rồi! [впервые]

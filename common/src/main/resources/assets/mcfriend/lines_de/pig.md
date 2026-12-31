@@ -7,3 +7,5 @@
 6. Großes Tier. Lebt wie die Made im Speck... oder wie das heißt.
 7. Ich mag Schweine, die lügen nicht. Jedenfalls nicht mich. Nicht dass ich Schweinisch spreche. Aber dieser hier? Der vertrau ich!
 8. Was machst du? Was ist im Stall los?
+9. Der Rüssel sieht aus wie zwei Knöpfe.
+10. Ihr Schwänzchen ist eine Sprungfeder!

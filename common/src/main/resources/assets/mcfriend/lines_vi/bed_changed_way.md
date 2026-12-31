@@ -11,3 +11,5 @@
 8. Quay lại. Giờ thì có giường mới rồi.
 9. Được rồi. Một cái khác nữa.
 10. Gần như đâm vào người khác.
+11. Quay lại, phòng ngủ ở hướng kia!
+12. Mình vừa ngáp một cái đã bị đổi giường.

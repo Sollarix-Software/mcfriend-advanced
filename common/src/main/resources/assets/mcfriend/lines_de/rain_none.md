@@ -21,3 +21,5 @@
 98. Nasse Katze = wütende Katze. Merk dir das. [тебе]
 99. Das ist kein Regen. Das ist eine Prüfung.
 100. Gib mir wenigstens einen Poncho! [тебе]
+101. Nur ein einziger Block überm Kopf!
+102. Darf ich mich unter deinem Kinn verstecken? [тебе]

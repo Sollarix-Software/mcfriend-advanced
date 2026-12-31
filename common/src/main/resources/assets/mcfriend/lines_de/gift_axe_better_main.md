@@ -16,3 +16,5 @@
 13. Das ist mal ein Geschenk! Die ist im Einsatz, die alte in Reserve. [взгляд радость] [тебе]
 14. Besser als meine! Jetzt hat kein Baum mehr eine Chance. [взгляд радость] [тебе]
 15. Danke! Jetzt hab ich eine richtige Axt. [взгляд радость] [тебе]
+16. Die beißt sich ins Holz! [взгляд радость] [тебе]
+17. Dagegen ist meine Axt richtig stumpf. [взгляд удивление] [тебе]

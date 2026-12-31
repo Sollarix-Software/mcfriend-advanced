@@ -7,3 +7,5 @@
 4. Platz frei? Hier! [взгляд вопрос] [тебе]
 5. Jetzt ist Platz. Nimm's. [взгляд радость] [тебе]
 6. Endlich! Hier. [взгляд радость] [тебе]
+7. Gerade genug Platz für die Stämme! [тебе] [взгляд радость]
+8. Tasche frei? Hier ist das Holz. [тебе]

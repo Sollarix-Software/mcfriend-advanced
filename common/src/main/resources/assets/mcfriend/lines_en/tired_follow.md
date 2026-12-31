@@ -16,3 +16,5 @@
 13. You never get tired, do you? How do you do it?
 14. If I drop, you're carrying me.
 15. I'm coming. But don't expect any heroics.
+16. Wait for my back paws.
+17. I’m following you in my sleep.

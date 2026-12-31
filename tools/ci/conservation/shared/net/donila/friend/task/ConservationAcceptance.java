@@ -165,6 +165,12 @@ final class ConservationAcceptance {
         level.players().add(owner);
         try {
             portal.follow(who, OWNER);
+            // A saved follow target alone must not grant control of an unclaimed household.
+            if (net.donila.friend.entity.SharedAccess.unclaimed(who)) {
+                portal.youCrossed(who, OWNER, OtherWorld.World.TOP, OtherWorld.World.HELL);
+                require(!portal.homeOnFoot() && who.switched("ходить за мной"), "unclaimed portal trip");
+            }
+            require(net.donila.friend.entity.SharedAccess.claim(who, OWNER), "portal leader owns the home");
             for (var destination : new OtherWorld.World[]{OtherWorld.World.HELL, OtherWorld.World.EDGE}) {
                 portal.youCrossed(who, visitor.getUUID(), OtherWorld.World.TOP, destination);
                 require(who.switched("ходить за мной") && pos.equals(who.blockPosition()), "visitor cannot send companion home");
@@ -584,6 +590,12 @@ final class ConservationAcceptance {
         var pos = level.getSharedSpawnPos().above(20);
         who.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0, 0);
         who.tasks().craftingOrder().load(saved, level.registryAccess());
+        // The entity can tick on world startup before its customer has joined the server.
+        var before = tag(level, who.tasks().craftingOrder());
+        who.tasks().queue.tick(who);
+        require(who.tasks().craftingOrder().active() && !who.tasks().queue.busy(who)
+                && before.equals(tag(level, who.tasks().craftingOrder())),
+                "loading offline changed the saved batch or blocked the shared queue");
         who.bag().setItem(0, new ItemStack(Items.POTATO));
         require(level.addFreshEntity(who), "spawn order holder");
         who.die(level.damageSources().generic());

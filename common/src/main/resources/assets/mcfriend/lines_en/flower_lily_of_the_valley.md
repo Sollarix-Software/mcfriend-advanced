@@ -11,3 +11,5 @@
 118. Smells amazing! [взгляд радость] [тебе]
 119. I really like this! Thanks! [взгляд радость] [тебе]
 120. Thanks! Gonna sniff this all the way home. [взгляд радость] [тебе]
+121. All those bells and not a sound! [взгляд удивление] [тебе]
+122. Smells like the woods after a downpour. [взгляд радость] [тебе]

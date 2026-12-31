@@ -16,3 +16,5 @@
 13. Tô tão cansado que vou cair. Casa? [тебе] [взгляд вопрос]
 14. Vamos voltar? Quero minha cama. [тебе] [взгляд вопрос]
 15. Se a gente não for pra casa, eu desabo aqui mesmo... [тебе]
+16. É longe até a cama se eu for rastejando? [тебе] [взгляд вопрос]
+17. Vamos pra casa antes que eu durma em pé? [тебе] [взгляд вопрос]

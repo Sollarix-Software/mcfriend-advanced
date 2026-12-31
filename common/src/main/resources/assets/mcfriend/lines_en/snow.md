@@ -16,3 +16,5 @@
 177. Winter showed up and didn't even ask me.
 179. Cold, but good.
 180. If snow melts, it turns to water. [пауза 1] [взгляд прищур] Suspicious snow.
+181. Can’t sneak on squeaky snow.
+182. Caught a flake on my tongue! [взгляд радость]

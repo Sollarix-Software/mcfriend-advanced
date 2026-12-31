@@ -90,3 +90,5 @@
 88. Seco, eu não tenho medo de você. [взгляд прищур] [утопленник] [на суше]
 89. Com tridente? Aí já é demais. [взгляд прищур] [утопленник] [трезубец]
 90. Só não o tridente. [взгляд испуг] [утопленник] [трезубец]
+91. Garras pra fora, cauda protegida. [взгляд настороженный] [нейтральный]
+92. Quem vai levar o primeiro tapa? [взгляд прищур] [уверенный]

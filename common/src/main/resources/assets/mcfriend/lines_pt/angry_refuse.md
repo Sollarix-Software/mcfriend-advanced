@@ -12,3 +12,5 @@
 8. Tô bravo. Gato bravo não passeia.
 9. Você me bateu. Não vou com você.
 10. Pensei bem. Pensei. Não.
+11. Primeiro as pazes, depois as ordens.
+12. Ainda tô batendo a cauda no chão.

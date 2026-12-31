@@ -13,3 +13,5 @@
 10. Gerador de aranhas de caverna. Quebra se conseguir. [тебе]
 11. Gerador ali. As aranhas são pequenas, mas venenosas. [тебе]
 12. Cuidado! Gerador de aranhas, elas têm veneno. [тебе]
+13. Teias na jaula, cuidado com as picadas venenosas! [тебе]
+14. De lá saem as pequeninas venenosas! [тебе]

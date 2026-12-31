@@ -7,3 +7,5 @@
 4. Oh là là, tout vert et glissant ! [впервые]
 5. Un slime ! Surtout, colle-toi pas à moi ! [впервые] [взгляд страх]
 6. Drôle de petit sauteur ! Mais méchant. [впервые]
+7. Ce cube tremble comme de la gelée ! [впервые]
+8. Y a un autre cube dedans ? [впервые]

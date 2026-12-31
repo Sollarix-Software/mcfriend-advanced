@@ -10,3 +10,5 @@
 8. Isso não é armadura. Mas valeu. [взгляд прищур] [тебе] [броня]
 9. Não dá pra andar vestido nisso. Mas valeu. [взгляд прищур] [тебе] [броня]
 10. Belo equipamento. Mas e a armadura? [взгляд вопрос] [тебе] [броня]
+11. E uma espada pra pata que tá livre? [взгляд вопрос] [тебе] [меч]
+12. E pra proteger as costelas, tem armadura? [взгляд вопрос] [тебе] [броня]

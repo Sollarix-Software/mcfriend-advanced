@@ -9,3 +9,5 @@
 6. Die wachsen hier nicht. Ich bring, was wächst. [взгляд обычный] [тебе]
 7. Der Baum kommt. Nur nicht *dein* Baum. [взгляд прищур] [тебе]
 8. Deine gibt's hier nicht. Ach, Holz ist Holz. [взгляд обычный] [тебе]
+9. Deine Sorte fehlt, ich such selbst eine aus. [взгляд обычный] [тебе]
+10. Geht auch Holz in einer anderen Farbe? [взгляд вопрос] [тебе]

@@ -319,3 +319,5 @@
 6. Bläulich.
 7. Klimpert.
 8. Nützlich, sagt man.
+9. Solche Flügel hätte ich auch gern!
+10. Ein blaues Glöckchen mit Pfoten!

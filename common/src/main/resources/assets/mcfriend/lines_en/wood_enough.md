@@ -11,3 +11,5 @@
 8. Alright. However much I chopped — it's all yours. [взгляд радость] [тебе]
 9. Stop means stop. [взгляд прищур] [тебе]
 10. Fine. The tree can wait. [взгляд обычный] [тебе]
+11. Got it, logging camp’s closing. [взгляд прищур] [тебе]
+12. I’ll grab the logs and head your way! [взгляд радость] [тебе]

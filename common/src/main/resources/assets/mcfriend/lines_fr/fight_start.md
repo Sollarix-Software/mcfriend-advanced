@@ -90,3 +90,5 @@
 88. Au sec, t'as rien d'effrayant. [взгляд прищур] [утопленник] [на суше]
 89. Avec un trident ? Ça, c'est le pompon. [взгляд прищур] [утопленник] [трезубец]
 90. Surtout pas le trident. [взгляд испуг] [утопленник] [трезубец]
+91. Griffes sorties, queue à l’abri. [взгляд настороженный] [нейтральный]
+92. Qui veut la première claque ? [взгляд прищур] [уверенный]

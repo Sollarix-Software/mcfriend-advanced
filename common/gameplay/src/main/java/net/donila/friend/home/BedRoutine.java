@@ -17,6 +17,7 @@ public abstract class BedRoutine<W, P, D, B> {
     abstract long daylight(W world);
     abstract P frozen(P pos);
     abstract String point(P pos);
+    abstract boolean reserved(BoryaEntity who, P head);
     abstract boolean exists(W world, P pos);
     abstract boolean inside(HomeMemory.Home home, P pos);
     abstract int beds(W world, HomeMemory.Home home);
@@ -142,6 +143,7 @@ public abstract class BedRoutine<W, P, D, B> {
     }
 
     public void assigned2(BoryaEntity who, P headboard) {
+        if (reserved(who, headboard)) return;
         this.where = frozen(headboard);
         this.assigned = true;
         this.newSay = false;
@@ -154,7 +156,9 @@ public abstract class BedRoutine<W, P, D, B> {
         if (world3 != null && this.carry == null) {
             HomeMemory.Home home = who.home().home();
             if (this.where != null) {
-                if (!this.assigned && (home == null || !inside(home, this.where))) {
+                if (reserved(who, this.where)) {
+                    this.lost(who, null, "кровать друга");
+                } else if (!this.assigned && (home == null || !inside(home, this.where))) {
                     this.lost(who, null, "она не в главном доме");
                 } else if (!exists(world3, this.where)) {
                     if (noticed(who, this.where, this.wholeSaw)) {
@@ -167,7 +171,7 @@ public abstract class BedRoutine<W, P, D, B> {
 
             if (this.where == null && home != null) {
                 P newName = choose(world3, home);
-                if (newName != null) {
+                if (newName != null && !reserved(who, newName)) {
                     this.where = newName;
                     this.assigned = false;
                     this.newSay = true;

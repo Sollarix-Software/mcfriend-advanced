@@ -11,3 +11,5 @@
 8. Tão silencioso e vazio... [впервые] [взгляд настороженный]
 9. Quantos corredores e portas! [впервые]
 10. Fica perto, isso aqui é um labirinto de verdade. [тебе] [впервые] [взгляд настороженный]
+11. Tem uma porta a cada curva! [впервые]
+12. Quem constrói uma fortaleza sem janelas? [впервые]

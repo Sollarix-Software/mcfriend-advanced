@@ -12,3 +12,5 @@
 9. Damit baut man Apparaturen. Keine Ahnung, wie. [взгляд обычный] [голос спокойно]
 10. Kein Gold. Aber hübsch.
 11. Nur Staub, aber guck, wie ich mich freue!
+12. Jetzt hinterlass ich rote Pfotenabdrücke!
+13. Kannst du mit dem Staub eine Tür öffnen? [тебе]

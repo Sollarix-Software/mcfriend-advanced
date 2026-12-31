@@ -13,3 +13,5 @@
 10. Finalmente!
 11. Pronto, destruído! [тебе]
 12. Tinha um gerador, agora não tem mais!
+13. Acabou a fábrica de monstros! [тебе]
+14. Agora posso virar as costas pra isso. [тебе]

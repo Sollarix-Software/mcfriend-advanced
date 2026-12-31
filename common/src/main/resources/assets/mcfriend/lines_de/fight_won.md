@@ -61,3 +61,5 @@
 59. Schwer, gegen jemanden zu kämpfen, der nach Zuhause riecht. [взгляд грусть] [ведьма] [один злой]
 60. Gut, dass meine Besitzerin das nicht gesehen hat. [взгляд грусть] [ведьма]
 61. Das war's. Nichts für ungut, Hexe. [взгляд обычный] [ведьма] [один злой]
+62. Kein Schnurrhaar geknickt. [взгляд прищур] [уверенный]
+63. Darf ich jetzt ausatmen? [взгляд удивление] [неуверенный]

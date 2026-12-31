@@ -16,3 +16,5 @@
 13. Won't fit. Tossing what I don't care about. [тебе]
 14. Let it rot here. I need the space more. [тебе]
 15. It's all junk anyway. Throwing it out. [взгляд обычный] [голос спокойно] [тебе]
+16. Pick it up if you need it. [тебе]
+17. Fine, the bag wins, this stays here. [тебе]

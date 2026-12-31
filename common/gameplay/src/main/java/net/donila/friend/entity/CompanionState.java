@@ -6,6 +6,7 @@ import java.util.UUID;
 import net.donila.friend.McFriend;
 import net.donila.friend.diary.Diary;
 import net.donila.friend.drop.Drops;
+import net.donila.friend.face.Trick;
 import net.donila.friend.home.BoryaBed;
 import net.donila.friend.home.HomeEvents;
 import net.donila.friend.home.HomeMemory;
@@ -69,7 +70,66 @@ public abstract class CompanionState extends WalkerEntity {
     int crampedTo;
     int inspectsTo;
     final CompanionLooks looks = new CompanionLooks();
+    private long earsUntil;
+    private int previewExpression = -1;
+
+    public final void previewEars(int ears, int expression) {
+        BoryaEntity who = companion();
+        if (!who.clientWorld()) return;
+        who.earStyle(ears);
+        previewExpression = expression;
+    }
+
+    public final boolean previewingEars() { return previewExpression >= 0; }
+
+    public final int earExpression() {
+        if (previewExpression >= 0) return previewExpression;
+        BoryaEntity who = companion();
+        return EarStyle.expression(who.earPose(), who.isSleeping(), who.inspects(),
+            earsForFace(Math.abs(who.eyes().face().trick())),
+            who.bubble().text().isEmpty() ? "" : who.bubble().mood());
+    }
+
+    private static int earsForFace(int trick) {
+        switch (trick) {
+            case Trick.GLAD: return EarStyle.JOY;
+            case Trick.GRIEF: case Trick.HURT: return EarStyle.SAD;
+            case Trick.HIT: case Trick.FEAR_N: return EarStyle.FEAR;
+            case Trick.ANGRY: case Trick.UNHAPPY: return EarStyle.ANGRY;
+            case Trick.QUESTION: case Trick.SURPRISE: return EarStyle.INTEREST;
+            case Trick.LOWER_IT: case Trick.NOT_FRIGHT: return EarStyle.SHY;
+            case Trick.ALERT: case Trick.HUNT: case Trick.STRENGTH_PINCH: return EarStyle.ALERT;
+            default: return EarStyle.IDLE;
+        }
+    }
+
+    public final void earReaction(int reaction, int ticks) {
+        BoryaEntity who = companion();
+        // Sleep reactions also animate the paws and tail when ears are hidden or still.
+        if (who.clientWorld() || (!who.isSleeping() && !EarStyle.moving(who.earStyle()))) return;
+        who.earPose(reaction);
+        earsUntil = who.behaviorTime() + ticks;
+    }
+
+    /** Read the existing listener without consuming an event or scanning for mobs. */
+    final void listenWithEars() {
+        BoryaEntity who = companion();
+        long now = who.behaviorTime();
+        if (now < earsUntil) return;
+        if (who.earPose() != EarStyle.IDLE) who.earPose(EarStyle.IDLE);
+        if (who.isSleeping() || EarStyle.shape(who.earStyle()) == EarStyle.NONE
+            || !EarStyle.moving(who.earStyle()) || (now & 3) != 0) return;
+        net.donila.friend.perception.Ears.Sound sound = who.ears().found(now,
+            event -> event.who2() != who && now - event.whenName() < 4);
+        if (sound != null) {
+            earReaction(EarStyle.toward(sound.where().x - who.getX(), sound.where().z - who.getZ(), who.earYaw()), 16);
+        } else if (now % 80 == 0 && who.weather().outsideRain() && !who.weather().inSheltered()) {
+            earReaction(EarStyle.RAIN, 10);
+        }
+    }
+
     final CompanionMeetings meetings = new CompanionMeetings();
+    final CompanionLife life = new CompanionLife();
     BoryaGesture gesture;
     int gestureStartedAt;
     int gestureUntil;

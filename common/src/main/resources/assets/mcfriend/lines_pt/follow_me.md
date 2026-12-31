@@ -20,3 +20,5 @@
 17. Sim senhor, capitão!
 18. Junto é mais divertido. Vamos.
 19. Tô indo. Se tiver água, tô fora.
+20. Vou na retaguarda!
+21. Um passo seu, dois meus.

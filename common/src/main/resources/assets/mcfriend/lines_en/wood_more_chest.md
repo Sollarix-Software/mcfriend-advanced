@@ -7,3 +7,5 @@
 4. Again? What about the ones in the chest? Fine, I'll chop it. [взгляд вопрос] [тебе]
 5. Not enough for you? There's some in the chest. But fine. [взгляд прищур] [тебе]
 6. Again? They're in the chest. You building a palace or something? [взгляд прищур] [тебе]
+7. Are the ones in the chest for winter? [взгляд вопрос] [тебе]
+8. Then we’ll need a second chest too! [взгляд удивление] [тебе]

@@ -7,3 +7,5 @@
 4. Schon wieder? Und was ist mit denen in der Truhe? Na gut, ich hack. [взгляд вопрос] [тебе]
 5. Reicht dir nicht? In der Truhe sind welche. Aber na gut. [взгляд прищур] [тебе]
 6. Schon wieder? Die sind in der Truhe. Baust du einen Palast oder was? [взгляд прищур] [тебе]
+7. Sind die in der Truhe für den Winter? [взгляд вопрос] [тебе]
+8. Dann brauchen wir auch eine zweite Truhe! [взгляд удивление] [тебе]

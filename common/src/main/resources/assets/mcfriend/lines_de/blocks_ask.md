@@ -16,3 +16,5 @@
 13. Ich find hier keine Erde. Hast du welche? [тебе]
 14. Ich brauch Erde, nur ein bisschen. Graben kann man nirgends. [тебе]
 15. Wirfst du mir etwas Erde rüber? Selbst kann ich keine graben. [тебе]
+16. Noch Erde in den Taschen? [тебе]
+17. Leihst du mir ein paar Blöcke für Stufen? [тебе]

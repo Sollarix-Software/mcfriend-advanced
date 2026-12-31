@@ -16,3 +16,5 @@
 13. Agora sim a reserva presta! Fica com a velha. [взгляд радость] [тебе]
 14. Quando a minha quebrar, a sua tá pronta na reserva. Fica com minha reserva velha. [взгляд обычный] [тебе]
 15. Valeu! A sua vai pra reserva, a velha é sua. Fica com ela. [взгляд радость] [тебе]
+16. Toma minha segunda enxada, a sua é mais forte. [взгляд радость] [тебе]
+17. Leva a reserva antiga, vou guardar essa com cuidado. [взгляд обычный] [тебе]

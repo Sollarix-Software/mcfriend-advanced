@@ -16,3 +16,5 @@
 13. Da bin ich. Was ist der Plan? [тебе] [взгляд вопрос] [голос вопрос]
 14. Satt. Danke fürs Warten. [тебе]
 15. So. Ich bin wieder einsatzbereit. [тебе]
+16. Bin wieder da, ein Mittagessen schwerer. [тебе]
+17. Ich watschel dir wieder satt hinterher. [тебе]

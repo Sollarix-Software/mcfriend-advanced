@@ -11,3 +11,5 @@
 8. Wusste, dass du nicht geizig bist. [взгляд радость] [тебе]
 9. So, jetzt ist es besser. [взгляд радость] [тебе]
 10. Waffenstillstand. [взгляд радость] [тебе]
+11. Das kenn ich, das ist meins! [взгляд радость] [тебе]
+12. Danke, dachte schon, es wär weg. [взгляд радость] [тебе]

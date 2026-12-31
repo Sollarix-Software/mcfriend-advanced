@@ -16,3 +16,5 @@
 13. Ich bin doch kein Schaufellager. Nimm sie zurück. [взгляд прищур] [тебе]
 14. Du schenkst mir noch eine Schaufel? Ich hab schon zwei. Hier. [взгляд вопрос] [тебе]
 15. Genug Schaufeln! Nimm du die hier. [взгляд радость] [тебе]
+16. Drei Schaufeln und nur ich grabe! [взгляд прищур] [тебе]
+17. Grab du mit der hier, ich hab schon zwei. [взгляд обычный] [тебе]

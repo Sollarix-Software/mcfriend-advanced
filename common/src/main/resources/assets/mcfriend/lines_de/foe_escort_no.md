@@ -8,3 +8,5 @@
 6. Schon gut, ich bin nicht beleidigt. Gar nicht. [взгляд обида] [тебе]
 7. Bis morgen früh. Falls ich überlebe. [взгляд грусть] [тебе]
 8. Na gut... Ich bin dann in meinem Bau. [взгляд грусть]
+9. Dann schlaf ich wohl im Loch. [взгляд грусть]
+10. Bis zum Morgen brauchst du mich nicht zu rufen. [взгляд обида] [тебе]

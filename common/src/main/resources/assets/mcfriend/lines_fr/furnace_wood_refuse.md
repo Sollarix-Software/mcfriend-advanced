@@ -13,3 +13,5 @@
 10. T'as pris mes affaires, et moi je devrais te chercher du bois ? Hors de question. [взгляд злость] [тебе]
 11. Coupe-le toi-même. Je suis occupé : je boude. [взгляд прищур] [тебе]
 12. Pas de bûches tant que tu t'es pas excusé. [взгляд обида] [тебе]
+13. Prends donc aussi ton bois dans mon four ! [взгляд злость] [тебе]
+14. La hache se repose, moi je boude encore. [взгляд обида] [тебе]

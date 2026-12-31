@@ -16,3 +16,5 @@
 13. Here's your bed. And don't leave me alone again. [тебе] [взгляд недовольный] [голос ворчит]
 14. All caught up on sleep! [взгляд вопрос] [голос вопрос] Just don't do it again, okay? [тебе]
 15. [взгляд недовольный] [голос ворчит] Woke up alone in the dark... Brr. [взгляд радость] [голос радость] But I'm rested! Catch the bed. [тебе]
+16. Wake me before you leave next time. [взгляд грусть] [голос спокойно] [тебе]
+17. I woke up alone and hugged the bed. [взгляд грусть] [голос спокойно] [тебе]

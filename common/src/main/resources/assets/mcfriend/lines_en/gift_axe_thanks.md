@@ -16,3 +16,5 @@
 13. Thanks! No more chopping with my bare hands. [взгляд радость] [тебе]
 14. Sturdy axe. Thanks! [взгляд обычный] [тебе]
 15. Thanks! Ready for firewood right now. [взгляд радость] [тебе]
+16. Thanks, the handle fits my paw! [взгляд радость] [тебе]
+17. Now I’ve got something to split logs with! [взгляд радость] [тебе]

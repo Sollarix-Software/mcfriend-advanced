@@ -9,3 +9,5 @@
 6. não vou até você pedir desculpa. [тебе]
 7. quem sabe depois. agora tô ofendido. [тебе]
 8. nem pensar. faz você. [тебе]
+9. E se você me cercar de paredes de novo? [тебе]
+10. Vai procurar atrás do muro você mesmo! [тебе] [взгляд злость] [голос злой]

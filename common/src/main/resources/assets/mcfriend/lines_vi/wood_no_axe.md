@@ -11,3 +11,5 @@
 8. Chặt bằng gì bây giờ? Có rìu đâu. [взгляд недовольный] [тебе]
 9. Ném cho mình một cái rìu, được không? [взгляд вопрос] [тебе]
 10. Đưa mình rìu, mình sẽ mang nó về nhanh hơn! [взгляд радость] [тебе]
+11. Cho mình mượn rìu đốn vài cây nhé? [взгляд вопрос] [тебе]
+12. Thợ đốn gỗ có mặt, thiếu mỗi rìu. [взгляд грусть] [тебе]

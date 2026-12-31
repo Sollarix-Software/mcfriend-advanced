@@ -11,3 +11,5 @@
 8. I could use an awning. A simple awning. Am I asking too much?
 9. Nice bed. But wet.
 10. This isn't a bed, it's an aquarium.
+11. Raindrops are making rings on my pillow.
+12. I could wring out this blanket!

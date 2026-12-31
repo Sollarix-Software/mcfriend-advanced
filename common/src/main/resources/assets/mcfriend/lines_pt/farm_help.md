@@ -9,3 +9,5 @@
 6. Bem na hora de colher isso. [взгляд обычный]
 7. Os canteiros tão bem — eu tô aqui. [тебе]
 8. Terminando de plantar, peraí. [взгляд обычный]
+9. Eu cuido dos canteiros, descansa aí. [тебе]
+10. Cabe mais uma fileira aqui! [взгляд радость]

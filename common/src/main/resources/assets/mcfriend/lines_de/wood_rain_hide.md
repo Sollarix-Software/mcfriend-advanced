@@ -9,3 +9,5 @@
 6. Ich wart, bis es nachlässt. [взгляд обычный]
 7. Blätter sind besser als nichts. [взгляд недовольный]
 8. Wir warten's ab. Regen dauert nicht ewig. [взгляд обычный]
+9. Der Baum spielt vorerst Regenschirm. [взгляд прищур]
+10. Ich rutsch näher an den Stamm. [взгляд обычный]

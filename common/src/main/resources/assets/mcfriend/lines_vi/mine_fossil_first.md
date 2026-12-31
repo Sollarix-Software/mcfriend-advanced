@@ -11,3 +11,5 @@
 8. Bây giờ đó là một bộ xương! [впервые]
 9. Không biết hắn có thân thiện không? [впервые] [взгляд вопрос] [голос вопрос]
 10. Chưa bao giờ thấy xương to thế này! [впервые]
+11. Mình đi lọt giữa mấy cái xương sườn ấy! [впервые]
+12. Ước gì tìm thấy dấu chân của nó. [впервые]

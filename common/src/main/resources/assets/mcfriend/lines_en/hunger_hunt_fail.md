@@ -12,3 +12,5 @@
 9. Missed it, wrong paws. Any food? [тебе]
 10. Hunt flopped. Gonna treat me? [тебе]
 11. That's it, I give up. Lemme eat, please. [тебе]
+12. All that running and no food, can you share? [тебе]
+13. A bite for an unlucky hunter? [тебе]

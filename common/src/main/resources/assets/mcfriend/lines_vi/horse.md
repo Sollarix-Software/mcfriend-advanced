@@ -7,3 +7,5 @@
 6. Nhìn cái bờm kìa!
 7. Chắc nó nhanh lắm.
 8. Thích táo. Lạ thật. Cá ngon hơn nhiều…
+9. Đuôi này đuổi ruồi thì tuyệt!
+10. Mình chỉ dám lại gần nó từ phía trước. [взгляд прищур] [голос ворчит] [тебе]

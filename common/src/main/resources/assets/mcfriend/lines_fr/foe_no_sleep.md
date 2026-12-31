@@ -8,3 +8,5 @@
 6. Qu'ils partent d'abord. [взгляд недовольный]
 7. Dormir avec des monstres à côté ? Non merci. [взгляд злость]
 8. Je peux pas me coucher. J'ai trop peur. [взгляд грусть]
+9. Je compte les monstres au lieu des moutons. [взгляд недовольный]
+10. Et s’ils approchent dès que je ferme les yeux ? [взгляд настороженный]

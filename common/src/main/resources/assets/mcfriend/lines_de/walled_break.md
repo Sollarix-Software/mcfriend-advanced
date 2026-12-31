@@ -9,3 +9,5 @@
 6. Ich bin noch lange sauer, nur damit du's weißt! [взгляд обида]
 7. Dann rette ich mich eben selbst, wenn du nicht willst! [взгляд обида]
 8. Viel Spaß beim Befreundetsein nach der Sache! [взгляд обида]
+9. Keine Tür, dann mach ich eine. [взгляд злость]
+10. Hier kommt jetzt ein Ausgang hin! [взгляд недовольный]

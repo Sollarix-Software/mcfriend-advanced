@@ -24,3 +24,5 @@
 21. A cerca tá no caminho. Ah. [за преградой]
 22. Tem que dar a volta, mas não tem por onde. [за преградой]
 23. Vaca, tô te vendo, mas não te alcanço. [за преградой]
+24. Ouço um mugido mas não consigo passar. [за преградой]
+25. Tá brincando de cabra lá em cima, vaca? [выше]

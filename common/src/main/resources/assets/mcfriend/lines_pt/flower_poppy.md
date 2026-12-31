@@ -11,3 +11,5 @@
 18. Pra mim? Tem certeza? [взгляд удивление] [тебе]
 19. É linda! Valeu. [взгляд радость] [тебе]
 20. Minha papoula. Ninguém vai tirar ela de mim! [взгляд радость] [тебе]
+21. Essa papoula é tão delicada que dá medo de espirrar. [взгляд прищур] [тебе]
+22. Um narizinho preto no meio da papoula! [взгляд радость] [тебе]

@@ -27,7 +27,8 @@ final class CompanionOrders {
     private CompanionOrders() {}
 
     static boolean begin(BoryaEntity who, BoryaEntity.Destination goal) {
-        if (goal.owner != null && !who.allowsControl(goal.owner)) return false;
+        if (goal.owner != null && (!SharedAccess.orders(who, CompanionWorld.id(goal.owner))
+                || who.sharedCompanion() && who.tasks().queue.busy(who))) return false;
         if (goal.owner != null && who.refusesHelp(goal.owner)) {
             who.answer2(McFriend.id("player_hit_refuse"), goal.owner);
             return false;

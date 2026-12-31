@@ -16,3 +16,5 @@
 13. Meine Besitzerin hatte auch zwei Hacken. Danke! [взгляд радость] [тебе]
 14. Danke! Wenn meine kaputtgeht, nehm ich deine. [взгляд обычный] [тебе]
 15. Eine Ersatzhacke, das nenn ich vorausschauend! Danke. [взгляд радость] [тебе]
+16. Die spar ich mir fürs zweite Beet auf. [взгляд радость] [тебе]
+17. Geht eine kaputt, schaff ich die Aussaat trotzdem! [взгляд радость] [тебе]

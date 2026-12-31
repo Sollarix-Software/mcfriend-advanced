@@ -16,3 +16,5 @@
 13. Merci ! Fini de couper à mains nues. [взгляд радость] [тебе]
 14. Hache solide. Merci ! [взгляд обычный] [тебе]
 15. Merci ! Prêt pour le bois de chauffage tout de suite. [взгляд радость] [тебе]
+16. Merci, le manche tient bien dans ma patte ! [взгляд радость] [тебе]
+17. De quoi fendre mes bûches ! [взгляд радость] [тебе]

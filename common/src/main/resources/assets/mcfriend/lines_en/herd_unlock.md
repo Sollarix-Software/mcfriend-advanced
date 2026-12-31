@@ -5,3 +5,5 @@
 2. Sweet! I'll keep an eye on our herd from now on. [взгляд радость] [тебе]
 3. Learned how to handle the animals — our pen will grow fast! [взгляд прищур] [тебе]
 4. Great, the animals won't go hungry anymore! [взгляд радость] [тебе]
+5. Time to meet our livestock! [взгляд радость] [тебе]
+6. And that’s how a cat became a shepherd. [взгляд прищур] [тебе]

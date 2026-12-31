@@ -61,3 +61,5 @@
 59. Tough fighting someone who smells like home. [взгляд грусть] [ведьма] [один злой]
 60. Good thing owner didn't see this. [взгляд грусть] [ведьма]
 61. That's it. No hard feelings, witch. [взгляд обычный] [ведьма] [один злой]
+62. Didn't even bend a whisker. [взгляд прищур] [уверенный]
+63. Can I breathe out now? [взгляд удивление] [неуверенный]

@@ -11,3 +11,5 @@
 197. Ich hab jetzt ein ganzes Blumenbeet! [взгляд радость] [тебе]
 198. Meine Tasche ist gleich voller Blumen! [взгляд радость] [тебе]
 199. Willst du mich unter Blumen begraben? [взгляд прищур] [голос спокойно] [тебе]
+200. Siehst du mich dahinter überhaupt noch? [взгляд удивление] [тебе]
+201. Jetzt laufen mir die Bienen hinterher. [взгляд прищур] [тебе]

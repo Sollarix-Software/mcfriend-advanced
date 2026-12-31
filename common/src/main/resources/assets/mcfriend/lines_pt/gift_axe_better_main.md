@@ -16,3 +16,5 @@
 13. Isso sim é presente! Esse vai pro trabalho, o velho pra reserva. [взгляд радость] [тебе]
 14. Melhor que o meu! Agora nenhuma árvore tem chance. [взгляд радость] [тебе]
 15. Valeu! Agora tenho um machado de verdade. [взгляд радость] [тебе]
+16. Esse vai morder a madeira pra valer! [взгляд радость] [тебе]
+17. Perto desse, o meu tá cego. [взгляд удивление] [тебе]

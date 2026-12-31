@@ -44,3 +44,5 @@
 42. Làm sao mình có thể trốn đằng sau nó? [взгляд вопрос] [тебе] [щит]
 43. Nặng. Mình chưa biết làm thế nào. [взгляд вопрос] [тебе] [щит]
 44. Mình sẽ học trước, sau đó lấy nó. [взгляд вопрос] [тебе] [щит]
+45. Chỉ cầm kiếm này thôi mà chân đã run rồi. [взгляд обычный] [тебе] [железный]
+46. Chỉ mình cách nhìn qua mép khiên nhé? [взгляд вопрос] [тебе] [щит]

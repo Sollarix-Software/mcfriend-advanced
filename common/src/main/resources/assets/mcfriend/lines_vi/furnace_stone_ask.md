@@ -16,3 +16,5 @@
 13. Cần một lò nung để nung sắt. Bàn giao viên đá cuội? [взгляд вопрос] [тебе]
 14. Mình sẽ tự xây lò nung, chỉ cần sỏi. Đồng ý nhé? [взгляд вопрос] [тебе]
 15. Cho ít đá cuội nhé? Cần một cái lò nung, sắt để nấu. [взгляд вопрос] [тебе]
+16. Lục túi thử xem, có đá cuội không? [взгляд вопрос] [тебе]
+17. Cậu góp đá cuội, mình làm lò, đồng ý nhé? [взгляд вопрос] [тебе]

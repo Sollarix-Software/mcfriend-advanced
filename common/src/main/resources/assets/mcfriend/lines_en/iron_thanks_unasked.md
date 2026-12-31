@@ -16,3 +16,5 @@
 13. Iron for me? Well, thanks! [взгляд удивление] [тебе]
 14. Figured it out yourself? Thanks! [взгляд удивление] [тебе]
 15. Whoa, iron! Just what I needed. [взгляд удивление] [тебе]
+16. I hadn't even asked yet! [взгляд удивление] [тебе]
+17. Iron for me, what a treat! [взгляд радость] [тебе]

@@ -16,3 +16,5 @@
 13. Going hunting.
 14. Meat won't walk in on its own.
 15. Fine, I'll get it myself.
+16. Let’s see what’s tasty and running around.
+17. Soft paws, tail low. [взгляд прищур]

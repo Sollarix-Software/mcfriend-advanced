@@ -7,3 +7,5 @@
 4. Pronto, não tem mais onde se esconder! [взгляд испуг]
 5. Quem deixou ele entrar?! [взгляд злость]
 6. A casa tá perdida! Fugindo! [взгляд испуг]
+7. Quem deixou essa coisa entrar? [взгляд злость]
+8. Ele já tá do nosso lado da porta! [взгляд испуг]

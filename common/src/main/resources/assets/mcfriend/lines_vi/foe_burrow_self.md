@@ -15,3 +15,5 @@
 13. Mình đang chạy về nhà! Cảm ơn vì đã đến! [тебе]
 14. Đừng lo, nhà không xa đâu. [тебе]
 15. Mình đi đây! Và cậu cũng không đi lang thang quá lâu. [тебе]
+16. Từ hang về nhà chỉ hai bước nhảy, mình tự về được. [тебе]
+17. Cảm ơn, mình ngửi thấy mùi nhà rồi. [тебе]

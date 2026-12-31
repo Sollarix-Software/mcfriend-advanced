@@ -8,3 +8,5 @@
 6. Parrot. Rarely see 'em.
 7. No cookies for him. Definitely not.
 8. he chirps annoyingly. [взгляд прищур] [голос ворчит]
+9. Can you meow too?
+10. Parrot, quit copying me! [взгляд прищур] [голос ворчит]

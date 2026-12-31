@@ -2,3 +2,5 @@
 1. Purrs by the fire. [мурчит]
 2. Purrs quietly nearby. [мурчит]
 3. Sits close and purrs. [мурчит]
+4. Purrs with each breath. [мурчит]
+5. Closes his eyes and rumbles softly. [мурчит]

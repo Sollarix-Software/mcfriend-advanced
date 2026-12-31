@@ -16,3 +16,5 @@
 13. Tu me lances de la pierre taillée ? Je te le revaudrai. [взгляд обычный] [тебе]
 14. J'aurais bien besoin de pierre. T'en as ? [взгляд обычный] [тебе]
 15. Tu partages un peu de pierre ? Il m'en faut juste un peu. [взгляд обычный] [тебе]
+16. Un peu de pierres pour fabriquer mes outils ? [тебе] [взгляд вопрос]
+17. Ma poche à pierres est vide. [тебе]

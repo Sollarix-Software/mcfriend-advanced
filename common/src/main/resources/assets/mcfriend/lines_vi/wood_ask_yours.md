@@ -9,3 +9,5 @@
 6. Cây của cậu đã lớn. Cho mình mượn được không? [взгляд вопрос] [тебе]
 7. Không muốn chặt mà không hỏi. Của cậu? [взгляд вопрос] [тебе]
 8. Chỉ có cậu ở đây. Cậu cho phép à? [взгляд вопрос] [тебе]
+9. Cậu có tiếc nếu lấy cây nhà làm củi không? [тебе]
+10. Cây cậu trồng đây, tớ chặt nhé? [тебе]

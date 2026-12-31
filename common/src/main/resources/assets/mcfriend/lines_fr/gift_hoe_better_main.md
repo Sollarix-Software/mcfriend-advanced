@@ -16,3 +16,5 @@
 13. Ça, c'est un cadeau ! Celle-là en service, la mienne en réserve. [взгляд радость] [тебе]
 14. Meilleure que la mienne ! La voisine en serait jalouse. [взгляд радость] [тебе]
 15. Merci ! Maintenant, j'ai une houe qui marche vraiment. [взгляд радость] [тебе]
+16. Cette houe a hâte de gratter la terre ! [взгляд радость] [тебе]
+17. Je range la mienne, celle-ci est plus maniable. [взгляд обычный] [тебе]

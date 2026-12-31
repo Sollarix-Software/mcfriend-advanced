@@ -16,3 +16,5 @@
 13. Love gardening. Thanks! [взгляд радость] [тебе]
 14. Thanks! A hoe's always useful around the place. [взгляд обычный] [тебе]
 15. A hoe, now that's a tool! Thanks. [взгляд радость] [тебе]
+16. Thanks, where do we keep the seeds? [взгляд вопрос] [тебе]
+17. No more tilling with my paws! [взгляд радость] [тебе]

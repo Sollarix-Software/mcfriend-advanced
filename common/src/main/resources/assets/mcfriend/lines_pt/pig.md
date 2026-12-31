@@ -7,3 +7,5 @@
 6. Figurão. Que nem porco na lama... ou sei lá como é o ditado.
 7. Adoro porcos, eles não mentem. Pra mim, pelo menos. Não que eu fale porquês. Mas essa aqui? Confio nela!
 8. Que que cê tá fazendo? Que chiqueiro é esse?
+9. Esse focinho parece dois botões.
+10. O rabinho é uma molinha!

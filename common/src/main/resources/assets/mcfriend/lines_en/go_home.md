@@ -16,3 +16,5 @@
 13. Home? Fine, since you're so keen. [взгляд вопрос] [голос вопрос] [тебе]
 14. Alright, I'm off. I know the way! [взгляд радость] [тебе]
 15. Heading home. Solo, right? [взгляд грусть] [голос спокойно] [тебе]
+16. Look for me by the window at home. [взгляд радость] [тебе]
+17. I’ll trot back, I was missing home. [взгляд радость] [тебе]

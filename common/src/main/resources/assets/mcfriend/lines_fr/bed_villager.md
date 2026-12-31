@@ -10,3 +10,5 @@
 7. Qui t'a laissé entrer ?
 8. Debout !
 9. T'as ta propre maison ! Vas-y.
+10. Ton nez prend tout mon oreiller !
+11. Je ne loue pas mon lit pour une émeraude.

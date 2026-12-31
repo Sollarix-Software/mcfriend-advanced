@@ -16,3 +16,5 @@
 13. Cảm ơn! Với các khối, mình sẽ không bị kẹt. [тебе]
 14. Cảm ơn! Để dành thời gian cho mình. [тебе]
 15. Cảm ơn! Giờ mình cũng có thể leo lên ngọn đồi đó. [тебе]
+16. Cảm ơn, chân mình đỡ phải đào rồi! [тебе]
+17. Mấy khối này đủ xây cầu nhỏ đấy! [тебе]

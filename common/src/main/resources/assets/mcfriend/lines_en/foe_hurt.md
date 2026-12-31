@@ -8,3 +8,5 @@
 5. Oof, my side hurts... Gotta hide. [взгляд грусть]
 6. One more hit and I'm done for! [взгляд испуг]
 7. I need to lie low for a bit! [взгляд грусть]
+8. Even moving my tail hurts. [взгляд грусть]
+9. One more hit and I'll drop! [взгляд испуг]

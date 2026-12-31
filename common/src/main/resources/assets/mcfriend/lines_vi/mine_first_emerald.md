@@ -13,3 +13,5 @@
 10. Không phải cho dân làng. Nó là của mình.
 11. Màu xanh lá cây và sáng bóng. Tuyệt đẹp.
 12. Phải cho chủ quán xem.
+13. Dân làng sẽ đổi cho mình gì nhỉ?
+14. Như ngôi sao xanh nhỏ trong tay mình!

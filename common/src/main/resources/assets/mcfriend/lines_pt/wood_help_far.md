@@ -9,3 +9,5 @@
 6. Não me perde, tô pegando troncos. [взгляд радость] [тебе]
 7. Tem bastante árvore ali. Volto já. [взгляд радость] [тебе]
 8. Dando um pulo ali. Os troncos são por minha conta! [взгляд радость] [тебе]
+9. Vou correr até aquelas árvores. [взгляд обычный] [тебе]
+10. Vou ter que correr um pouco pra buscar os troncos! [взгляд радость] [тебе]

@@ -14,3 +14,5 @@
 12. [пауза 1] Le poil est intact. La queue est toujours là. [взгляд радость]
 13. [пауза 1] Et le creeper a disparu. [взгляд обычный]
 14. [пауза 1] Je me suis sauvé juste à temps ! [взгляд радость]
+15. [пауза 1] J’ai encore mes quatre pattes ! [взгляд радость]
+16. [пауза 1] J’ai juste le poil hérissé. [взгляд не испугался]

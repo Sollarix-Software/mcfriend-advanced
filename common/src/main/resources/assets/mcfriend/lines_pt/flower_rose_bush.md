@@ -11,3 +11,5 @@
 187. Só não vai se espetar! [взгляд радость] [тебе]
 188. Sente o cheiro delas! [взгляд радость] [тебе]
 189. Agora eu tenho rosas! [взгляд радость] [тебе] [первый такой]
+190. Pego pelo caule ou vou direto nos espinhos? [взгляд прищур] [тебе]
+191. A roseira inteira só pra mim? [взгляд удивление] [тебе]

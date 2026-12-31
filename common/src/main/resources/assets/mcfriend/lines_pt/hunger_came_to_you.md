@@ -14,3 +14,5 @@
 11. Ai. Me deixa comer, por favor. [тебе]
 12. Aqui estou. Com fome de gato. Vai me dar comida? [тебе]
 13. Te achei! Agora é achar comida. [тебе] [взгляд радость] [голос вопрос]
+14. Nem migalha em casa, e aí com você? [тебе]
+15. Vim até você pensando em peixe o caminho todo. [тебе]

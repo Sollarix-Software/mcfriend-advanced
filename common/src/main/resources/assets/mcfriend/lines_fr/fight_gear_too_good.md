@@ -44,3 +44,5 @@
 42. Comment je me cache derrière, déjà ? [взгляд вопрос] [тебе] [щит]
 43. Lourd. Je sais pas encore comment faire. [взгляд вопрос] [тебе] [щит]
 44. J'apprends d'abord, je le prendrai après. [взгляд вопрос] [тебе] [щит]
+45. Ma patte tremble rien qu’à tenir cette épée. [взгляд обычный] [тебе] [железный]
+46. Tu m’apprends à regarder par-dessus le bouclier ? [взгляд вопрос] [тебе] [щит]

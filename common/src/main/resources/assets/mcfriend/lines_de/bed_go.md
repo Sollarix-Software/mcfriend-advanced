@@ -21,3 +21,5 @@
 18. Schlafen, schlafen, schlafen.
 19. Wieder ein Tag geschafft. Ab ins Bett.
 20. Früh ins Bett... ach, egal.
+21. Mein Kissen ruft.
+22. Ich geh im Traum angeln.

@@ -10,3 +10,5 @@
 7. Không đi đâu. Có lẽ cậu sẽ chôn cậu lần nữa. [взгляд обида]
 8. Gỗ nào? Mình vẫn chưa hồi phục sau màn diễn nhỏ của cậu. [взгляд злость]
 9. Xin lỗi trước. Vậy mình sẽ nói về gỗ. [взгляд обида]
+10. Không có gỗ cho tường của cậu đâu. [взгляд злость]
+11. Nhốt tớ thế thì tự cầm rìu đi. [взгляд обида]

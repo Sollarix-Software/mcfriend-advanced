@@ -12,3 +12,5 @@
 9. Pego um pouco e aí a gente vai. [взгляд обычный] [тебе]
 10. Quase cheguei na pedra. [взгляд обычный] [тебе]
 11. Não liga pra mim, só vim pela pedra. [взгляд обычный] [тебе]
+12. Pedra sob as patas, vou minerar um pouco. [тебе]
+13. Espera aqui, vou cavar um pouco. [тебе]

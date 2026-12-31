@@ -44,3 +44,5 @@
 42. How do I even hide behind it? [взгляд вопрос] [тебе] [щит]
 43. Heavy. I don't know how yet. [взгляд вопрос] [тебе] [щит]
 44. I'll learn first, then take it. [взгляд вопрос] [тебе] [щит]
+45. My paw shakes just holding this sword. [взгляд обычный] [тебе] [железный]
+46. Can you teach me to peek over the shield? [взгляд вопрос] [тебе] [щит]

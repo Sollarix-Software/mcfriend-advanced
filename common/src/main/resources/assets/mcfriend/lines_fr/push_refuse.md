@@ -16,3 +16,5 @@
 12. J'ai pas envie. Et s'il y a de l'eau là-bas aussi ?
 13. Non. Réfléchis d'abord à ce que t'as fait. [взгляд прищур]
 14. Après l'eau ? Je vais nulle part.
+15. Je t’ai déjà suivi une fois et j’ai fini trempé.
+16. Tant que je dégouline, je bouge pas.

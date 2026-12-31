@@ -15,3 +15,5 @@
 12. Alright, we live to see another day.
 13. Sorry. But a cat's gotta eat. [взгляд грусть] [голос спокойно]
 14. My catch!
+15. Lunch is served!
+16. That sneaking paid off. [взгляд прищур] [голос спокойно]

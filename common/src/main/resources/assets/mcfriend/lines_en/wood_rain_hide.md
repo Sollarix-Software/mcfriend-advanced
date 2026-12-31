@@ -9,3 +9,5 @@
 6. I'll wait until it lets up. [взгляд обычный]
 7. Leaves beat nothing. [взгляд недовольный]
 8. We'll wait it out. Rain doesn't last forever. [взгляд обычный]
+9. This tree's on umbrella duty for now. [взгляд прищур]
+10. I'll scoot closer to the trunk. [взгляд обычный]

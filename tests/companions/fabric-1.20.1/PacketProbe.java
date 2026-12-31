@@ -25,6 +25,8 @@ public final class PacketProbe {
         check("world_loaded", "", new WorldLoaded());
         check("companion_style_update_v2", "02d0910509", new CompanionStyle.Update("Б", 5, 9));
         check("companion_style_v2", "014101ff02ff01", new CompanionStyle.State("A", true, -1, 2, -1, true));
+        check("companion_style_update_v2", "02d091050919", new CompanionStyle.Update("Б", 5, 9, 25));
+        check("companion_style_v2", "014101ff02ff0019", new CompanionStyle.State("A", true, -1, 2, -1, false, 25));
         check("borya_beds", "010102030405060708", new BoryaBeds(new long[] {0x0102030405060708L}));
         check("home_zones", "00", new HomeZones(List.of()));
         check("placed_ask", "ac02", new PlacedAsk(300));

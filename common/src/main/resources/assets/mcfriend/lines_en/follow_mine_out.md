@@ -16,3 +16,5 @@
 13. I waited. This whole time! [взгляд обида] [голос спокойно] [тебе]
 14. What took you so long down there? [взгляд вопрос] [голос ворчит] [тебе]
 15. I missed you. A little bit. [взгляд радость] [голос спокойно] [тебе]
+16. I kept peeking down that hole! [взгляд радость] [голос радость] [тебе]
+17. Let me see, all in one piece? [взгляд радость] [голос спокойно] [тебе]

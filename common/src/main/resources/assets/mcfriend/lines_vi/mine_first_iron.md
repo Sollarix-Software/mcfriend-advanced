@@ -10,3 +10,5 @@
 7. Đầu tiên là sắt! Tiếp theo là kim cương, mình có thể cảm nhận được.
 8. Thấy không? Sắt! Mình hiểu rồi! [тебе]
 9. Lạnh như chết. Nhưng nó là của mình.
+10. Mang sắt mình vừa đào đi nung thôi!
+11. Bước đầu để có cuốc chim sắt đây.

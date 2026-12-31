@@ -10,3 +10,5 @@
 8. Nachts allein geht nicht. Begleitest du mich? [взгляд грусть] [тебе]
 9. Juhu, du bist da! Bringst du mich nach Hause? [взгляд радость] [тебе]
 10. Ich hab Angst. Bringst du mich nach Hause? [взгляд грусть] [тебе]
+11. Darf ich bis nach Hause neben deinen Füßen herlaufen? [взгляд вопрос] [тебе]
+12. Bleib wenigstens bis zur Haustür bei mir. [взгляд грусть] [тебе]

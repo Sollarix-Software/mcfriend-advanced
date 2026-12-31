@@ -16,3 +16,5 @@
 13. Vậy… Tụi mình đang đi đâu vậy? [тебе]
 14. Tò mò tại sao tụi mình lại vội vã như vậy. [тебе]
 15. Chạy đi. Cuối cùng có gì hay không? [тебе] [взгляд радость]
+16. Mình quên cách đi bộ rồi à? [тебе] [взгляд недовольный]
+17. Đuôi mình cũng thở hổn hển rồi. [тебе] [взгляд грусть]

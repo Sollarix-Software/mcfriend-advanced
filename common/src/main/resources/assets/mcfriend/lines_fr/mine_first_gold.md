@@ -12,3 +12,5 @@
 9. De l'or ! Maintenant, je suis un chat riche.
 10. On fait des pommes dorées avec ça !
 11. Si seulement ma maîtresse pouvait voir ça !
+12. J’ai déterré un bout de soleil !
+13. Pas encore assez d’or pour une couronne.

@@ -52,3 +52,5 @@
 48. Ow… Cậu cảm thấy đủ tệ khi không có cậu… [в обмороке]
 49. Ow… Mình vẫn chưa nghỉ ngơi… [в обмороке]
 50. Ow… Chọn thời điểm tốt… [в обмороке]
+51. Gọi tớ dậy bằng lời được mà! [бодрый] [взгляд злость]
+52. Đã đau khắp người rồi… [без сил] [взгляд грусть]

@@ -10,3 +10,5 @@
 8. Ich kann jetzt Rüstung tragen. Teilst du was? [взгляд вопрос] [тебе] [броня]
 9. Ich will so sein wie du. Hast du Rüstung übrig? [взгляд вопрос] [тебе] [броня]
 10. Fell hält keine Zombies auf. Hast du Rüstung? [взгляд грусть] [тебе] [броня]
+11. Hast du ein Schwert für meine Pfote? [взгляд вопрос] [тебе] [меч]
+12. Hast du eine Rüstung mit Platz für den Schwanz? [взгляд вопрос] [тебе] [броня]

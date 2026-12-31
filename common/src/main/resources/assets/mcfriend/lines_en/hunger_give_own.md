@@ -16,3 +16,5 @@
 13. Here. We'll settle up later. [тебе]
 14. I've got a little stashed away. Take it. [тебе]
 15. Take it, you need it more. [тебе]
+16. I’ve got a secret stash, let’s share. [тебе]
+17. I saved this for later, take it. [тебе]

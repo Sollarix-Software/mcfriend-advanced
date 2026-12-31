@@ -7,3 +7,5 @@
 6. Un gros bonnet. Comme un coq en pâte... ou un cochon, je sais plus le dicton.
 7. J'adore les cochons, ils mentent pas. Pas à moi, en tout cas. Pas que je parle cochon. Mais celle-là ? Je lui fais confiance !
 8. Qu'est-ce que tu fabriques ? C'est quoi cette porcherie ?
+9. Ce groin ressemble à deux boutons.
+10. Sa queue fait un petit ressort !

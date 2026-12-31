@@ -14,3 +14,5 @@
 11. Hold up, the iron ain't melted yet! Return the fuel. [взгляд недовольный] [тебе]
 12. Not cool. I got nothing to burn! [взгляд недовольный] [тебе]
 13. Hey-hey-hey, what about the fire? Return the fuel! [взгляд недовольный] [тебе]
+14. Put it back or the fire’ll die! [взгляд недовольный] [тебе]
+15. That was my last bit of fuel! [взгляд недовольный] [тебе]

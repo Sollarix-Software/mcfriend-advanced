@@ -7,3 +7,5 @@
 6. O pântano tá lotado deles.
 7. Sapos comem insetos. Não peixe...
 8. Tá bom, croac.
+9. Pula mais alto que eu!
+10. Que língua comprida!

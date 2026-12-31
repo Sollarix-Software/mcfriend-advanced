@@ -13,3 +13,5 @@
 11. Nó là của cậu! Nó là của cậu! [взгляд испуг] [тебе]
 12. Xin lỗi, mình không có ở đây! [взгляд испуг] [тебе]
 13. Hắn đang đuổi theo mình! Cứu với! [взгляд испуг] [тебе]
+14. Xin lỗi, mình nhắm lệch sang trái cơ! [взгляд испуг]
+15. Chân mình tự vung lên đấy! [взгляд удивление]

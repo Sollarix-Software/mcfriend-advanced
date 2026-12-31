@@ -16,3 +16,5 @@
 13. Đến cô chủ cũ của mình cũng chẳng có nhiều cuốc thế này. Trả cậu này. [взгляд удивление] [тебе]
 14. Cậu cho mình thêm cuốc nữa à? Mình có hai cái rồi. Cậu cầm lấy nhé. [взгляд вопрос] [тебе]
 15. Mình đủ cuốc rồi! Cái này cậu giữ đi. [взгляд радость] [тебе]
+16. Hai cái cuốc đủ cho cả vườn rồi, cậu cầm nhé. [взгляд обычный] [тебе]
+17. Mình trồng cuốc luôn à? [взгляд прищур] [тебе]

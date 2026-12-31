@@ -13,3 +13,5 @@
 10. Lemme rest. Please.
 11. Just wanna reach my pillow, you: "follow me".
 12. Later. Promise. But later.
+13. I’d barely reach the door. [взгляд грусть]
+14. Give me my strength back first.

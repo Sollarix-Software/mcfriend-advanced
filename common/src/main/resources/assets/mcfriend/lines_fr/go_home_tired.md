@@ -19,3 +19,5 @@
 16. Je rentre. Si je vois un lit en route, je m'écroule dedans. [взгляд грусть] [тебе]
 17. À la maison... Si je trouve un lit en chemin, je fais une sieste. [взгляд грусть] [тебе]
 18. Je rentre. Je vais repérer un coin pour faire la sieste en route. [взгляд обычный] [голос спокойно] [тебе]
+19. Si seulement je pouvais ramper jusqu’au lit. [взгляд грусть] [тебе]
+20. Mes pattes, ramenez-moi à la maison… [взгляд обычный] [голос спокойно] [тебе]

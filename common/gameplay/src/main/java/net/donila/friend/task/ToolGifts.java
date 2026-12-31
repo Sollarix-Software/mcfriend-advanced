@@ -320,7 +320,7 @@ public abstract class ToolGifts {
             if (group.selected == null) continue;
             Tools.Result result;
             if (gift.genus() == Tools.Genus.ROD_N) {
-                result = Tools.Result.ROD_N;
+                result = !gift.nowhere() && who.fish().angling.level() > 0 ? Tools.Result.THANKS : Tools.Result.ROD_N;
             } else if (!BoryaSack.alongStrength(group.selected)) {
                 result = Tools.Result.NOT_ALONG_STRENGTH;
                 group.rejected.add(group.selected);
@@ -392,7 +392,7 @@ public abstract class ToolGifts {
 
         boolean onPrepThing = result.hold() && result != Tools.Result.BEST_STOCK;
         return new Tools.Choice(
-            result == Result.ROD_N ? Lines.GIFT_ROD_N
+            b.genus() == Genus.ROD_N && result == Result.THANKS ? null : result == Result.ROD_N ? Lines.GIFT_ROD_N
                 : result == Result.NOWHERE ? Lines.GIFT_NOWHERE
                 : result == Result.NOT_ALONG_STRENGTH && b.genus() == Genus.SHOVEL ? Lines.SHOVEL_NOT_CAN
                 : Lines.gift2(b.genus().name, result.phrase),
@@ -404,6 +404,12 @@ public abstract class ToolGifts {
     void accepted2(BoryaEntity who, Tools.Choice choice, Tools.Mode mode2) {
         long now2 = ErrandWorld.time(who);
         this.wait.removeAll(choice.batch());
+        if (choice.kind() == Lines.GIFT_ROD_N && choice.offFrom() != null && who.fish().angling.level() == 0) {
+            PlayWorld.Actor giver = new PlayWorld.Actor(choice.offFrom());
+            if (net.donila.friend.entity.SharedAccess.orders(who, giver.id)) {
+                giver.message("R → " + giver.tr("Рыбалка") + " → " + giver.tr("Научить рыбачить"));
+            }
+        }
 
         for (Tools.Genus r2 : choice.sort()) {
             this.phraseIn.put(r2, now2);

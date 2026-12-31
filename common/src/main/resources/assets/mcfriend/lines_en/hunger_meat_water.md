@@ -15,3 +15,5 @@
 12. Sigh. I tried so hard.
 13. I don't dive for food. Principle. [взгляд испуг] [голос ворчит]
 14. Bye-bye, meat.
+15. The fish get the meat this time. [голос ворчит]
+16. I’m not diving for a slice.

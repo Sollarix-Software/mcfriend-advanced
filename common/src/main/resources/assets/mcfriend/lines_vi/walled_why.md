@@ -13,3 +13,5 @@
 10. Thả mình ra, nhẹ nhàng thôi. [взгляд прищур] [тебе]
 11. Cậu nghĩ chuyện này buồn cười lắm sao? Mình không biết. Thả mình ra! [взгляд недовольный] [тебе]
 12. Không vui chút nào! Thả mình ra! [взгляд злость] [тебе]
+13. Cậu chừa lối ra ở đâu vậy?! [взгляд недовольный] [тебе]
+14. Tớ cũng là vật liệu xây dựng à? [взгляд обида] [тебе]

@@ -8,3 +8,5 @@
 6. Un lapin. Overdose de mignonnerie.
 7. Un lapin ! Petite peste rapide.
 8. Il adore les carottes, je le sais. Attends, non. Moi, non.
+9. Des oreilles qui sautent, suivies d’un lapin !
+10. Juste un éclair de queue blanche.

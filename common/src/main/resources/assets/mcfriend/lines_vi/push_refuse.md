@@ -16,3 +16,5 @@
 12. Không muốn. Nếu có nước ở đó thì sao?
 13. Không. Nghĩ về những gì cậu đã làm trước. [взгляд прищур]
 14. Sau khi uống nước? Mình sẽ không đi đâu hết.
+15. Mình theo cậu một lần rồi ướt sũng đấy.
+16. Người còn nhỏ nước thì mình không đi đâu.

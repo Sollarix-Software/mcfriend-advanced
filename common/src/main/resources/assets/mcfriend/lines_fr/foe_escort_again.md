@@ -5,3 +5,5 @@
 3. Voilà. Maintenant, tu me raccompagnes pour de bon ? [взгляд вопрос] [тебе]
 4. On rentre avant que quelqu'un d'autre se pointe ? [взгляд грусть] [тебе]
 5. J'ai encore plus peur maintenant. Raccompagne-moi, tu veux bien ? [взгляд грусть] [тебе]
+6. Après ça, tu m’accompagnes, hein ? [взгляд вопрос] [тебе]
+7. Maintenant, même aller seul jusqu’à la porte me fait peur. [взгляд грусть] [тебе]

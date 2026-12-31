@@ -12,3 +12,5 @@
 8. La prochaine fois, je t'attrape.
 9. Ah ouais. Tu t'es pointé. Je suis toujours fâché contre toi.
 10. T'as eu peur et t'as filé. C'est noté.
+11. Je cours moins vite à moitié endormi.
+12. La prochaine fois, c’est moi qui te réveille !

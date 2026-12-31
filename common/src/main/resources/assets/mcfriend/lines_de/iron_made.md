@@ -16,3 +16,5 @@
 13. Jetzt bin ich eine ernstzunehmende Katze. Ich hab {item}! [взгляд прищур]
 14. Wer ist hier der Schmied? Ich! Hier ist {item}. [взгляд прищур]
 15. Guck, was ich aus Eisen gemacht hab! Das ist {item}. [взгляд радость]
+16. Frisch von der Werkbank — {item}! [взгляд радость]
+17. Das ist aus den Barren geworden — {item}. [взгляд радость]

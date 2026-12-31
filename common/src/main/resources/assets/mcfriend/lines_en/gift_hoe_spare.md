@@ -16,3 +16,5 @@
 13. My owner had two hoes too. Thanks! [взгляд радость] [тебе]
 14. Thanks! When mine breaks, I'll take yours. [взгляд обычный] [тебе]
 15. A spare hoe, now that's planning ahead! Thanks. [взгляд радость] [тебе]
+16. I’ll save this for the second plot. [взгляд радость] [тебе]
+17. Even if one breaks, I can still sow on time! [взгляд радость] [тебе]

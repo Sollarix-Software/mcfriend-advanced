@@ -16,3 +16,5 @@
 13. So... where are we going? [тебе]
 14. Getting curious why we're in such a rush. [тебе]
 15. Run and run. Anything good at the end? [тебе] [взгляд радость]
+16. Have we forgotten how to walk? [тебе] [взгляд недовольный]
+17. Even my tail’s out of breath. [тебе] [взгляд грусть]

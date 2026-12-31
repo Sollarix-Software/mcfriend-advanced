@@ -7,3 +7,5 @@
 5. Don't leave me here. [взгляд грусть] [тебе]
 6. Mind if I hang nearby? Till morning. [взгляд грусть] [тебе]
 7. Not scared with you. Can I come? [взгляд грусть] [тебе]
+8. Can you keep me safe till dawn? [взгляд грусть] [тебе]
+9. I’ll wag my tail for both of us. [взгляд грусть] [тебе]

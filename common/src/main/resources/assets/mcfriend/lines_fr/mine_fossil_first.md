@@ -11,3 +11,5 @@
 8. Ça, c'est un squelette ! [впервые]
 9. Je me demande s'il était gentil ? [впервые] [взгляд вопрос] [голос вопрос]
 10. J'avais jamais vu des os aussi grands ! [впервые]
+11. Je pourrais passer entre ses côtes ! [впервые]
+12. J’aimerais trouver une de ses empreintes. [впервые]

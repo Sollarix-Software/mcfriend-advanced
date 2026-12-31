@@ -15,3 +15,5 @@
 13. Einfach vorbeigelaufen. Danke auch. [взгляд обида] [тебе]
 14. Na gut. Ich komm selbst raus. Später. [взгляд обида] [тебе]
 15. Ist hier jemand?.. [взгляд грусть] [тебе]
+16. Deine Schritte werden leiser! [взгляд грусть] [тебе]
+17. Wer lockt mich jetzt aus dem Loch? [взгляд обида] [тебе]

@@ -7,3 +7,5 @@
 6. Qu'est-ce que tu fais toute seule ici ? [нет других]
 7. Une vache ! J'adore les vaches.
 8. Intéressant ! On peut seulement devenir ami avec une vache ? Mais après, on pourrait plus la manger. zut.
+9. Chaque vache a ses propres taches ?
+10. Une gratouille derrière l’oreille contre un bol de lait.

@@ -16,3 +16,5 @@
 13. Danke, aber das ist zu viel des Guten. Hier. [взгляд прищур] [тебе]
 14. Zwei reichen mir. Behalt sie, kann nützlich sein. [взгляд обычный] [тебе]
 15. Genug Spitzhacken! Nimm sie zurück. [взгляд радость] [тебе]
+16. Die dritte nimmt dem Erz den Platz weg, hier. [взгляд обычный] [тебе]
+17. Zwei für mich, die hier für dich, abgemacht? [взгляд вопрос] [тебе]

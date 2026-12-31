@@ -16,3 +16,5 @@
 13. je reviens les pattes vides. [тебе]
 14. désolé, pas de chance. [тебе]
 15. la prochaine fois, c'est sûr. [тебе]
+16. Rien, pas même une miette. [тебе]
+17. Je t’aurais ramené l’odeur, même ça y en avait pas. [тебе]

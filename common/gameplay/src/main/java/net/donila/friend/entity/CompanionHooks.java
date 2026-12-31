@@ -50,6 +50,7 @@ final class CompanionHooks {
         who.diary().write(who.behaviorTime(), BoryaEntity.GAVE, gift.name(), gift.id(), gift.stack.getCount(),
             task == null ? "" : task.name());
         Talk.gift(who, gift.player, gift.stack);
+        LivingSocial.received(who, CompanionWorld.id(gift.player), gift.id());
         EmotecraftModule.play(who, BoryaGesture.CHEER);
     }
 

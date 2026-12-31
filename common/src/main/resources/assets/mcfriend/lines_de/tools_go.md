@@ -13,3 +13,5 @@
 10. Ich geh kurz in den Wald. [взгляд обычный] [тебе]
 11. Ich hol Holz, solange es noch hell ist. [взгляд обычный] [тебе]
 12. Bin gleich zurück, muss nur etwas Holz hacken. [взгляд радость] [тебе]
+13. Ich brauche Stiele und hol dafür Holz. [тебе]
+14. Ich hole Holz für mein Werkzeug. [тебе]

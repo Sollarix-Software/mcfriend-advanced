@@ -21,3 +21,5 @@
 18. Pronto. Adeus, fofura.
 19. Começou a chover, e ninguém me comprou um guarda-chuva. [тебе]
 20. Droga. [пауза 1] Molhado.
+21. A primeira gota bem no nariz!
+22. Acabei de me lamber à toa.

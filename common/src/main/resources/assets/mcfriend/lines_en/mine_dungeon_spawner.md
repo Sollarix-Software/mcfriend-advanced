@@ -13,3 +13,5 @@
 10. Watch out, spider spawner! [тебе] [паук]
 11. Spiders crawling out of there! [тебе] [паук]
 12. Spider spawner, hate those things... [паук] [взгляд страх]
+13. There's a tiny zombie spinning in the cage! [тебе] [зомби]
+14. That cage keeps making spiders! [тебе] [паук]

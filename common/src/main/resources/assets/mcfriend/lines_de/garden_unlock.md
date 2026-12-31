@@ -5,3 +5,5 @@
 2. Super, ich helf dir beim Garten und pflanze Samen! [взгляд радость] [тебе]
 3. Ich hab den Dreh mit den Beeten raus! Warte nur, bis alles wächst. [взгляд прищур] [тебе]
 4. Schön, jetzt übernehme ich die ganze Farm! [взгляд радость] [тебе]
+5. Krieg ich mein erstes Beet? [взгляд радость] [тебе]
+6. Jetzt bin ich ein Gärtnerkater! [взгляд радость] [тебе]

@@ -9,3 +9,5 @@
 6. Don't worry, I'll look after the herd. [тебе]
 7. Here's a bite for you two, okay? [взгляд прищур]
 8. Little ones will be popping up soon! [взгляд радость] [тебе]
+9. Cute couple, shall we feed them? [тебе]
+10. I vote for babies, bring the feed! [взгляд радость] [тебе]

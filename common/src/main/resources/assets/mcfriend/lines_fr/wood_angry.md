@@ -12,3 +12,5 @@
 9. Coupe-le toi-même. T'as des mains. [взгляд злость]
 10. Demande même pas. [взгляд злость]
 11. T'as des mains pour me frapper. Donc tu peux couper ton bois toi-même. [взгляд злость]
+12. Pas de bois pour les brutes. [взгляд обида]
+13. J’ai encore mal à la patte et tu veux du bois ! [взгляд злость]

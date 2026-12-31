@@ -7,3 +7,5 @@
 6. O que você tá fazendo aqui sozinha? [нет других]
 7. Vaca! Eu amo vacas.
 8. Interessante! Dá pra fazer amizade com uma vaca? Mas aí não dava pra comer ela. droga.
+9. Cada vaca tem suas próprias manchas?
+10. Coço sua orelha por uma caneca de leite.

@@ -10,3 +10,5 @@
 7. Descansei. Agora — terminar o serviço. [взгляд радость]
 8. Eu lembro da lenha. [взгляд обычный]
 9. Bom dia! Vamos continuar. [взгляд радость]
+10. De volta ao machado! [взгляд радость]
+11. Patas descansadas, de volta à lenha. [взгляд обычный]

@@ -8,3 +8,5 @@
 6. Was für ein Clown!
 7. Gib ihm keinen Fisch! Gib ihn mir!
 8. Der spielt.
+9. Delfin, wer hat dir das Tauchen beigebracht?
+10. Spritzer bis in die Schnurrhaare!

@@ -14,3 +14,5 @@
 12. Mit dir bin ich ruhiger. [взгляд радость] [тебе]
 13. Was raschelt da? [взгляд настороженный]
 14. Schön, einen Freund zu haben. [взгляд радость] [тебе]
+15. Gehen wir im Gleichschritt, das ist leiser. [взгляд настороженный] [тебе]
+16. Ist das dein Schatten oder meiner? [взгляд настороженный] [тебе]

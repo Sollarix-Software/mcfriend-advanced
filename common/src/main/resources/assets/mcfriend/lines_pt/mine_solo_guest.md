@@ -5,3 +5,5 @@
 2. Veio atrás de mim? Que demais! [тебе]
 3. Ei! Tô caçando minério aqui. [тебе]
 4. Junto é mais divertido! [тебе]
+5. Boas-vindas à minha mina! [тебе]
+6. Reconheci seus passos! [тебе]

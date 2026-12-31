@@ -11,3 +11,5 @@
 108. Cảm ơn! Mình thực sự thích nó. [взгляд радость] [тебе]
 109. Cậu biết cách làm mình vui mà. [взгляд прищур] [голос спокойно] [тебе]
 110. Bây giờ mình có một bông hoa ngô! [взгляд радость] [тебе] [первый такой]
+111. Cánh hoa thanh cúc có răng cưa tí hon! [взгляд удивление] [тебе]
+112. Màu xanh này vẽ cả con sông thì đẹp. [взгляд радость] [тебе]

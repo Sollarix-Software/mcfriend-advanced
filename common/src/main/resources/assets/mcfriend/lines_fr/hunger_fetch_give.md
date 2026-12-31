@@ -16,3 +16,5 @@
 13. J'ai apporté à manger. Prends. [тебе]
 14. Tiens. Maintenant, on mourra pas de faim. [тебе]
 15. Tiens, c'est cru, mais ça se mange. [сырое] [тебе] [взгляд обычный] [голос спокойно]
+16. Dîner livré directement dans tes pattes ! [тебе]
+17. Fais juste cuire ça avant. [сырое] [тебе]

@@ -7,3 +7,5 @@
 4. Não tem onde pôr. Te devolvo depois. [взгляд обычный] [тебе]
 5. Sem espaço. Libera um pouco que eu te passo. [взгляд обычный] [тебе]
 6. Inventário cheio? Eu seguro um pouco. [взгляд обычный] [тебе]
+7. Não tens espaço, guardo os troncos por agora. [тебе]
+8. Avisa quando houver espaço para a madeira. [тебе]

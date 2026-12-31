@@ -16,3 +16,5 @@
 13. Então... pra onde a gente tá indo? [тебе]
 14. Tô ficando curioso pra saber por que tanta pressa. [тебе]
 15. Corre e corre. Tem algo bom no final? [тебе] [взгляд радость]
+16. A gente desaprendeu a andar? [тебе] [взгляд недовольный]
+17. Até meu rabo tá sem fôlego. [тебе] [взгляд грусть]

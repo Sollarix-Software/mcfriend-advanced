@@ -41,6 +41,9 @@ public final class BoryaBed extends BedRoutine<ServerLevel, BlockPos, Direction,
     long daylight(ServerLevel world) { return world.getDayTime(); }
     BlockPos frozen(BlockPos pos) { return pos.immutable(); }
     String point(BlockPos pos) { return pos.toShortString(); }
+    boolean reserved(BoryaEntity who, BlockPos head) {
+        return net.donila.friend.entity.RoomClaims.reservedBed(who, head.asLong());
+    }
     boolean exists(ServerLevel world, BlockPos pos) { return headboard(world, pos); }
     boolean inside(HomeMemory.Home home, BlockPos pos) { return inHome(home, pos); }
     int beds(ServerLevel world, HomeMemory.Home home) { return bedInHome(world, home); }

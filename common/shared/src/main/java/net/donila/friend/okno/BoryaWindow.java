@@ -68,7 +68,8 @@ public final class BoryaWindow extends AbstractContainerMenu {
     }
 
     public boolean stillValid(Player player) {
-        return this.whose == null || this.whose.isAlive() && !this.whose.isRemoved() && this.whose.allowsControl(player);
+        return this.whose == null || this.whose.isAlive() && !this.whose.isRemoved() && net.donila.friend.entity.SharedAccess.orders(this.whose, player.getUUID())
+                && !net.donila.friend.task.Pastimes.hidden(this.whose, player);
     }
 
     public static final class Armor implements Container {

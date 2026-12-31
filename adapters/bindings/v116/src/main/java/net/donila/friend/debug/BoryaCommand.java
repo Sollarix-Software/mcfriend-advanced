@@ -52,6 +52,9 @@ public final class BoryaCommand {
                         c.getSource().sendFeedback(new TranslatableText(key), true);
                         return 1;
                     })))
+                .then(CommandManager.literal("owner").requires(source -> source.hasPermissionLevel(2))
+                    .then(CommandManager.literal("set").then(CommandManager.argument("owner", GameProfileArgumentType.gameProfile())
+                        .executes(c -> setManager(c.getSource(), GameProfileArgumentType.getProfileArgument(c, "owner"))))))
                 .then(CommandManager.literal("assign_legacy").requires(source -> source.hasPermissionLevel(2))
                     .then(CommandManager.argument("owner", GameProfileArgumentType.gameProfile())
                         .executes(c -> assignLegacy(c.getSource(), GameProfileArgumentType.getProfileArgument(c, "owner")))))
@@ -70,6 +73,15 @@ public final class BoryaCommand {
         ServerPlayerEntity player = player(source);
         return CompanionCommands.canManageAi(server.isDedicated(), player != null, source.hasPermissionLevel(2),
             !server.isDedicated() && player != null && server.isHost(player.getGameProfile()));
+    }
+
+    private static int setManager(ServerCommandSource source, java.util.Collection<com.mojang.authlib.GameProfile> owners) {
+        if (owners.size() != 1 || !net.donila.friend.entity.SharedAccess.setManager(source.getWorld().getServer(), owners.iterator().next().getId())) {
+            source.sendError(new TranslatableText("mcfriend.shared.failed"));
+            return 0;
+        }
+        source.sendFeedback(new TranslatableText("mcfriend.shared.assigned"), true);
+        return 1;
     }
 
     private static int assignLegacy(ServerCommandSource source, java.util.Collection<com.mojang.authlib.GameProfile> owners) {

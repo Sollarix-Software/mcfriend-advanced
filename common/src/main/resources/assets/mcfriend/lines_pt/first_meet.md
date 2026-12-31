@@ -6,3 +6,5 @@
 3. Oi! Eu sou o Borya. Já gostei de você. [тебе]
 4. Oi! Eu sou o Borya. Um gato. Mais ou menos. [тебе]
 5. Oi! Eu sou o Borya. É, eu sou um gato. Não me pergunta de que tipo. [тебе]
+6. Sou o Borya, vamos encostar os focinhos? [тебе]
+7. Oi, sou o Borya, como você se chama? [тебе]

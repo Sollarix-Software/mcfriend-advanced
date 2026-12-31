@@ -11,3 +11,5 @@
 8. you're already on my food. [тебе]
 9. maybe later. offended right now. [тебе]
 10. no way. yourself. [тебе]
+11. Where’d you put my last catch? [тебе]
+12. Now it’s your turn to feed me. [тебе]

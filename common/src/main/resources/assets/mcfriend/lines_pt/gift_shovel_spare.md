@@ -16,3 +16,5 @@
 13. Bora cavar! Vou guardar de reserva. Valeu! [взгляд радость] [тебе]
 14. Valeu! Quando a minha quebrar, pego a sua. [взгляд обычный] [тебе]
 15. Com uma pá reserva, nenhum buraco me assusta. Valeu! [взгляд радость] [тебе]
+16. Vou guardar essa pra areia. [взгляд обычный] [тебе]
+17. Agora escavo dois buracos seguidos! [взгляд радость] [тебе]

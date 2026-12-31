@@ -9,3 +9,5 @@
 6. Tava brilhando e eu pisei. Esperto, né?
 7. Bloco quente! Não vem pra cá! [тебе]
 8. Quem coloca uma coisa dessas no chão?
+9. Pisei numa frigideira?!
+10. Cheiro de patinha queimada!

@@ -6,3 +6,5 @@
 3. Chào cậu! Mình là Borya. Mới gặp mà mình đã quý cậu rồi. [тебе]
 4. Chào cậu! Mình là Borya. Một chú mèo. Đại loại thế. [тебе]
 5. Chào cậu! Mình là Borya. Ừ, mình là mèo. Đừng hỏi mình mèo giống gì nhé. [тебе]
+6. Mình là Borya, chạm mũi làm quen nhé? [тебе]
+7. Chào cậu, mình là Borya, cậu tên gì? [тебе]

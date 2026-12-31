@@ -11,3 +11,5 @@
 8. Cậu cầm lấy. Mình muốn nằm nghỉ một lát. [взгляд обычный] [тебе]
 9. Mình đốn được bao nhiêu đều ở đây cả. [взгляд обычный] [тебе]
 10. Mệt như chó ấy. Hì hì, mèo mà lại mệt như chó, nghe buồn cười nhỉ? [взгляд прищур] [тебе]
+11. Nhận củi đi, chân mình run rồi. [взгляд грусть] [тебе]
+12. Gỗ cho cậu, cho mình cái gối. [взгляд прищур] [тебе]

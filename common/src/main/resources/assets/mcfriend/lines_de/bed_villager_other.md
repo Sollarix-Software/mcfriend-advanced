@@ -9,3 +9,5 @@
 6. Mach bitte Platz. Ich hab keinen anderen Ort. [взгляд грусть]
 7. Hm... rückst du jetzt? [взгляд вопрос]
 8. Geh an deinen eigenen Platz. Ich schlafe hier. [взгляд недовольный]
+9. Nachbar, schlafen wir abwechselnd. [взгляд вопрос]
+10. Du hast genug geschnarcht, jetzt bin ich dran! [взгляд прищур]

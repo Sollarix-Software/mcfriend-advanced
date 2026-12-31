@@ -181,10 +181,12 @@ final class WheelActions extends WheelRules {
                 OreForYou.pressed(borya, session.player);
                 break;
             case HELP_BED:
+                borya.tasks().queue.farm(session.owner);
                 borya.askedBed(1200);
                 McFriend.LOGGER.info("Боря: колесо — «Поработай на грядках»");
                 return true;
             case HELP_BEAST:
+                borya.tasks().queue.farm(session.owner);
                 borya.askedBeast(1200);
                 McFriend.LOGGER.info("Боря: колесо — «Покорми зверей»");
                 return true;

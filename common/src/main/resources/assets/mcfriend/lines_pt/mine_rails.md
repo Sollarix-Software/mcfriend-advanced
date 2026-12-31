@@ -10,3 +10,5 @@
 7. Ia ser divertido andar neles! [взгляд радость] [голос радость]
 8. Onde os trilhos acabam, deve ser onde fica interessante. [взгляд радость] [голос радость]
 9. Em algum lugar lá deve ser o fim da mina. [взгляд обычный] [голос спокойно]
+10. Vamos seguir os trilhos a pé? [тебе]
+11. Queria disparar por esses trilhos.

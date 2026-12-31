@@ -12,3 +12,5 @@
 9. So tired even water doesn't scare me. Almost.
 10. Let it pour. I'm past caring.
 11. Wet... but a bed's a bed.
+12. I’ll dry in my sleep.
+13. Too tired to shake off the rain, off to bed.

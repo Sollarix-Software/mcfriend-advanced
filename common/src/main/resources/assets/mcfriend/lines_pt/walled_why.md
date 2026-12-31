@@ -13,3 +13,5 @@
 10. Me tira daqui com calma. [взгляд прищур] [тебе]
 11. Acha engraçado? Eu não. Me tira daqui! [взгляд недовольный] [тебе]
 12. Não tem graça! Me tira daqui! [взгляд злость] [тебе]
+13. Onde deixaste a saída?! [взгляд недовольный] [тебе]
+14. Também sou material de construção? [взгляд обида] [тебе]

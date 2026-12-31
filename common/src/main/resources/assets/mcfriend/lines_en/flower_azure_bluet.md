@@ -11,3 +11,5 @@
 48. Barely visible in the grass. But you found it! [взгляд радость] [тебе]
 49. Smells like spring! [взгляд радость] [тебе]
 50. I'll treasure it. [взгляд радость] [тебе]
+51. So tiny, with golden centers! [взгляд удивление] [тебе]
+52. A thimble would make a fine vase for this one. [взгляд радость] [тебе]

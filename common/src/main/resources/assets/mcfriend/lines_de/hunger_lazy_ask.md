@@ -16,3 +16,5 @@
 13. Ein Snack wär gut, aber laufen ist anstrengend. [тебе]
 14. Von Freund zu Freund: Hast du Essen? [тебе]
 15. Wär ja selbst gegangen, aber was, wenn du was hast? Du würdest doch nicht Nein sagen, oder? [тебе]
+16. Gibt’s hier auch einen Lieferservice? [тебе] [взгляд радость] [голос спокойно]
+17. Aufstehen ist so mühsam, wirfst du mir was zu? [тебе]

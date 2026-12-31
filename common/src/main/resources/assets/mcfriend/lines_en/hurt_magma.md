@@ -9,3 +9,5 @@
 6. It was glowing and I stepped on it. Smart, right?
 7. Hot block! Don't come here! [тебе]
 8. Who even puts something like this on the floor?
+9. Did I step on a frying pan?!
+10. Smells like singed paw!

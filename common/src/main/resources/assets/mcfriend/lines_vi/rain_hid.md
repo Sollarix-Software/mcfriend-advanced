@@ -21,3 +21,5 @@
 58. Tụi mình sẽ đợi ngoài này! [тебе]
 59. Mình sẽ ngồi đây. Hãy nghĩ về cá.
 60. Tụi mình bắt đầu. [пауза 1] Bây giờ mình có thể cằn nhằn trong hòa bình.
+61. Nhớ đừng để đuôi thò ra ngoài.
+62. Lá cây che mưa tốt hơn mình tưởng. [под деревом]

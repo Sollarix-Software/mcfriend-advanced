@@ -16,3 +16,5 @@
 13. Mình đây. Kế hoạch là gì? [тебе] [взгляд вопрос] [голос вопрос]
 14. Đầy đủ. Cảm ơn đã chờ. [тебе]
 15. Đúng vậy. Mình đã trở lại hành động. [тебе]
+16. Mình về rồi, nặng thêm đúng một bữa trưa. [тебе]
+17. Mình lại theo cậu đây, no rồi nên đi lạch bạch. [тебе]

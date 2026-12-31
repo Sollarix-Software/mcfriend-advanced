@@ -10,3 +10,5 @@
 6. Und wo soll ich jetzt schlafen? Wo ist das Bett?
 7. Sehr witzig. Gib's zurück.
 8. Das Bett ist weg... Das ist ein Zeichen. Ein schlechtes.
+9. Nicht mal das Kissen ist noch da…
+10. Wo soll ich mich jetzt zusammenrollen?

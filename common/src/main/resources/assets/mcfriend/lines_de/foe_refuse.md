@@ -18,3 +18,5 @@
 16. Der Baum wartet. Erst die Arbeit. [взгляд прищур] [тебе] [уверенный]
 17. Moment. Hier ist noch ein Schädling zu viel. [взгляд прищур] [тебе] [уверенный]
 18. Bin beschäftigt. Baum später. [взгляд прищур] [тебе] [уверенный]
+19. Holz? Die fressen mich doch! [взгляд испуг] [тебе] [неуверенный]
+20. Erst verjag ich diesen Holzfäller. [взгляд прищур] [тебе] [уверенный]

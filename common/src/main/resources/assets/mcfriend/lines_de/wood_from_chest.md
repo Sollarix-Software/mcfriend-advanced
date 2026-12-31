@@ -11,3 +11,5 @@
 8. Hier. Bis zum letzten Stamm. [взгляд прищур] [тебе]
 9. Bitte! [взгляд прищур] [тебе]
 10. Lieferung aus der Truhe! [взгляд радость] [тебе]
+11. Truhe ist leichter, hier ist dein Holz. [взгляд радость] [тебе]
+12. Das hatten wir in der Truhe auf Vorrat. [взгляд обычный] [тебе]

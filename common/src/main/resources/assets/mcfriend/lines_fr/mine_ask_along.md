@@ -14,3 +14,5 @@
 11. Moi aussi je veux faire des virées à la mine avec toi. Je peux ? [тебе]
 12. Ça te dérange pas si je viens à la mine avec toi, hein ? [тебе] [взгляд радость]
 13. Tu m'emmènes à la mine ? J'ai jamais été aussi profond. [тебе] [взгляд удивление]
+14. Je peux suivre tes torches ? [тебе]
+15. Y a de la place pour un chat dans la mine ? [тебе]

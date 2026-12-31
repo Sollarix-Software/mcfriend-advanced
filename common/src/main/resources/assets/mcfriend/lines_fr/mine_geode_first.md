@@ -16,3 +16,5 @@
 13. Ha, ça tinte quand on marche dessus ! [впервые] [зазвенел] [взгляд радость] [голос радость]
 14. Ça tinte ! Je peux courir encore un peu ? [тебе] [впервые] [зазвенел] [взгляд радость] [голос радость]
 15. Comme des clochettes ! [впервые] [зазвенел] [взгляд радость] [голос радость]
+16. Ici, les pierres fleurissent en violet ! [впервые] [первый взгляд]
+17. J’ai marché sur une note de musique ! [впервые] [зазвенел] [взгляд радость] [голос радость]

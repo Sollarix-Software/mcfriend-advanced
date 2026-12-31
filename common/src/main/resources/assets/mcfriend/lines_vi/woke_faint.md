@@ -12,3 +12,5 @@
 9. Đứng dậy… Chậm rãi… Rất chậm.
 10. Phù… Có một giấc mơ kỳ lạ.
 11. Đất lạnh quá. Không sao nào. Đừng ngủ ở đây nhé.
+12. Sao tớ lại nằm dưới đất? [взгляд вопрос]
+13. Mắt tớ tối sầm lại. [взгляд удивление]

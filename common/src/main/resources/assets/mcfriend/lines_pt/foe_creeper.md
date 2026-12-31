@@ -13,3 +13,5 @@
 10. Chiando! Tá chiando! [взгляд испуг]
 11. Ele vai estourar! [взгляд испуг]
 12. Creeper!!! [взгляд испуг]
+13. Um pavio verde com pernas! [взгляд испуг]
+14. Pra longe desse creeper, rápido! [взгляд испуг] [тебе]

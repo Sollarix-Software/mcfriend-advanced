@@ -16,3 +16,5 @@
 13. Mình cũng cần sắt. Mình giữ nó cho riêng mình. [взгляд обычный] [тебе]
 14. Giữ sắt của mình. Sẽ biến nó thành bánh răng. [взгляд обычный] [тебе]
 15. Sắt ở lại với mình. Mình cần nó. [взгляд обычный] [тебе]
+16. Mình hứa dành sắt này cho cuốc chim rồi. [взгляд обычный] [тебе]
+17. Thiếu sắt này mình sẽ trắng tay. [взгляд обычный] [тебе]

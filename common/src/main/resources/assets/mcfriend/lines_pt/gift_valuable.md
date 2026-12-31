@@ -31,3 +31,5 @@
 28. Élitros... Bonitos. Mas pra que eu preciso deles? Bom, valeu. [элитры] [взгляд вопрос] [голос спокойно] [тебе]
 29. Élitros pra mim? Eu não sei voar, mas valeu! [элитры] [взгляд вопрос] [голос спокойно] [тебе]
 30. Élitros? Não faço ideia do que fazer com eles. Mas valeu! [элитры] [взгляд вопрос] [голос спокойно] [тебе]
+31. Agora tenho uma décima vida? [тотем] [тебе]
+32. Dá pra ver meus bigodes no diamante! [алмаз] [тебе]

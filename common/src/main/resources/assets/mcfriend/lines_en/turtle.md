@@ -7,3 +7,5 @@
 6. A turtle. Respect.
 7. Swims better than me. But I'm prettier.
 8. What does the turtle say? [тебе]
+9. Is carrying a house comfy?
+10. Born wearing armour.

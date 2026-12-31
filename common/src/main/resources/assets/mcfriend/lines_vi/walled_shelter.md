@@ -16,3 +16,5 @@
 13. Vậy đó là lý do bức tường được xây. Cảm ơn đã giấu mình. [взгляд радость] [тебе]
 14. Cùng trốn? Vậy thì tuyệt. [взгляд обычный] [тебе]
 15. Được rồi, được rồi, đây là chỗ trú ẩn. Không giận. [взгляд обычный] [тебе]
+16. Hai đứa hơi chật nhưng an toàn. [взгляд радость] [тебе]
+17. Ồ, mình trốn cùng nhau à? [взгляд удивление] [тебе]

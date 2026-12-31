@@ -9,3 +9,5 @@
 6. Das hat geleuchtet, und ich bin draufgetreten. Schlau, was?
 7. Heißer Block! Komm nicht hierher! [тебе]
 8. Wer legt so was überhaupt auf den Boden?
+9. Bin ich in eine Pfanne getreten?!
+10. Riecht nach versengter Pfote!

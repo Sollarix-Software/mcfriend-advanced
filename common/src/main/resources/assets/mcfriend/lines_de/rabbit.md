@@ -8,3 +8,5 @@
 6. Kaninchen. Niedlichkeits-Overload.
 7. Kaninchen! Schneller kleiner Frechdachs.
 8. Liebt Karotten, ich weiß es. Moment, nein. Weiß ich nicht.
+9. Hüpfende Ohren und ein Kaninchen hinterher!
+10. Nur ein weißes Schwänzchen hat aufgeblitzt.

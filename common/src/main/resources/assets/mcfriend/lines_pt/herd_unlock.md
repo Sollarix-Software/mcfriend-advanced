@@ -5,3 +5,5 @@
 2. Demais! De agora em diante eu fico de olho no nosso rebanho. [взгляд радость] [тебе]
 3. Aprendi a lidar com os animais — nosso cercado vai crescer rápido! [взгляд прищур] [тебе]
 4. Ótimo, os animais não vão mais passar fome! [взгляд радость] [тебе]
+5. Hora de conhecer nossos bichos! [взгляд радость] [тебе]
+6. E foi assim que um gato virou pastor. [взгляд прищур] [тебе]

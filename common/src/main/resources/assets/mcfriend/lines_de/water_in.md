@@ -14,3 +14,5 @@
 11. [пауза 2] Warum... was hab ich getan?!
 12. OH MIST!
 13. Definitiv nicht mein Tag heute
+14. Wasser in den Ohren!
+15. Ich will doch kein Fisch sein!

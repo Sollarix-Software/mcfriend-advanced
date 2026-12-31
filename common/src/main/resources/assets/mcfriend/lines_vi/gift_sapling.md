@@ -16,3 +16,5 @@
 13. Cảm ơn! Mình sẽ trồng chúng trong rừng. [тебе] [роща есть]
 14. Ồ, cây non! Khu rừng có thể dùng thứ này. [тебе] [роща есть]
 15. Cây non! Mình sẽ bắt đầu khu rừng của riêng mình với những thứ này. [тебе] [рощи нет]
+16. Đây rồi, cây lớn tương lai của mình! [тебе]
+17. Mình trồng cạnh mấy cây kia nhé. [тебе] [роща есть]

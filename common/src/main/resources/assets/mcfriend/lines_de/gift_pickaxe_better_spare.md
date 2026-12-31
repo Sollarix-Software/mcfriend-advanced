@@ -16,3 +16,5 @@
 13. Tauschen? Ich geb alt, du gibst neu. Hier. [взгляд вопрос] [тебе]
 14. Danke! Die kommt in Reserve, die alte gehört dir. [взгляд радость] [тебе]
 15. Besser als mein Ersatz! Behalt die alte, zwei reichen mir. [взгляд радость] [тебе]
+16. Nimm meine Reserve, die Spitze hier ist besser erhalten. [взгляд обычный] [тебе]
+17. Deine hält länger, hier ist meine zweite. [взгляд радость] [тебе]

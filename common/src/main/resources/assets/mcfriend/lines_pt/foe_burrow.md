@@ -61,3 +61,5 @@
 58. Eu não fiz nada! [взгляд испуг] [зверь]
 59. Não morde! [взгляд испуг] [зверь]
 60. Sai pra lá, eu sou amigo! [взгляд испуг] [зверь]
+61. Pra debaixo da terra enquanto tenho patas! [взгляд испуг]
+62. Tomara que seja fundo o bastante! [взгляд испуг]

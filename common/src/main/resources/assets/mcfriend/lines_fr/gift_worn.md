@@ -16,3 +16,5 @@
 13. Oh, il est complètement usé. Merci quand même ! [взгляд грусть] [тебе]
 14. Il reste presque plus de durabilité. Mais merci ! [взгляд обычный] [тебе]
 15. Merci ! Qu'il travaille une dernière fois. [взгляд радость] [тебе]
+16. Merci, je vais y aller doucement. [взгляд обычный] [тебе]
+17. Si ça casse, c’est pas ma faute. [взгляд удивление] [тебе]

@@ -9,3 +9,5 @@
 6. Nó rất lớn… Ra khỏi đây thôi! [тебе]
 7. Nhanh lên, đi thôi! [тебе]
 8. Mình sợ quá, ra khỏi đây thôi! [тебе]
+9. Nó nghe tiếng là tìm ra mình, khẽ thôi! [тебе]
+10. Lùi lại trước khi nó đánh hơi thấy mình! [тебе]

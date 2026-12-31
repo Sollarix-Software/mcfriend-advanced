@@ -8,3 +8,5 @@
 6. Petit renard !
 7. Un renard ! Il mange des baies, je l'ai vu.
 8. Alors, qu'est-ce qu'il dit, le renard ?
+9. Regarde le bout blanc de sa queue !
+10. Les poules la reconnaissent tout de suite.
