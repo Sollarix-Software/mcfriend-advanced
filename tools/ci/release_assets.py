@@ -24,22 +24,32 @@ def require(condition, message):
 
 
 def publication_targets(version):
-    """Keep earlier GitHub inventories reproducible on manual storefront retries."""
-    require(re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z.]+)?", version),
-            f"Invalid release version: {version}")
-    selected = {name: row for name, row in REGISTRY.items() if row["status"] == "stable"}
+    """Use one inventory for builds, validation, update feeds and both storefronts."""
+    match = re.fullmatch(r"([0-9]+)\.([0-9]+)\.([0-9]+)(?:-[0-9A-Za-z.]+)?", version)
+    require(match, f"Invalid release version: {version}")
+    current = tuple(map(int, match.groups())) >= (1, 1, 1)
+    # Storefront retries must match immutable releases, even after new ports land.
+    games = {"1.16.5", "1.20.1", "1.21.1"}
+    if current or version == "1.1.0-rc.2":
+        games.update(f"1.21.{n}" for n in range(2, 12))
+        games.update(("26.1", "26.1.1", "26.1.2", "26.2", "26.3", "26.4", "26.4.1"))
+    required = {f"{loader}-{game}" for game in games for loader in ("fabric", "forge", "neoforge")}
+    required.difference_update({"neoforge-1.16.5", "forge-1.21.2"})
+    if current:
+        selected = {name: row for name, row in REGISTRY.items()
+                    if row["status"] in {"stable", "adapters", "experimental"}}
+        require(required <= selected.keys(), f"Missing release builds: {sorted(required - selected.keys())}")
+        for name, row in selected.items():
+            require("project" in row, f"Missing project for {name}")
+        return selected
+
+    selected = {name: row for name, row in REGISTRY.items() if name in required}
+    require(selected.keys() == required, "Incomplete historical inventory")
     if re.fullmatch(r"1\.0\.[0-4](?:-.*)?", version):
         selected.pop("neoforge-1.20.1")
         selected.pop("forge-1.16.5")
     if version.startswith("1.0.") or version == "1.1.0-rc.1":
         selected.pop("fabric-1.20.1")
-    # Opt in to this candidate explicitly. A tag for a stable release must
-    # never silently publish experimental or newly added development ports.
-    if version == "1.1.0-rc.2":
-        selected.update((name, row) for name, row in REGISTRY.items()
-                        if row["status"] in {"adapters", "experimental"}
-                        and "project" in row and name.split("-", 1)[1].startswith(("1.21.", "26.")))
-        require(len(selected) == 58, "RC.2 needs exactly 58 builds")
     return selected
 
 
@@ -187,14 +197,17 @@ def verify(path, version, mc, loader, *, check_client=False):
                         == 44 + target["java"], f"{path}: {name}")
 
 
-def feeds(version):
+def feeds(version, targets=None):
     if "-" in version:
         return {}
+    if targets is None:
+        targets = publication_targets(version)
     result = {}
     for loader in ("forge", "neoforge"):
         data = {"homepage": HOME + "/releases", "promos": {}}
-        for mc, loaders in TARGETS.items():
-            if loader in loaders:
+        for target in targets:
+            target_loader, mc = target.split("-", 1)
+            if loader == target_loader:
                 data[mc] = {version: HOME + "/releases/tag/v" + version}
                 for channel in ("latest", "recommended"):
                     data["promos"][f"{mc}-{channel}"] = version
@@ -239,7 +252,7 @@ def prepare(directory, version, revision=None, *, publication=False):
     verify_revision(directory, expected, revision)
     for name, (mc, loader) in expected.items():
         verify(directory / name, version, mc, loader)
-    for name, data in feeds(version).items():
+    for name, data in feeds(version, targets).items():
         (directory / name).write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 

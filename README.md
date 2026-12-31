@@ -8,7 +8,7 @@
 [![Issues](https://img.shields.io/github/issues/Sollarix-Software/mcfriend-advanced?style=for-the-badge&logo=github&logoColor=white&label=Issues)](https://github.com/Sollarix-Software/mcfriend-advanced/issues)
 [![Stars](https://img.shields.io/github/stars/Sollarix-Software/mcfriend-advanced?style=for-the-badge&logo=github&logoColor=white&label=Stars&color=E3B341)](https://github.com/Sollarix-Software/mcfriend-advanced/stargazers)
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-1.16.5%20%7C%201.20.1%20%7C%201.21.x%20%7C%2026.x%20RC-52A535?style=for-the-badge&logo=minecraft&logoColor=white)](#build-targets)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.16.5%20%7C%201.20.1%20%7C%201.21.x%20%7C%2026.x-52A535?style=for-the-badge&logo=minecraft&logoColor=white)](#build-targets)
 [![Loaders](https://img.shields.io/badge/Loaders-Fabric%20%7C%20Forge%20%7C%20NeoForge-E0A575?style=for-the-badge)](#build-targets)
 [![Telegram](https://img.shields.io/badge/Telegram-%40sollarixsoftware-26A5E4?style=for-the-badge&logo=telegram&logoColor=white)](https://t.me/sollarixsoftware)
 [![License](https://img.shields.io/badge/License-Non--commercial-8A2BE2?style=for-the-badge)](LICENSE)
@@ -109,14 +109,9 @@ a violation fails the build.
 
 ### Build targets
 
-**1.1.0 ships eight stable JARs** for Minecraft 1.16.5, 1.20.1 and 1.21.1.
-See the [stable targets](#regular-ci-targets) below for the loader versions.
-
-#### Earlier release candidate
-
-[1.1.0-rc.2](https://github.com/Sollarix-Software/mcfriend-advanced/releases/tag/v1.1.0-rc.2)
-also included 50 experimental ports with limited gameplay and integration testing.
-The table shows the full RC.2 inventory.
+Starting with **1.1.1**, every release includes **58 JARs for 20 Minecraft versions**.
+All builds must pass verification before the release goes live. The [eight regular CI targets](#regular-ci-targets)
+also have in-game checks. Gameplay and integration coverage varies on the other 50 ports.
 
 | Minecraft | Fabric | Forge | NeoForge | JARs |
 |---|---:|---:|---:|---:|
@@ -211,7 +206,7 @@ cd loaders/neoforge-1.21.1
 cmd /c "gradlew.bat build --console=plain"
 ```
 
-Run `.\tools\build-all.ps1` to build all eight targets and list JAR sizes and SHA-256 checksums.
+Run `.\tools\build-all.ps1` to build the eight regular CI targets and list JAR sizes and SHA-256 checksums.
 
 Running in game (dev):
 

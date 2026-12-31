@@ -36,4 +36,12 @@ for CASE in warm cold started server compile build mixed; do
     compile) [[ "$status" == 17 && $(wc -l <"$TRACE") == 1 ]] ;;
   esac
 done
+# Modern matrix projects use an installed launcher and an acceptance task.
+cp "$tmp/gradlew" "$tmp/gradle"
+chmod +x "$tmp/gradle"
+export CASE=matrix
+: >"$TRACE"
+bash "$(dirname "$0")/gradle-retry.sh" gradle build -PforgeBinary worldSaveAcceptance
+[[ $(wc -l <"$TRACE") == 2 ]]
+grep -q '^build -PforgeBinary worldSaveAcceptance --init-script ' "$TRACE"
 echo CI_GRADLE_RETRY_OK

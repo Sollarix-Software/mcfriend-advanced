@@ -22,19 +22,19 @@ final class GuestHistoryScreen extends WindowScreenBase {
     }
     @Override protected boolean scrollHistory(double amount, java.util.function.BooleanSupplier fallback) { return pages.scroll(amount); }
 
-    @Override public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+    @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         pages.draw(new GuestPages.Canvas<FormattedCharSequence>() {
             public void fill(int left, int top, int right, int bottom, int color) {
-                g.fill(left, top, right, bottom, color);
+                graphics.fill(left, top, right, bottom, color);
             }
             public void center(String label, int x, int y, int color) {
-                g.drawCenteredString(font, label, x, y, color);
+                graphics.drawCenteredString(font, label, x, y, color);
             }
             public List<FormattedCharSequence> wrap(String text, int width) {
                 return font.split(Component.literal(text), width);
             }
             public void row(FormattedCharSequence line, int x, int y) {
-                g.drawString(font, line, x, y, -1, true);
+                graphics.drawString(font, line, x, y, -1, true);
             }
         }, width, height);
     }

@@ -8,6 +8,9 @@ if [[ $# -lt 1 ]]; then
 fi
 
 gradlew="$1"
+if [[ "$gradlew" != */* && ! -f "$gradlew" ]]; then
+  gradlew="$(type -P "$gradlew")"
+fi
 shift
 retry_args=()
 cache_candidate=false

@@ -373,11 +373,8 @@ tasks.register('preparePortSources', Sync) {
                     }
                     if (line.contains('private void background(GuiGraphics ')) {
                         untilSkillMethod = 'void picture2(GuiGraphics '
-                        return '''    @Override public void extractBackground(net.minecraft.client.gui.GuiGraphicsExtractor gui) {
-        // This screen supplies its own backdrop after calculating the opening progress.
-    }
-
-    private void background(net.minecraft.client.gui.GuiGraphicsExtractor gui, float partialTick, double fade) {
+                        // The generic Screen conversion already translates the shared renderBackground.
+                        return '''    private void background(net.minecraft.client.gui.GuiGraphicsExtractor gui, float partialTick, double fade) {
         gui.extractWithoutMouse(() -> this.parent.extractRenderState(gui));
         gui.nextStratum();
         if (fade >= 1.0) gui.blurBeforeThisStratum();

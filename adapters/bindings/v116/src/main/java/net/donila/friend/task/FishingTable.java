@@ -39,8 +39,8 @@ final class FishingTable {
 
     static void snow(ServerWorld world, BoryaEntity cat, LivingEntity target) {
         SnowballEntity snowball = new SnowballEntity(world, cat);
-        snowball.setVelocity(target.getX() - cat.getX(), target.getEyeY() - cat.getEyeY() + cat.distanceTo(target) * .1,
-            target.getZ() - cat.getZ(), 1.4F, 5F);
+        double rise = target.getY() + target.getHeight() * .55 - snowball.getY() + cat.squaredDistanceTo(target) * .008;
+        snowball.setVelocity(target.getX() - cat.getX(), rise, target.getZ() - cat.getZ(), 1.4F, 3F);
         world.spawnEntity(snowball);
     }
 }

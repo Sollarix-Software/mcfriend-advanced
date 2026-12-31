@@ -63,7 +63,12 @@ final class WheelMenu extends WheelRules {
     }
 
     static BoryaEntity select(Session s) {
-        BoryaEntity target = nearbyTarget(s);
+        // A guest may have no companion of their own in this dimension. During hide-and-seek
+        // even the choice of portrait and menu must not disclose what the player is aiming at.
+        BoryaEntity round = Pastimes.roundTarget(s.owner);
+        if (round != null && !s.sameWorld(round)) round = null;
+        BoryaEntity target = Pastimes.hidden(round, s.player) ? round : nearbyTarget(s);
+        if (round != null && (target == null || target.perished())) target = round;
         selected.remove(s.player);
         if (target != null) selected.put(s.player, Wheel.uuid(target));
         return target;
@@ -75,7 +80,7 @@ final class WheelMenu extends WheelRules {
 
     static BoryaEntity take(Session s) {
         BoryaEntity target = takeTarget(s);
-        if (target == null || !target.allowsControl(s.player)) return null;
+        if (target == null || !target.allowsControl(s.player) || gameOnly(s, target)) return null;
         return SharedAccess.orders(target, s.owner) || target.tasks().craftingOrder().recoverable(s.owner)
             ? target : null;
     }
@@ -84,11 +89,22 @@ final class WheelMenu extends WheelRules {
         return s.sameWorld(who) && s.distanceSquared(who) <= HAND * HAND && s.visible(who);
     }
 
+    /** A live invitation or round grants only its own controls, never remote visitor actions. */
+    private static boolean gameOnly(Session s, BoryaEntity who) {
+        return Pastimes.hidden(who, s.player) || Pastimes.roundTarget(s.owner) == who
+            && !SharedAccess.orders(who, s.owner) && !nearby(s, who);
+    }
+
+    private static boolean selectable(Session s, BoryaEntity who) {
+        return who.isAlive() && s.sameWorld(who)
+            && (who.allowsControl(s.player) || nearby(s, who) || Pastimes.roundTarget(s.owner) == who);
+    }
+
     private static BoryaEntity takeTarget(Session s) {
         UUID id = selected.remove(s.player);
         if (id == null || !active(s)) return null;
         BoryaEntity target = s.find(id);
-        if (target == null || !target.isAlive() || (!target.allowsControl(s.player) && !nearby(s, target))
+        if (target == null || !selectable(s, target)
                 || s.distanceSquared(target) > BORYA_FAR * BORYA_FAR) return null;
         return target;
     }
@@ -108,7 +124,30 @@ final class WheelMenu extends WheelRules {
             s.nearby();
             return false;
         }
-        return choose(s, choice, target);
+        boolean refresh = "fun_refresh".equals(action);
+        if (!refresh && !choose(s, choice, target)) return false;
+        if (refresh || action.startsWith("fun_new_")) {
+            WheelShow lobby = lobby(s, target);
+            if (lobby != null) Platform.get().sendToPlayer(s.player, lobby);
+            else if (refresh) return false;
+        }
+        return true;
+    }
+
+    /** Keep the selected companion for the next pick, even if the player turns around. */
+    static WheelShow lobby(Session s, BoryaEntity target) {
+        List<Answer> options = new ArrayList<>();
+        Pastimes.options(target, s.player, options);
+        if (options.stream().noneMatch(o -> "fun_start".equals(o.id()))) return null;
+        List<Answer> buttons = new ArrayList<>();
+        for (Answer option : options) {
+            buttons.add(new Answer(option.id(), option.text(), option.may(), option.whySo()));
+        }
+        buttons.add(new Answer("fun_refresh", "Обновить состав", true, ""));
+        // Suppress the portrait and tracking controls on this game-only menu.
+        buttons.add(new Answer("visitor_menu", "-1", false, ""));
+        selected.put(s.player, Wheel.uuid(target));
+        return new WheelShow(PlayerLanguage.tr(s.player, "Сбор участников"), buttons, Long.MIN_VALUE);
     }
 
     static boolean ownsHome(BoryaEntity borya, UUID owner) {
@@ -123,6 +162,11 @@ final class WheelMenu extends WheelRules {
     }
 
     static void open(Session s, WheelAsk request) {
+        WheelShow menu = show(s, request);
+        if (menu != null) Platform.get().sendToPlayer(s.player, menu);
+    }
+
+    static WheelShow show(Session s, WheelAsk request) {
         BoryaEntity borya = select(s);
         try (WorldSkills.Scope scope = borya == null ? WorldSkills.activate(s.player) : WorldSkills.activate(borya)) {
             List<Answer> options;
@@ -131,11 +175,13 @@ final class WheelMenu extends WheelRules {
                 borya = BoryaWindowServer.whose(s.player);
                 if (borya == null && !ActiveSearch.watching(s.owner)) {
                     s.message(PlayerLanguage.tr(s.player, "Бори в этом мире нет"));
-                    return;
+                    return null;
                 }
                 selected.put(s.player, null);
                 options = new ArrayList<>();
                 if (borya != null && SharedAccess.manager(borya, s.owner)) options.add(skills(s));
+            } else if (gameOnly(s, borya)) {
+                options = answers(s, borya);
             } else {
                 s.look(request.look());
                 options = answers(s, borya);
@@ -159,16 +205,16 @@ final class WheelMenu extends WheelRules {
                 options.add(new Answer("visitor_menu", "", false, ""));
             }
             String name = borya == null ? PlayerLanguage.tr(s.player, "Боря") : borya.getName().getString();
-            Platform.get().sendToPlayer(s.player, new WheelShow(name, options, target));
+            return new WheelShow(name, options, target);
         }
     }
 
     static boolean choose(Session s, WheelPick choice, BoryaEntity borya) {
         if (borya == null) return false;
         try (WorldSkills.Scope scope = WorldSkills.activate(borya)) {
-            if (!active(s) || !s.sameWorld(borya) || !borya.isAlive()
-                    || (!borya.allowsControl(s.player) && !nearby(s, borya))) return false;
+            if (!active(s) || !selectable(s, borya)) return false;
             String id = WheelExtras.action(choice);
+            if (gameOnly(s, borya) && !id.startsWith("fun_")) return false;
             if (id.startsWith("storage_") || id.startsWith("stock_")) {
                 if (!SharedAccess.manager(borya, s.owner) || borya.perished() || choice.bed() == Long.MIN_VALUE) return false;
                 s.target(choice.bed());
@@ -211,6 +257,10 @@ final class WheelMenu extends WheelRules {
     static List<Answer> answers(Session s, BoryaEntity borya) {
         List<Answer> options = new ArrayList<>();
         if (!active(s)) return options;
+        if (gameOnly(s, borya)) {
+            Pastimes.options(borya, s.player, options);
+            return options;
+        }
         boolean manager = SharedAccess.manager(borya, s.owner);
         boolean orders = SharedAccess.orders(borya, s.owner);
         if (!borya.perished()) {

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.NativeImage;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import net.donila.friend.client.wheel.WheelGameAcceptance;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.entity.SharedAccess;
@@ -37,7 +38,8 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
     private SkillsScreen tree;
     private BranchScreen branch;
 
-    private enum Stage { TITLE, SELECT_WORLD, CREATE_WORLD, COMPANION_MODE, LOAD_WORLD, STORAGE, SKILL_POINT, TREE, BRANCH, PURCHASE, BUILDING, DONE }
+    private enum Stage { TITLE, SELECT_WORLD, CREATE_WORLD, COMPANION_MODE, LOAD_WORLD, STORAGE, SKILL_POINT, TREE, BRANCH, PURCHASE, BUILDING, FIGHT, MINE,
+        MENU, GAMES, HIDE, PLAYING, EXIT_MENU, LEAVE, STOPPED, DONE }
 
     @Override
     public void onInitializeClient() {
@@ -48,7 +50,7 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
         if (this.stage == Stage.DONE) return;
         try {
             long elapsed = (System.nanoTime() - this.started) / 1_000_000;
-            require(elapsed < (this.stage == Stage.LOAD_WORLD ? 180_000 : 25_000),
+            require(elapsed < (this.stage == Stage.LOAD_WORLD || this.stage == Stage.TITLE ? 180_000 : 25_000),
                 "timed out in " + this.stage + ", screen=" + game.screen);
             switch (this.stage) {
                 case TITLE -> {
@@ -143,6 +145,61 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
                     require(game.screen instanceof BranchScreen screen && screen != this.branch
                         && screen.getTitle().getString().equals(Branches.BUILDING.name()), "Building branch opened");
                     screenshot(game, "building");
+                    game.screen.onClose();
+                    this.tree.openFight();
+                    next(Stage.FIGHT);
+                }
+                case FIGHT -> {
+                    if (elapsed < 1900) return;
+                    require(game.screen instanceof FightScreen, "combat tree stayed open");
+                    checkFrame(game, "fight", 0xB13B36);
+                    game.screen.onClose();
+                    this.tree.openMine();
+                    next(Stage.MINE);
+                }
+                case MINE -> {
+                    if (elapsed < 1900) return;
+                    require(game.screen instanceof MineScreen, "mining tree stayed open");
+                    checkFrame(game, "mine", 0x3F311D);
+                    game.screen.onClose();
+                    require(game.screen == this.tree, "return to skill tree");
+                    game.setScreen(null);
+                    WheelGameAcceptance.prepare(game);
+                    next(Stage.MENU);
+                }
+                case MENU, EXIT_MENU -> {
+                    if (elapsed < 1200 || game.screen == null) return;
+                    WheelGameAcceptance.click(game, "папка:Развлечения");
+                    next(this.stage == Stage.MENU ? Stage.GAMES : Stage.LEAVE);
+                }
+                case GAMES -> {
+                    if (elapsed < 1000) return;
+                    screenshot(game, "games");
+                    WheelGameAcceptance.click(game, "папка:Развлечения/Прятки");
+                    next(Stage.HIDE);
+                }
+                case HIDE -> {
+                    if (elapsed < 800) return;
+                    screenshot(game, "hide-and-seek");
+                    WheelGameAcceptance.click(game, "fun_new_seek");
+                    next(Stage.PLAYING);
+                }
+                case PLAYING -> {
+                    if (elapsed < 3000) return;
+                    require(game.screen == null && WheelGameAcceptance.playing(game),
+                        "solo hide-and-seek did not start or ended during the first AI ticks");
+                    WheelGameAcceptance.open();
+                    next(Stage.EXIT_MENU);
+                }
+                case LEAVE -> {
+                    if (elapsed < 800) return;
+                    WheelGameAcceptance.click(game, "fun_leave");
+                    next(Stage.STOPPED);
+                }
+                case STOPPED -> {
+                    if (game.screen != null || elapsed < 600) return;
+                    require(!WheelGameAcceptance.playing(game), "hide-and-seek did not stop");
+                    System.out.println("CI_FABRIC_SOLO_GAME_OK");
                     System.out.println("CI_FABRIC_SKILL_PANEL_OK");
                     next(Stage.DONE);
                     game.stop();
@@ -280,6 +337,22 @@ public final class FabricSkillScreenAcceptance implements ClientModInitializer {
     private static boolean click(Screen screen, AbstractButton button) {
         return button != null && screen.mouseClicked(button.getX() + button.getWidth() / 2.0,
             button.getY() + button.getHeight() / 2.0, 0);
+    }
+
+    // The thin red and brown frame strips in skills/{fight,mine}/frame.png
+    // must keep their original pixels even at maximum vanilla menu blur.
+    private static void checkFrame(Minecraft game, String name, int rgb) throws Exception {
+        try (NativeImage image = Screenshot.takeScreenshot(game.getMainRenderTarget())) {
+            image.writeToFile(OUTPUT.resolve(name + ".png"));
+            int matches = 0;
+            for (int y = 0; y < image.getHeight(); y++) {
+                for (int x = 0; x < image.getWidth(); x++) {
+                    int pixel = image.getPixelRGBA(x, y);
+                    if ((Integer.reverseBytes(pixel) >>> 8) == rgb) matches++;
+                }
+            }
+            require(matches > 100, name + " frame missing or blurred, pixels=" + matches);
+        }
     }
 
     private static void screenshot(Minecraft game, String name) throws Exception {

@@ -85,6 +85,21 @@ class PortMatrix(unittest.TestCase):
                                  name.startswith('fabric-26.'))
                 self.assertEqual('-PforgeBinary' in command(name, row, True),
                                  name.startswith('forge-') and name != 'forge-1.21.1')
+                ci = command(name, row, True, retry=True)
+                self.assertEqual(ci[:3], ['bash', str(ROOT / 'tools/ci/gradle-retry.sh'),
+                                           'gradle' if 'gradle' in row else './gradlew'])
+                normal = command(name, row, True)
+                self.assertEqual(ci[3:], normal[normal.index('build'):])
+
+    def test_fabric_networking_api(self):
+        source = ("import net.fabricmc.fabric.api.networking.v1.ClientboundPlayChannelEvents;\n"
+                  "import net.fabricmc.fabric.api.client.networking.v1.ServerboundPlayChannelEvents;\n"
+                  "ClientboundPlayChannelEvents.REGISTER; ServerboundPlayChannelEvents.REGISTER;")
+        for game in EARLY[5:]:
+            with self.subTest(game=game):
+                mapped = compose.minecraft_api('McFriendFabric.java', source, game)
+                self.assertEqual(mapped.count('C2SPlayChannelEvents'), 2)
+                self.assertEqual(mapped.count('S2CPlayChannelEvents'), 2)
 
     def test_resources(self):
         for target, row in TARGETS.items():

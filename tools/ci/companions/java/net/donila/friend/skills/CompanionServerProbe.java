@@ -471,6 +471,7 @@ public final class CompanionServerProbe {
             && SharedAccess.orders(who, trusted.getUUID()) && !SharedAccess.orders(who, guest.getUUID()),
             "trusted and visitor roles");
         net.donila.friend.wheel.WheelAcceptance.roles(owner, trusted, guest, who);
+        net.donila.friend.task.PastimeProbe.shared(owner, guest, who);
         require(BoryaWindowServer.whose(guest) == null && BoryaWindowServer.whose(trusted) == who, "wrong H access");
         var pet = new net.donila.friend.wheel.WheelPick("life_pet", Long.MIN_VALUE);
         require(Wheel.choice(owner, pet) && Wheel.choice(trusted, pet) && !Wheel.choice(owner, pet),

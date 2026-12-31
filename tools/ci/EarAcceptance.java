@@ -1,5 +1,7 @@
 package net.donila.friend.client;
 
+import java.util.ArrayList;
+import java.util.List;
 import net.donila.friend.entity.CompanionLooks;
 import net.donila.friend.entity.EarStyle;
 
@@ -25,10 +27,6 @@ public final class EarAcceptance {
                     for (int i = 0; i < EarMotion.PARTS; i++) {
                         if (selected != EarMotion.shape(i)) continue;
                         visible++;
-                        EarMotion.bake(i, (u, v, x, y, z, w, h, d) -> {
-                            check(w > 0 && h > 0 && d >= 0 && u >= 0 && v >= 0 && u + 2 * (w+d) <= 64
-                                && v + h + d <= 64, "skin bounds");
-                        });
                         motion.pose(i, style, EarStyle.IDLE, 0);
                         float yaw = motion.yaw, pitch = motion.pitch, roll = motion.roll;
                         for (int pose = EarStyle.IDLE; pose < EarStyle.EXPRESSIONS; ++pose) {
@@ -43,9 +41,34 @@ public final class EarAcceptance {
                 }
             }
         }
+        for (int i = 0; i < EarMotion.PARTS; ++i) verifyGeometry(i);
         verifyExpressions();
         verifyDreams();
         System.out.println("CI_EARS_OK");
+    }
+
+    private static void verifyGeometry(int index) {
+        List<float[]> fur = new ArrayList<>();
+        List<float[]> inserts = new ArrayList<>();
+        EarMotion.bake(index, (u, v, x, y, z, w, h, d, grow) -> {
+            check(w > 0 && h > 0 && d > 0 && u >= 0 && v >= 0 && u + 2 * (w + d) <= 64
+                && v + h + d <= 64, "solid ear geometry within skin bounds");
+            float[] bounds = {x - grow, y - grow, z - grow, x + w + grow, y + h + grow, z + d + grow};
+            if (u >= 40) {
+                check(u == (EarMotion.side(index) < 0 ? 41 : 46) && v == 9
+                    && 2 * (w + d) < 1 && h + d < 1, "all six faces sample the pink texel");
+                inserts.add(bounds);
+            } else {
+                fur.add(bounds);
+            }
+        });
+        check(!inserts.isEmpty(), "missing inner ear");
+        for (float[] insert : inserts) {
+            // Both pieces rotate together, so local separation holds throughout every animation.
+            check(fur.stream().anyMatch(base -> insert[0] > base[0] && insert[3] < base[3]
+                && insert[1] > base[1] && insert[4] < base[4] && insert[2] <= base[2] - .1F
+                && insert[5] > base[2] && insert[5] < base[5]), "inner ear must straddle only the front of the fur");
+        }
     }
 
     private static void verifyExpressions() {

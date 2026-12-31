@@ -16,8 +16,7 @@
 [![CurseForge](https://img.shields.io/badge/CurseForge-mcfriend--advanced-F16436?style=for-the-badge&logo=curseforge&logoColor=white)](https://www.curseforge.com/minecraft/mc-mods/mcfriend-advanced)
 
 **mcfriend-advanced** — развитие мода **«Боря»** (mcfriend) для Minecraft от команды
-[Sollarix Software](https://github.com/Sollarix-Software). Один общий код мода и обёртки
-под Fabric, Forge и NeoForge для 1.21.1, а также ветки для 1.20.1 и 1.16.5.
+[Sollarix Software](https://github.com/Sollarix-Software). У мода общий код и адаптеры для Fabric, Forge и NeoForge.
 
 Проект некоммерческий: по условию автора мод не монетизируется.
 
@@ -98,7 +97,7 @@
 На сервере и в игре по сети язык у каждого игрока свой: один и тот же Боря говорит каждому игроку на его языке.
 Подробности и как добавлять тексты — в [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md#5-тексты-и-перевод). Английский перевод
 сделал **Serj-Kir** в [mcfriend-remake](https://github.com/Serj-Kir/mcfriend-remake).
-Английский есть на всех сборках: 1.21.1, 1.20.1 и 1.16.5.
+Английский есть во всех сборках.
 
 ## Как устроен репозиторий
 
@@ -111,6 +110,12 @@
 нарушение валит сборку.
 
 ### Цели сборки
+
+Начиная с 1.1.1 в каждый выпуск входят [58 JAR для 20 версий Minecraft](docs/RELEASES.md#общий-выпуск-с-111).
+Выберите один файл под свою версию игры и загрузчик. Для 1.21.2 есть только Fabric и NeoForge,
+для 1.16.5 — Fabric и Forge. На версиях от 1.21.2 набор [интеграций](docs/ports/MODERN.md#сторонние-моды) различается.
+
+#### Восемь основных сборок CI
 
 | Цель | MC | Лоадер | Папка | Java |
 |---|---|---|---|---|
@@ -186,7 +191,7 @@ cd loaders/neoforge-1.21.1
 cmd /c "gradlew.bat build --console=plain"
 ```
 
-Команда `.\tools\build-all.ps1` собирает все восемь целей и выводит размеры и SHA-256 каждого JAR.
+Команда `.\tools\build-all.ps1` собирает восемь основных целей и выводит размеры и SHA-256 каждого JAR.
 
 Запуск в игре (dev):
 

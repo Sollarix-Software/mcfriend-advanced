@@ -34,12 +34,16 @@ def affected_targets():
     return result | experimental_targets(paths)
 
 
-def command(name, row, testing):
+def command(name, row, testing, *, retry=False):
     if "pipeline" in row:
         script = ROOT / row["pipeline"]
         return [sys.executable, str(script), "--jdk8", os.environ["JAVA_HOME_8_X64"],
                 "--jdk21", os.environ["JAVA_HOME_21_X64"]]
-    if "gradle" in row:
+    if retry:
+        # CI matrix jobs use both the checked-in wrapper and setup-gradle's launcher.
+        runner = ["bash", str(ROOT / "tools/ci/gradle-retry.sh"),
+                  "gradle" if "gradle" in row else "./gradlew"]
+    elif "gradle" in row:
         runner = ["gradle"]
     else:
         runner = ["cmd.exe", "/c", "gradlew.bat"] if os.name == "nt" else ["sh", "./gradlew"]
@@ -125,7 +129,8 @@ def main():
             env["JAVA_HOME"] = home
         try:
             run = (["gradle", *row["args"], "-PsourcesOnly", "prepareMinecraftPort"]
-                   if args.action == "sources" else command(name, row, matrix or args.action == "test"))
+                   if args.action == "sources" else command(name, row, matrix or args.action == "test",
+                       retry=matrix and env.get("GITHUB_ACTIONS") == "true" and os.name == "posix"))
             if matrix:
                 run.extend(["worldSaveAcceptance", "-Pmod_version=" + mod_version])
                 env["CI"] = "true"

@@ -43,7 +43,7 @@ final class SkillGraphics extends SkillBackdrop {
 
     @Override
     void transition(GuiGraphics context, Minecraft client, int width, int height, double opacity) {
-        captureAndBlur(context, client, capture, ClientBindings.frameTime(client), opacity, false);
+        captureAndBlur(context, client, capture, ClientBindings.frameTime(client), opacity);
         capture.blend(context, width, height, opacity);
     }
 

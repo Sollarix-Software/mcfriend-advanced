@@ -18,13 +18,14 @@ import net.donila.friend.wheel.WheelShow;
 final class PastimeRound {
     final Game game;
     final Actor host;
-    private final BoryaEntity hostCat;
+    final BoryaEntity hostCat;
     private final Map<UUID, Actor> members = new LinkedHashMap<>();
     private final PlayWorld.Arena arena;
     private final long created;
     private boolean running;
     private Actor keeper;
     private boolean pending;
+    private boolean catSeeks;
     private Team teams = Team.SOLO;
     private int age;
     private Actor seeker;
@@ -44,33 +45,47 @@ final class PastimeRound {
         this.created = ErrandWorld.time(cat);
     }
 
-    static boolean open(BoryaEntity cat, Actor player, Game game) {
+    static boolean open(BoryaEntity cat, Actor player, Game game, boolean catSeeks) {
         PastimeRound round = new PastimeRound(cat, player, game);
+        round.catSeeks = catSeeks;
         if (!round.add(player)) return false;
         UUID owner = cat.ownerId().orElse(null);
         if (owner != null && !owner.equals(player.id)) {
             round.keeper = PlayWorld.find(cat, owner);
             round.pending = true;
+            player.tell("Нужно согласие хозяина");
             if (round.keeper == null || !Pastimes.invite(round, round.keeper)) {
                 round.finish(false);
                 return false;
             }
-            player.tell("Нужно согласие хозяина");
-        } else {
-            if (!round.add(new Actor(cat))) { round.finish(false); return false; }
-            round.inviteNearby();
+            cat.fish().angling.invited = round.created + 200;
+            return true;
         }
-        cat.fish().angling.invited = round.created + 200;
-        round.announce("Сбор участников");
-        player.tell("Открой R и выбери «Начать игру»");
+        if (!round.add(new Actor(cat))) { round.finish(false); return false; }
+        return round.inviteOrStart();
+    }
+
+    /** A local game has no lobby. Wait only when someone can actually join. */
+    private boolean inviteOrStart() {
+        boolean invited = false;
+        if (members.size() < game.capacity) {
+            for (Actor guest : PlayWorld.guests(hostCat)) {
+                if (keeper == null || !keeper.id.equals(guest.id)) invited |= Pastimes.invite(this, guest);
+            }
+        }
+        if (!invited) {
+            if (start(Team.SOLO)) return true;
+            finish(false);
+            return false;
+        }
+        hostCat.fish().angling.invited = ErrandWorld.time(hostCat) + 200;
+        announce("Сбор участников");
+        host.tell("Открой R и выбери «Начать игру»");
         return true;
     }
 
-    private void inviteNearby() {
-        if (members.size() >= game.capacity) return;
-        for (Actor guest : PlayWorld.guests(hostCat)) {
-            if (keeper == null || !keeper.id.equals(guest.id)) Pastimes.invite(this, guest);
-        }
+    boolean present(Actor actor) {
+        return actor.active(hostCat) && arena.inside(actor);
     }
 
     boolean needsOwner(UUID id) { return pending && keeper.id.equals(id); }
@@ -92,34 +107,35 @@ final class PastimeRound {
     }
 
     boolean accept(Actor actor, BoryaEntity cat) {
-        if (running || closed || !actor.near(hostCat, 16) || members.size() + (cat == null ? 1 : 2) > game.capacity) return false;
+        if (running || closed || !present(actor) || !actor.near(hostCat, 16)
+                || members.size() + (cat == null ? 1 : 2) > game.capacity) return false;
         if (pending) {
             if (!needsOwner(actor.id) || !hostCat.ownedById(actor.id) || !Pastimes.free(hostCat)
                     || cat != null && cat != hostCat || !add(new Actor(hostCat))) return false;
             if (cat != null && !add(actor)) { finish(false); return false; }
             pending = false;
-            inviteNearby();
-            announce("Сбор участников");
-            return true;
+            return inviteOrStart();
         }
-        if (cat != null && !actor.near(cat, 8)) return false;
+        if (cat != null && (!actor.near(cat, 8) || !present(new Actor(cat)))) return false;
         if (!add(actor)) return false;
         if (cat != null && !add(new Actor(cat))) {
             members.remove(actor.id);
             Pastimes.leave(this, actor.id);
             return false;
         }
+        if (members.size() >= game.capacity) Pastimes.clearInvites(this);
         announce("Сбор участников");
         return true;
     }
 
     void options(UUID actor, List<WheelShow.Answer> out) {
         if (!running && !pending && host.id.equals(actor)) {
-            option(out, "start", Pastimes.tr(actor, "Начать игру"), " " + members.size() + "/" + game.capacity);
-            if (game == Game.HIDE) option(out, "hide", "Пусть Боря ищет", "");
+            String role = game == Game.HIDE ? " · " + Pastimes.tr(actor, catSeeks ? "Пусть Боря ищет" : "Я ищу") : "";
+            option(out, "start", Pastimes.tr(actor, "Начать игру"), role + " " + members.size() + "/" + game.capacity);
+            if (game == Game.HIDE) option(out, "hide", catSeeks ? "Я ищу" : "Пусть Боря ищет", "");
             if (game.teams()) {
-                option(out, "species", "Игроки против спутников", "");
-                option(out, "pairs", "Соревнование пар", "");
+                if (validTeams(Team.SPECIES)) option(out, "species", "Игроки против спутников", "");
+                if (validTeams(Team.PAIRS)) option(out, "pairs", "Соревнование пар", "");
             }
         }
         if (running && game == Game.ECHO) option(out, "note", "Повторить звук", "");
@@ -140,7 +156,7 @@ final class PastimeRound {
         }
         if (pending || !actor.equals(host.id)) return false;
         if ("fun_hide".equals(id) && game == Game.HIDE) {
-            seeker = members.get(ErrandWorld.id(hostCat));
+            catSeeks = !catSeeks;
             return start(Team.SOLO);
         }
         if ("fun_start".equals(id)) return start(Team.SOLO);
@@ -164,26 +180,35 @@ final class PastimeRound {
 
     private boolean start(Team mode) {
         if (!validTeams(mode)) { host.tell("Нужно две полные команды"); return false; }
+        if ((game == Game.FISH || game == Game.HUNT) && !SharedAccess.orders(hostCat, host.id)) return false;
+        for (Actor m : members.values()) {
+            if (!present(m) || m.cat != null && !Pastimes.safe(m.cat)) return false;
+        }
         if (game == Game.SNOW && !arena.snow(host)) { host.tell("Нужен снег или снежки"); return false; }
         if (game == Game.HUNT && !arena.hidePrize(hostCat)) { host.tell("Нужен цветок в мешке и безопасное место"); return false; }
         if (game == Game.ECHO && !arena.notes()) {
             host.tell(IntegrationWorld.legacy() ? "Поставь рядом три нотных блока" : "Поставь рядом три блока аметиста или нотных блока");
             return false;
         }
-        teams = mode;
-        int index = 0;
-        for (Actor m : members.values()) {
-            m.group = teams == Team.SPECIES ? (m.cat == null ? 0 : 1) : index++;
-            if (m.cat == null) continue;
-            if (game == Game.FISH) {
+        if (game == Game.FISH) {
+            for (Actor m : members.values()) {
+                if (m.cat == null) continue;
                 Actor owner = members.get(m.cat.ownerId().orElse(host.id));
                 if (owner == null || m.cat.fish().angling.level() < 1) {
                     host.tell("Сначала научи спутника рыбачить");
                     return false;
                 }
-                m.trip = FishingTrip.request(m.cat, owner, "tournament");
+                // A second companion may have a different bag capacity than the host's.
+                try (WorldSkills.Scope ignored = WorldSkills.activate(m.cat)) {
+                    m.trip = FishingTrip.request(m.cat, owner, "tournament");
+                }
                 if (m.trip == null) return false;
             }
+        }
+        teams = mode;
+        int index = 0;
+        for (Actor m : members.values()) {
+            m.group = teams == Team.SPECIES ? (m.cat == null ? 0 : 1) : index++;
         }
         if (teams == Team.PAIRS) {
             for (Actor m : members.values()) if (m.cat != null) m.group = members.get(m.cat.ownerId().get()).group;
@@ -191,7 +216,10 @@ final class PastimeRound {
         running = true;
         Pastimes.clearInvites(this);
         announce("Начали!");
-        if (seeker == null) seeker = host;
+        seeker = catSeeks ? members.get(ErrandWorld.id(hostCat)) : host;
+        if (game == Game.TAG || game == Game.HIDE) {
+            for (Actor m : members.values()) if (m.cat == null) m.message(m.tr("Водит") + " " + seeker.name());
+        }
         if (game == Game.HIDE) {
             for (Actor member : members.values()) member.tracking(true);
             announce("Десять секунд на прятки");
@@ -240,8 +268,13 @@ final class PastimeRound {
         }
         for (Actor m : new ArrayList<>(members.values())) {
             if (!m.active(hostCat) || !arena.inside(m)) { remove(m.id); if (closed) return; continue; }
-            if (m.cat != null && (!Pastimes.safe(m.cat) || ErrandWorld.time(hostCat) - m.joined > 40
-                    && !(m.cat.tasks().current() instanceof LeisureTask))) { finish(false); return; }
+            if (m.cat == null) continue;
+            if (!Pastimes.safe(m.cat)) { finish(false); return; }
+            if (!(m.cat.tasks().current() instanceof LeisureTask)) {
+                if (ErrandWorld.time(hostCat) - m.joined > 40) { finish(false); return; }
+                // A social scene can be selected before the scheduler claims the new game.
+                m.cat.cancelMeeting();
+            }
         }
         if (!running) return;
         if ((game == Game.FISH || game == Game.HUNT) && !SharedAccess.orders(hostCat, host.id)) {
@@ -270,7 +303,7 @@ final class PastimeRound {
 
     private void hide() {
         if (age < 200) {
-            if (age == 2) for (Actor m : members.values()) if (m != seeker && m.cat != null) m.escape(seeker, true);
+            if (age == 2) for (Actor m : members.values()) if (m != seeker && m.cat != null) m.escape(arena, seeker, true);
             return;
         }
         if (age == 200) announce("Начали!");
@@ -286,7 +319,7 @@ final class PastimeRound {
         int left = 0;
         for (Actor m : members.values()) {
             if (m == seeker || m.found) continue;
-            if (seeker.distance(m) < 4 && seeker.looking(m)) {
+            if (seeker.distance(m) < 4 && (seeker.cat == null ? seeker.looking(m) : seeker.sees(m))) {
                 m.found = true;
                 seeker.score++;
                 host.message(m.name() + " ✓");
@@ -300,7 +333,7 @@ final class PastimeRound {
 
     private void tag() {
         for (Actor m : members.values()) if (m != seeker) m.score++;
-        if (age % 10 != 0) return;
+        if (age != 2 && age % 10 != 0) return;
         Actor target = closest(seeker);
         if (target == null) return;
         if (age - lastTag > 40 && seeker.distance(target) < 1.8 && seeker.sees(target)) {
@@ -309,7 +342,9 @@ final class PastimeRound {
             for (Actor m : members.values()) m.message(m.tr("Водит") + " " + seeker.name());
         } else {
             if (seeker.cat != null) seeker.follow(target);
-            if (age % 40 == 0) for (Actor m : members.values()) if (m != seeker && m.cat != null) m.escape(seeker, false);
+            if (age == 2 || age % 40 == 0) {
+                for (Actor m : members.values()) if (m != seeker && m.cat != null) m.escape(arena, seeker, false);
+            }
         }
     }
 
@@ -329,7 +364,7 @@ final class PastimeRound {
             Actor target = closest(m);
             if (target == null) continue;
             if (m.distance(target) > 15 || !m.sees(target)) m.follow(target);
-            else { m.shoot(target); m.escape(target, false); }
+            else { m.shoot(target); m.escape(arena, target, false); }
         }
     }
 
@@ -339,7 +374,7 @@ final class PastimeRound {
         if (age < 60) return;
         if (!host.looking(cat)) { cat.score++; finish(true); }
         else if (age == 60) next = 120 + IdleWorld.random(hostCat).nextInt(460);
-        else if (age >= next) { cat.escape(host, false); host.score++; finish(true); }
+        else if (age >= next) { cat.escape(arena, host, false); host.score++; finish(true); }
         else if (age % 50 == 0) hostCat.eyes().antic(9, 1.0F);
     }
 

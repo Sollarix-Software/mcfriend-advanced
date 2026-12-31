@@ -27,16 +27,7 @@ public final class Pastimes {
     private Pastimes() {}
 
     public static void register() {
-        Platform.get().events().serverTickEnd(server -> {
-            if (!ROUNDS.isEmpty()) {
-                for (PastimeRound round : new LinkedHashSet<>(ROUNDS.values())) round.tick();
-            }
-            if (!TRIPS.isEmpty()) {
-                for (FishingTrip trip : new ArrayList<>(TRIPS.values())) {
-                    if (!trip.valid()) trip.stop();
-                }
-            }
-        });
+        Platform.get().events().serverTickEnd(server -> tick());
         Platform.get().events().playerDisconnect((player, server) -> {
             UUID id = ErrandWorld.id(player);
             PastimeRound pending = INVITES.remove(id);
@@ -54,6 +45,17 @@ public final class Pastimes {
         });
     }
 
+    static void tick() {
+        if (!ROUNDS.isEmpty()) {
+            for (PastimeRound round : new LinkedHashSet<>(ROUNDS.values())) round.tick();
+        }
+        if (!TRIPS.isEmpty()) {
+            for (FishingTrip trip : new ArrayList<>(TRIPS.values())) {
+                if (!trip.valid()) trip.stop();
+            }
+        }
+    }
+
     static String tr(UUID viewer, String text) {
         return Language.translate(PlayerLanguage.code(viewer), text);
     }
@@ -67,15 +69,35 @@ public final class Pastimes {
             + (a.favorite() < 0 ? "" : " · " + tr(viewer, SPECIES[a.favorite()]));
     }
 
-    static boolean safe(BoryaEntity who) {
-        return ErrandWorld.active(who) && !who.inFaint() && !who.perished() && !who.isSleeping() && !who.fleeing()
-            && !who.getsOut() && !who.ordered() && !who.enemy().alert() && !who.angry() && who.hurtTime <= 0
-            && !ErrandWorld.riding(who) && !ErrandWorld.wet(who)
-            && !Tiredness.tired(who) && who.meters().value("сытость") > 2.0;
+    private static String unsafe(BoryaEntity who) {
+        if (who.inFaint()) return "Боря в обмороке";
+        if (who.isSleeping()) return "Боря спит";
+        if (who.angry()) return "Боря злится";
+        if (Tiredness.tired(who)) return "Боря устал";
+        if (who.meters().value("сытость") <= 2.0) return "Боря голоден";
+        if (who.ordered() || ErrandWorld.riding(who)) return "Боря занят";
+        if (!ErrandWorld.active(who) || who.perished() || who.fleeing() || who.getsOut()
+                || who.enemy().alert() || who.hurtTime > 0 || ErrandWorld.wet(who)) return "Сейчас опасно";
+        return "";
     }
 
-    static boolean free(BoryaEntity who) {
-        return safe(who) && who.tasks().withoutDoes() && !busy(who) && !who.tasks().queue.busy(who);
+    static boolean safe(BoryaEntity who) { return unsafe(who).isEmpty(); }
+
+    private static String unavailable(BoryaEntity who) {
+        String reason = unsafe(who);
+        if (!reason.isEmpty()) return reason;
+        if (busy(who) || who.tasks().queue.busy(who)
+                || !who.tasks().withoutDoes() && !(who.tasks().current() instanceof LeisureTask)) return "Боря занят";
+        return "";
+    }
+
+    static boolean free(BoryaEntity who) { return unavailable(who).isEmpty(); }
+
+    /** Participants may be on opposite edges of the arena, outside normal visitor range. */
+    public static BoryaEntity roundTarget(UUID actor) {
+        PastimeRound round = ROUNDS.get(actor);
+        if (round == null) round = INVITES.get(actor);
+        return round == null ? null : round.hostCat;
     }
 
     static boolean busy(BoryaEntity who) {
@@ -154,22 +176,30 @@ public final class Pastimes {
     }
 
     public static void options(BoryaEntity who, Object player, List<WheelShow.Answer> out) {
-        if (!PlayWorld.near(who, player, 32)) return;
-        UUID actor = PlayWorld.id(player);
+        PlayWorld.Actor viewer = new PlayWorld.Actor(player);
+        UUID actor = viewer.id;
         PastimeRound round = ROUNDS.get(actor);
         if (round != null) {
-            round.options(actor, out);
-            return;
-        }
-        if (ROUNDS.containsKey(ErrandWorld.id(who)) && SharedAccess.manager(who, actor)) {
-            option(out, "abort", "Остановить игру", PLAY);
+            if (round.present(viewer)) round.options(actor, out);
             return;
         }
         PastimeRound invite = INVITES.get(actor);
         if (invite != null) {
-            option(out, "accept", invite.needsOwner(actor) ? "Разрешить спутнику играть" : "Принять приглашение", PLAY);
-            if (who.ownedById(actor) && invite.canPair()) option(out, "pair", "Вместе со спутником", PLAY);
-            option(out, "decline", "Отклонить приглашение", PLAY);
+            if (viewer.active(invite.hostCat)) {
+                if (viewer.near(invite.hostCat, 16)) {
+                    option(out, "accept", invite.needsOwner(actor) ? "Разрешить спутнику играть" : "Принять приглашение", PLAY);
+                    if (who.ownedById(actor) && viewer.near(who, 8) && invite.canPair() && free(who)) {
+                        option(out, "pair", "Вместе со спутником", PLAY);
+                    }
+                }
+                option(out, "decline", "Отклонить приглашение", PLAY);
+            }
+            return;
+        }
+        if (!PlayWorld.near(who, player, 32)) return;
+        if (ROUNDS.containsKey(ErrandWorld.id(who)) && SharedAccess.manager(who, actor)) {
+            option(out, "abort", "Остановить игру", PLAY);
+            return;
         }
         UUID angler = angler(who);
         if (angler != null) {
@@ -189,9 +219,17 @@ public final class Pastimes {
             }
             if (tier >= 8) option(out, "fish_cook", "Приготовь улов", FISH);
         }
-        if (!free(who) || invite != null || ErrandWorld.time(who) < who.fish().angling.invited) return;
+        String reason = unavailable(who);
+        if (reason.isEmpty() && ErrandWorld.time(who) < who.fish().angling.invited) reason = "Подожди немного";
         for (Game game : Game.values()) {
-            if (canHost(game, who, actor)) option(out, "new_" + game.name(), game.title, PLAY);
+            if (!canHost(game, who, actor)) continue;
+            if (game == Game.HIDE) {
+                String folder = PLAY + "/" + game.title;
+                out.add(new WheelShow.Answer("fun_new_HIDE", "Я ищу", reason.isEmpty(), reason, folder));
+                out.add(new WheelShow.Answer("fun_new_seek", "Пусть Боря ищет", reason.isEmpty(), reason, folder));
+            } else {
+                out.add(new WheelShow.Answer("fun_new_" + game.name(), game.title, reason.isEmpty(), reason, PLAY));
+            }
         }
     }
 
@@ -201,28 +239,32 @@ public final class Pastimes {
     }
 
     public static boolean choose(BoryaEntity who, Object player, String id) {
-        if (!PlayWorld.near(who, player, 32) || !id.startsWith("fun_")) return false;
+        if (!id.startsWith("fun_")) return false;
         PlayWorld.Actor actor = new PlayWorld.Actor(player);
         PastimeRound round = ROUNDS.get(actor.id);
-        if (round != null) return round.choose(actor.id, id);
+        if (round != null) return round.present(actor) && round.choose(actor.id, id);
         if ("fun_abort".equals(id)) {
-            if (!ROUNDS.containsKey(ErrandWorld.id(who)) || !SharedAccess.manager(who, actor.id)) return false;
+            if (!PlayWorld.near(who, player, 32) || !ROUNDS.containsKey(ErrandWorld.id(who))
+                    || !SharedAccess.manager(who, actor.id)) return false;
             cancel(who);
             return true;
         }
         PastimeRound invitation = INVITES.get(actor.id);
-        if (invitation != null && ("fun_accept".equals(id) || "fun_pair".equals(id) || "fun_decline".equals(id))) {
+        if (invitation != null) {
+            if (!actor.active(invitation.hostCat)) return false;
             if ("fun_decline".equals(id)) {
                 INVITES.remove(actor.id);
                 invitation.decline(actor.id);
                 return true;
             }
             boolean pair = "fun_pair".equals(id);
-            if (pair && (!who.ownedById(actor.id) || !free(who))) return false;
+            if (!pair && !"fun_accept".equals(id)) return false;
+            if (pair && (!who.ownedById(actor.id) || !PlayWorld.near(who, player, 8) || !free(who))) return false;
             if (!invitation.accept(actor, pair ? who : null)) return false;
             INVITES.remove(actor.id);
             return true;
         }
+        if (!PlayWorld.near(who, player, 32)) return false;
         if ("fun_fish_stop".equals(id)) {
             if (angler(who) == null || !actor.id.equals(angler(who)) && !SharedAccess.manager(who, actor.id)) return false;
             cancel(who);
@@ -245,9 +287,10 @@ public final class Pastimes {
             who.cancelMeeting();
             return true;
         }
-        if (invitation == null && ErrandWorld.time(who) >= who.fish().angling.invited) {
+        if (ErrandWorld.time(who) >= who.fish().angling.invited) {
+            if ("fun_new_seek".equals(id)) return PastimeRound.open(who, actor, Game.HIDE, true);
             for (Game game : Game.values()) {
-                if (id.equals("fun_new_" + game.name()) && canHost(game, who, actor.id)) return PastimeRound.open(who, actor, game);
+                if (id.equals("fun_new_" + game.name()) && canHost(game, who, actor.id)) return PastimeRound.open(who, actor, game, false);
             }
         }
         return false;

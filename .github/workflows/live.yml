@@ -110,7 +110,7 @@ jobs:
           probe=(loaders/fabric-1.21.1/build/ci-mods/mcfriend-*.jar)
           python3 -u tools/ci/serene_seasons.py fabric-1.21.1 "${probe[0]}" "$RUNNER_TEMP/dynamic-trees" --dynamic-trees-only
 
-      - name: Verify Fabric skill screen with menu blur enabled
+      - name: Verify Fabric skill screens with menu blur and solo games
         if: (matrix.target == 'fabric-1.21.1' && matrix.suite != 'history')
         working-directory: ${{ matrix.dir }}
         shell: bash
@@ -126,6 +126,7 @@ jobs:
           timeout 8m xvfb-run -a -s '-screen 0 1280x720x24' \
             bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew runClient \
             --console=plain -PskillScreenAcceptance 2>&1 | tee fabric-skills.log
+          grep -F 'CI_FABRIC_SOLO_GAME_OK' fabric-skills.log
           grep -F 'CI_FABRIC_SKILL_PANEL_OK' fabric-skills.log
 
       - name: Upload Fabric skill screen evidence
