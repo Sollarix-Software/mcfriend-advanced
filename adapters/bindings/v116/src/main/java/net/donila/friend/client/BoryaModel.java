@@ -61,9 +61,9 @@ extends PlayerEntityModel<WalkerEntity> {
             ears[i] = ear;
             ear.visible = false;
             ear.setPivot(2.32F * EarMotion.side(i), -7.94F, -1.75F);
-            EarMotion.bake(i, (u, v, x, y, z, w, h, d) -> {
+            EarMotion.bake(i, (u, v, x, y, z, w, h, d, grow) -> {
                 ModelPart box = new ModelPart(this, u, v);
-                box.addCuboid(x, y, z, w, h, d);
+                box.addCuboid(x, y, z, w, h, d, grow);
                 ear.addChild(box);
             });
             this.head.addChild(ear);

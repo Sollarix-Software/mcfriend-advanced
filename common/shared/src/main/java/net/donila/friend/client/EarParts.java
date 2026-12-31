@@ -3,6 +3,7 @@ package net.donila.friend.client;
 import net.donila.friend.platform.ClientOnly;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.PartDefinition;
 
@@ -15,7 +16,8 @@ final class EarParts {
     static void attach(PartDefinition head) {
         for (int i = 0; i < EarMotion.PARTS; ++i) {
             CubeListBuilder shape = CubeListBuilder.create();
-            EarMotion.bake(i, (u, v, x, y, z, w, h, d) -> shape.texOffs(u, v).addBox(x, y, z, w, h, d));
+            EarMotion.bake(i, (u, v, x, y, z, w, h, d, grow) ->
+                shape.texOffs(u, v).addBox(x, y, z, w, h, d, grow == 0F ? CubeDeformation.NONE : new CubeDeformation(grow)));
             head.addOrReplaceChild(EarMotion.name(i), shape,
                 PartPose.offset(EarMotion.side(i) * 2.32F, -7.94F, -1.75F));
         }

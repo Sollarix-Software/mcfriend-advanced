@@ -24,7 +24,22 @@ final class EarMotion {
     }
 
     interface Box {
-        void add(int u, int v, float x, float y, float z, float w, float h, float d);
+        void add(int u, int v, float x, float y, float z, float w, float h, float d, float grow);
+
+        default void add(int u, int v, float x, float y, float z, float w, float h, float d) {
+            add(u, v, x, y, z, w, h, d, 0F);
+        }
+    }
+
+    /**
+     * A zero-depth cube draws two coincident faces with different UVs on a two-sided player skin.
+     * Fit the whole cube net inside the pink texel, then inflate the geometry only. The front sits
+     * 1/8 model unit above the fur and the back is buried inside the same ear segment.
+     */
+    private static void inset(Box box, int pink, float center, float top, float furZ, float width, float height) {
+        float grow = (width - .25F) * .5F;
+        box.add(pink, 9, center - .125F, top + grow, furZ - .125F + grow,
+            .25F, height - 2F * grow, .1875F, grow);
     }
 
     /** Sample the two sides of the head and the matching inner-ear pixel on the 64x64 skin. */
@@ -39,7 +54,7 @@ final class EarMotion {
         float base = shape == EarStyle.LARGE ? 2.45F : 1.8F;
         float y = .4F - base;
         box.add(u, 8, -half, y, -.95F, half * 2F, base, 1.9F);
-        box.add(pink, 9, -.5F, y + .14F, -.97F, 1F, 1F, 0F);
+        inset(box, pink, 0F, y + .14F, -.95F, 1F, 1F);
         if (shape == EarStyle.SMALL) return;
         if (shape == EarStyle.FOLDED || bent) {
             box.add(u, 9, -1.02F, y - .55F, -1.75F, 2.04F, .75F, 2.04F);
@@ -50,7 +65,7 @@ final class EarMotion {
         float center = side * .24F;
         box.add(u, 9, center - (notch ? .22F : .99F), y - rise, -.78F,
             notch ? 1.21F : 1.98F, rise, 1.56F);
-        if (!notch) box.add(pink, 9, center - .4F, y - .88F, -.8F, .8F, .9F, 0F);
+        if (!notch) inset(box, pink, center, y - .92F, -.78F, .8F, .84F);
         box.add(u, 8, side * .48F - .54F, y - rise - .8F, -.63F, 1.08F, .8F, 1.26F);
         if (shape == EarStyle.TUFTED) {
             box.add(u, 9, side * .72F - .28F, y - rise - 1.9F, -.2F, .56F, 1.16F, .56F);
