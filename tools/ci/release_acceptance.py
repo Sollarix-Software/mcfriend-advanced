@@ -52,12 +52,14 @@ class ReleaseSafety(unittest.TestCase):
         for tag, assets in (("v1.0.4", previous - {"1.16.5-forge 1.16.5 forge 8",
                                                     "1.20.1-neoforge 1.20.1 neoforge 17"}),
                             ("v1.0.9", previous), ("v1.1.0-rc.1", previous),
-                            ("v1.1.0-rc.2", rc2), ("v1.1.0", expected)):
+                            ("v1.1.0-rc.2", rc2), ("v1.1.0", expected),
+                            ("v1.1.1", rc2), ("v1.1.1-rc.1", rc2), ("v1.2.0", rc2), ("v2.0.0-beta.1", rc2)):
             rows = subprocess.check_output(
                 ["bash", "-ec", "source tools/publish-common.sh; publish_targets"],
                 env=dict(os.environ, TAG=tag), text=True).splitlines()
             self.assertCountEqual(rows, assets)
-        matrix = build_matrix("1.1.0-rc.2")
+        matrix = build_matrix("1.1.1")
+        self.assertEqual(matrix, build_matrix("1.1.0-rc.2"))
         self.assertCountEqual([row["asset_suffix"] for row in matrix] + ["1.16.5-forge"],
                               [item.split()[0] for item in rc2])
         self.assertEqual(sum(row["modern"] for row in matrix), 53)
@@ -100,7 +102,7 @@ class ReleaseSafety(unittest.TestCase):
                 self.assertEqual(re.findall(r"tools/publish-([a-z]+)\.sh", steps), [site])
 
     def test_release_transfer(self):
-        version = "1.1.0-rc.2"
+        version = "1.1.1"
         for fault in ("none", "corrupt", "extra", "missing", "malformed", "mixed"):
             with self.subTest(fault=fault), tempfile.TemporaryDirectory() as temp:
                 root = Path(temp)
@@ -125,7 +127,9 @@ class ReleaseSafety(unittest.TestCase):
                     if fault == "none":
                         prepare(root, version, "a" * 40, publication=True)
                         self.assertEqual(verify_jar.call_count, 58)
-                        self.assertEqual(len(list(root.iterdir())), 58)
+                        self.assertEqual(len(list(root.glob("*.jar"))), 58)
+                        for filename, data in feeds(version).items():
+                            self.assertEqual(json.loads((root / filename).read_text()), data)
                         self.assertFalse(list(root.glob("*.sha256")))
                     else:
                         with self.assertRaises(ValueError):
@@ -230,9 +234,16 @@ class ReleaseSafety(unittest.TestCase):
         stable = feeds("1.2.3")
         self.assertEqual(set(stable), {"updates-forge.json", "updates-neoforge.json"})
         self.assertNotIn("1.16.5-latest", stable["updates-neoforge.json"]["promos"])
-        for feed in stable.values():
-            self.assertEqual(feed["promos"]["1.21.1-recommended"], "1.2.3")
-            self.assertNotIn("1.21.2-latest", feed["promos"])
+        for loader in ("forge", "neoforge"):
+            name = f"updates-{loader}.json"
+            games = {t.split("-")[1] for t in publication_targets("1.2.3") if t.startswith(loader + "-")}
+            self.assertEqual(len(games), 19)
+            self.assertEqual(set(stable[name]) - {"homepage", "promos"}, games)
+            self.assertEqual(stable[name]["promos"], {f"{mc}-{channel}": "1.2.3"
+                             for mc in games for channel in ("latest", "recommended")})
+            self.assertNotIn("1.21.2-latest", feeds("1.1.0")[name]["promos"])
+        self.assertIn("1.21.2-latest", stable["updates-neoforge.json"]["promos"])
+        self.assertNotIn("1.21.2-latest", stable["updates-forge.json"]["promos"])
 
 
 if __name__ == "__main__":
