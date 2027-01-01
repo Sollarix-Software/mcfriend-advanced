@@ -1,0 +1,72 @@
+name: Forge 1.20.1 Hub link
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/hub-link.yml'
+      - 'loaders/forge-1.20.1/build.gradle'
+      - 'loaders/forge-1.20.1/src/forge/**'
+      - 'tools/ci/hub-link/**'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/hub-link.yml'
+      - 'loaders/forge-1.20.1/build.gradle'
+      - 'loaders/forge-1.20.1/src/forge/**'
+      - 'tools/ci/hub-link/**'
+
+permissions:
+  contents: read
+
+jobs:
+  client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+
+      - name: Build Forge and prepare the display
+        working-directory: loaders/forge-1.20.1
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri
+          chmod +x gradlew
+          bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew build --console=plain
+
+      - name: Link, rotate and revoke a synthetic installation in Minecraft
+        working-directory: loaders/forge-1.20.1
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          MCFRIEND_HUB_CI: "1"
+        run: |
+          set -euo pipefail
+          mkdir -p run
+          printf '%s\n' 'onboardAccessibility:false' 'guiScale:2' 'maxFps:45' \
+            'pauseOnLostFocus:false' 'lang:en_us' > run/options.txt
+          python3 -u "$GITHUB_WORKSPACE/tools/ci/hub-link/fixture.py" > hub-fixture.log &
+          fixture=$!
+          trap 'kill "$fixture" 2>/dev/null || true' EXIT
+          timeout 10m xvfb-run -a -s '-screen 0 1280x720x24' \
+            bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew runClient \
+            --console=plain -PhubLinkAcceptance 2>&1 | tee hub-client.log
+          grep -F 'CI_HUB_LINK_OK' hub-client.log
+          grep -F 'CI_HUB_ROTATION_OK' hub-fixture.log
+          grep -F 'CI_HUB_ROTATED_ACCESS_REVOKED' hub-fixture.log
+          test -s run/ci-hub/code.png
+          test -s run/ci-hub/connected.png
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forge-1.20.1-hub
+          path: loaders/forge-1.20.1/run/ci-hub/*.png
+          retention-days: 7
