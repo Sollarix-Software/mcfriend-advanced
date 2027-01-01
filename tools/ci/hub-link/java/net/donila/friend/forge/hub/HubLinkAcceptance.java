@@ -19,7 +19,7 @@ public final class HubLinkAcceptance {
     private enum Stage {
         TITLE, READY, DENIED, EXPIRED, CODE, SLOW, READ_LIMIT, CONNECTED,
         REFRESH_LIMIT, REVOKED, AGAIN, FORGOTTEN, DEFAULT, SUMMER, WINTER,
-        OFFLINE, RECOVERED, NO_ACCESS, LOST, INVALID_CODE, DONE
+        OFFLINE, RECOVERED, NO_ACCESS, LOST, INVALID_CODE, GAME, DONE
     }
     private static Stage stage = Stage.TITLE;
     private static long entered = System.nanoTime();
@@ -41,6 +41,18 @@ public final class HubLinkAcceptance {
                     click(screen, "My Borya");
                     next(Stage.READY);
                 }
+                return;
+            }
+            if (stage == Stage.GAME) {
+                if (!(screen instanceof HubGameScreen)) return;
+                if (visible == 0) visible = System.nanoTime();
+                if (System.nanoTime() - visible < 400_000_000L) return;
+                capture(game, "settings");
+                click(screen, "Show my Borya to others · On");
+                click(screen, "Show my Borya to others · Off");
+                next(Stage.DONE);
+                PresenceChecks.run();
+                PresenceRendering.start(game);
                 return;
             }
             if (!(screen instanceof HubLinkScreen)) return;
@@ -104,6 +116,10 @@ public final class HubLinkAcceptance {
                 }
                 case WINTER -> {
                     labels(narration, "Luna", "Silver tabby", "Blue", "Folded", "Ear motion off");
+                    var personal = HubPresence.personal(HubLinkScreen.session());
+                    if (personal == null || !"right".equals(personal.shoulder()) || !"blue".equals(personal.scarf())) {
+                        throw new IllegalStateException("Private appearance lost preset fields");
+                    }
                     int[] winter = portrait(game, "winter");
                     int changed = 0;
                     for (int i = 0; i < summer.length; i++) {
@@ -118,7 +134,7 @@ public final class HubLinkAcceptance {
                 case INVALID_CODE -> {
                     button(screen, "Link profile");
                     System.out.println("CI_HUB_LINK_OK");
-                    game.stop();
+                    click(screen, "In game");
                 }
             }
             next(Stage.values()[stage.ordinal() + 1]);

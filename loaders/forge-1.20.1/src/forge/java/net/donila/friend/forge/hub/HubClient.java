@@ -36,7 +36,8 @@ public final class HubClient {
     public record Appearance(long appearanceRevision, String name, Preset active) {}
 
     /** Optional details stay null when the service omits them. */
-    public record Preset(String id, String title, String skin, String scarf, String earShape, Boolean moving) {}
+    public record Preset(String id, String title, String skin, String scarf, String earShape, Boolean moving,
+                         String shoulder) {}
 
     public static final class Failure extends IOException {
         private final int status;
@@ -121,7 +122,7 @@ public final class HubClient {
                 throw invalid();
             }
             active = new Preset(id, string(item, "title"), optional(item, "skin"), optional(item, "scarf"),
-                    optional(ears, "shape"), moving == null ? null : moving.getAsBoolean());
+                    optional(ears, "shape"), moving == null ? null : moving.getAsBoolean(), optional(item, "shoulder"));
         }
         if (active == null) throw invalid();
         return new Appearance(revision.getAsLong(), display, active);

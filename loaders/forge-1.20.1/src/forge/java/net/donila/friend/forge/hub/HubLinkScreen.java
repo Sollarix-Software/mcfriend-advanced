@@ -21,6 +21,7 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = "mcfriend", value = Dist.CLIENT)
 public final class HubLinkScreen extends Screen {
     private static final HubSession SESSION = new HubSession(task -> Minecraft.getInstance().execute(task));
+    static HubSession session() { return SESSION; }
     private final Screen parent;
     private final HubWardrobePreview preview = new HubWardrobePreview();
     private HubClient.Appearance displayed;
@@ -30,6 +31,7 @@ public final class HubLinkScreen extends Screen {
     private Button refresh;
     private Button action;
     private Button back;
+    private Button inGame;
 
     @SubscribeEvent
     public static void menu(ScreenEvent.Init.Post event) {
@@ -55,6 +57,8 @@ public final class HubLinkScreen extends Screen {
     protected void init() {
         int left = width / 2 - 141;
         int row = height / 2 + 51;
+        inGame = addRenderableWidget(Button.builder(text("game"), button -> HubPresence.gameSettings(this))
+                .bounds(left, height / 2 - 98, 91, 17).build());
         toggle = addRenderableWidget(Button.builder(text("device"), button -> {
             details = !details;
             updateButtons();
@@ -102,6 +106,7 @@ public final class HubLinkScreen extends Screen {
         toggle.setMessage(text(details ? "wardrobe" : "device"));
         boolean pending = !SESSION.code().isEmpty();
         action.active = SESSION.status() != HubSession.Status.REQUESTING;
+        inGame.active = !pending && action.active;
         action.setMessage(text(SESSION.paired() ? "forget" : pending ? "open" : "connect"));
         back.setMessage(Component.translatable(pending || !action.active ? "gui.cancel" : "gui.back"));
     }

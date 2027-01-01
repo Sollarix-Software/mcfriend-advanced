@@ -1,0 +1,9 @@
+{
+  "providers": [{
+    "type": "bitmap",
+    "file": "mcfriend:gui/sprites/skills/face_1.png",
+    "height": 8,
+    "ascent": 7,
+    "chars": ["\ue001"]
+  }]
+}

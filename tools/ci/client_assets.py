@@ -73,6 +73,8 @@ def verify_backport(jar, mc, loader):
             raise ValueError(f"{mc}: inconsistent Forge Hub translations")
         # Apply the same exact path, duplicate and byte checks as for every other asset.
         expected.update({path: source / path for path in hub})
+        tab = "assets/mcfriend_hub/font/tab.json"
+        expected[tab] = source / tab
     actual = [name for name in jar.namelist() if name.startswith(("assets/", "data/"))
               and not name.endswith("/") and name != "assets/mcfriend/beta.txt"]
     if len(actual) != len(set(actual)):
