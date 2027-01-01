@@ -6,6 +6,7 @@ import java.util.Set;
 import net.donila.friend.client.SpeechDisplay;
 import net.donila.friend.glow.GlowSettings;
 import net.donila.friend.mind.Settings;
+import net.donila.friend.platform.Platform;
 import net.donila.friend.settings.SettingsFile;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
@@ -24,8 +25,12 @@ public final class HubCloud {
             "both", SpeechDisplay.Where.AND_THERE_AND_THERE, "chat", SpeechDisplay.Where.CHAT);
     private static HubMemory memory;
     private static String installation = "";
-    private static HubMemory.Settings original;
+    private static HubLocalSettings local;
+    private static boolean conflict;
+    private static boolean saved;
     private static HubMemory.Settings applied;
+    private static HubMemory.Settings retry;
+    private static long retryAt;
     private static boolean consent;
     private static volatile Overlay overlay;
     private record Overlay(IntegratedServer server, HubMemory.Settings settings) {}
@@ -41,6 +46,21 @@ public final class HubCloud {
     }
 
     static boolean consent() { return consent; }
+    static boolean conflict() { return conflict; }
+
+    static boolean keepCloud(HubMemory sync) {
+        if (sync.problem().equals("conflict")) {
+            sync.discardSettings();
+            return true;
+        }
+        var snapshot = sync.settings();
+        if (!conflict || snapshot == null || snapshot != applied || !local.apply(snapshot)) return false;
+        conflict = false;
+        retry = null;
+        saved = true;
+        sync.applied(snapshot, true, overlay != null);
+        return true;
+    }
 
     static boolean canRecord() {
         var access = HubLinkScreen.session().access();
@@ -80,7 +100,10 @@ public final class HubCloud {
             HubBond.reset();
             overlay = null;
             applied = null;
-            original = access == null ? null : local();
+            retry = null;
+            conflict = false;
+            local = access == null ? null : new HubLocalSettings(SettingsFile.client(),
+                    Platform.get().configDir().resolve("borya-glow.json"));
             consent = !installation.isEmpty() && Boolean.parseBoolean(
                     SettingsFile.client().get("hub.behavior." + installation, "false"));
         }
@@ -92,12 +115,25 @@ public final class HubCloud {
         if (snapshot == null) {
             overlay = null;
             applied = null;
-        } else if (snapshot != applied || single != (overlay != null)
+            retry = null;
+            conflict = false;
+        } else if ((snapshot != applied && (retry != snapshot || System.nanoTime() - retryAt >= 0))
+                || single != (overlay != null)
                 || (single && overlay.server() != server)) {
-            boolean saved = apply(snapshot);
+            if (snapshot != applied) {
+                conflict = local.conflicts(snapshot);
+                saved = !conflict && local.apply(snapshot);
+                if (!saved && !conflict) {
+                    // A rolled-back file write leaves the same cloud object on the next poll.
+                    retry = snapshot;
+                    retryAt = System.nanoTime() + 5_000_000_000L;
+                } else {
+                    retry = null;
+                }
+            }
             overlay = single ? new Overlay(server, snapshot) : null;
-            applied = snapshot;
-            sync.applied(snapshot, saved, single);
+            applied = retry == null ? snapshot : null;
+            if (!conflict) sync.applied(snapshot, saved, single);
         }
         HubBond.tick(sync);
     }
@@ -122,24 +158,13 @@ public final class HubCloud {
         return true;
     }
 
-    /** Read explicit choices before applying cloud values. Missing preferences are not defaults to upload. */
-    static HubMemory.Settings local() {
-        var file = SettingsFile.client();
-        String selected = file.get("speech.position", "");
-        String position = SPEECH.entrySet().stream().filter(entry -> entry.getValue().name().equals(selected))
-                .map(Map.Entry::getKey).findFirst().orElse(null);
-        String colors = file.get("glow.colors", "");
-        boolean pair = colors.matches("[0-9a-fA-F]{6},[0-9a-fA-F]{6}");
-        return new HubMemory.Settings(position, pair ? "#" + colors.substring(0, 6) : null,
-                pair ? "#" + colors.substring(7) : null, null, null, null, null, null);
-    }
-
     static HubMemory.Settings upload() {
-        if (original == null || !memory().ready()) return null;
+        if (local == null || !memory().ready()) return null;
         var sync = memory();
-        String position = sync.allows("speech") ? original.speech() : null;
-        String glow = sync.allows("locator") ? original.glowColor() : null;
-        String marker = sync.allows("locator") ? original.markerColor() : null;
+        var edited = local.edits();
+        String position = sync.allows("speech") ? edited.speech() : null;
+        String glow = sync.allows("locator") ? edited.glowColor() : null;
+        String marker = sync.allows("locator") ? edited.markerColor() : null;
         if (consent && sync.allows("behavior") && privateWorld(Minecraft.getInstance().getSingleplayerServer())) {
             var local = Settings.get();
             int range = (int) local.hearingRange;

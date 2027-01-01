@@ -36,8 +36,7 @@ public final class HubBond {
 
     public static synchronized void restored(PlayerRelations record, UUID player, double trust) {
         if (!HubBinding.ENABLED || player == null) return;
-        double value = Double.isFinite(trust) && trust >= 0 && trust <= 10
-                && trust * 2 == Math.rint(trust * 2) ? trust : Double.NaN;
+        double value = Double.isFinite(trust) && trust >= 0 && trust <= 10 ? trust : Double.NaN;
         STORED.computeIfAbsent(record, ignored -> new HashMap<>()).merge(player, value, (a, b) -> Double.NaN);
     }
 
@@ -114,10 +113,12 @@ public final class HubBond {
     static boolean decide(boolean useTrust) {
         Double trust = offer();
         if (trust == null || importing) return false;
-        if (useTrust) importing = HubCloud.memory().importTrust(trust);
+        if (useTrust) importing = HubCloud.memory().importTrust(rounded(trust));
         else fresh = true;
         return fresh || importing;
     }
+
+    static double rounded(double value) { return Math.round(value * 2) / 2.0; }
 
     static boolean importing() { return importing; }
 

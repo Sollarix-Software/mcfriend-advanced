@@ -59,10 +59,7 @@ final class HubCloudScreen extends Screen {
                 var patch = HubCloud.upload();
                 yield patch != null && sync.save(patch);
             }
-            case "discard" -> {
-                sync.discardSettings();
-                yield true;
-            }
+            case "discard" -> HubCloud.keepCloud(sync);
             default -> candidate != null && candidate.equals(HubBond.offer()) && HubBond.decide(action.equals("import"));
         };
         selected = "";
@@ -76,6 +73,7 @@ final class HubCloudScreen extends Screen {
 
     @Override public void tick() {
         var session = HubLinkScreen.session();
+        if (session.paired() && minecraft.level == null) session.tick();
         if (!session.installationId().equals(installation)) {
             installation = session.installationId();
             selected = feedback = "";
@@ -87,7 +85,7 @@ final class HubCloudScreen extends Screen {
         action(fresh, "fresh", choose);
         action(upload, "upload", sync != null && session.access().scopes().contains("settings:write")
                 && !sync.problem().equals("conflict") && HubCloud.upload() != null);
-        action(discard, "discard", sync != null && sync.problem().equals("conflict"));
+        action(discard, "discard", sync != null && (sync.problem().equals("conflict") || HubCloud.conflict()));
     }
 
     @Override public void onClose() { minecraft.setScreen(parent); }
@@ -104,7 +102,7 @@ final class HubCloudScreen extends Screen {
         line(graphics, title, -100, 0xFFFFFF);
         var sync = HubLinkScreen.session().paired() ? HubCloud.memory() : null;
         Component state = sync == null ? text("status.ready") : !sync.problem().isEmpty()
-                ? text("sync." + sync.problem()) : text("pending", sync.pending());
+                ? text("sync." + sync.problem()) : HubCloud.conflict() ? text("sync.conflict") : text("pending", sync.pending());
         line(graphics, state, -85, 0xFFCF88);
         var speech = text("speech." + SpeechDisplay.where().name().toLowerCase(Locale.ROOT));
         line(graphics, text("speech", speech), -69, 0xDDEAFF);
@@ -117,7 +115,7 @@ final class HubCloudScreen extends Screen {
             line(graphics, text("noBond"), -41, 0xCCD4DF);
         }
         Double value = HubBond.offer();
-        line(graphics, value == null ? text("soloOnly") : text("stored", value), -27, 0x90EEB1);
+        line(graphics, value == null ? text("soloOnly") : text("stored", value, HubBond.rounded(value)), -27, 0x90EEB1);
         if (!feedback.isEmpty() && !feedback.equals("soloOnly")) line(graphics, text(feedback), -13, 0xFFCF88);
         super.render(graphics, mouseX, mouseY, delta);
     }

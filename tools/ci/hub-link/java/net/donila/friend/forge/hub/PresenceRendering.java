@@ -8,6 +8,7 @@ import java.nio.file.Path;
 import java.util.EnumSet;
 import java.util.UUID;
 import net.donila.friend.entity.BoryaEntity;
+import net.donila.friend.entity.CompanionMode;
 import net.donila.friend.entity.ModEntities;
 import net.donila.friend.settings.Onboarding;
 import net.minecraft.client.Minecraft;
@@ -55,6 +56,7 @@ public final class PresenceRendering {
         Onboarding.markDone();
         var settings = new LevelSettings("Presence", GameType.CREATIVE, false, Difficulty.PEACEFUL,
                 true, new GameRules(), WorldDataConfiguration.DEFAULT);
+        ((CompanionMode) (Object) settings).mcfriend$choose(CompanionMode.Choice.PERSONAL);
         game.createWorldOpenFlows().createFreshLevel("ci-presence", settings,
                 new WorldOptions(20270101L, false, false), WorldPresets::createNormalWorldDimensions);
     }
@@ -107,6 +109,14 @@ public final class PresenceRendering {
         try {
             require(System.nanoTime() - started < 210_000_000_000L, "loading or rendering timeout");
             if (game.level == null || game.player == null || game.screen != null || game.getOverlay() != null) return;
+            if (frame == FRAMES.length) {
+                if (!CloudGameChecks.world(game)) return;
+                System.out.println("CI_HUB_CLOUD_WORLD_OK");
+                System.out.println("CI_HUB_PRESENCE_OK");
+                started = 0;
+                game.stop();
+                return;
+            }
             if (remote == null) prepare(game);
             boolean installed = frame >= 4, supportsBinding = frame >= 5, hidden = frame == 3;
             var look = new PresenceClient.Look("Mica", "ginger", frame == 0 || frame == 5 ? "blue" : "red",
@@ -139,9 +149,8 @@ public final class PresenceRendering {
             if (++frame == FRAMES.length) {
                 HubPresence.disconnect();
                 require(HubPresence.tab(row) == null && HubPresence.companion(companion) == null, "stale after logout");
-                System.out.println("CI_HUB_PRESENCE_OK");
-                started = 0;
-                game.stop();
+                preparedFrame = -1;
+                HubLinkScreen.session().start();
             }
         } catch (Throwable failure) {
             System.err.println("CI_HUB_PRESENCE_FAILED frame=" + frame);

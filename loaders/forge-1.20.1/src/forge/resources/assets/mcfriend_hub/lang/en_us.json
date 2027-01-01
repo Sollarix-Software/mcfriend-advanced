@@ -22,7 +22,7 @@
   "mcfriend.hub.colors": "Glow #%s   Marker #%s",
   "mcfriend.hub.bond": "Friendship %s   Trust %s   Together %s s",
   "mcfriend.hub.noBond": "No relationship data",
-  "mcfriend.hub.stored": "Saved trust · %s. Choose how to start.",
+  "mcfriend.hub.stored": "Saved trust · %s → %s",
   "mcfriend.hub.sync.conflict": "Settings conflict. Choose which copy to keep.",
   "mcfriend.hub.sync.offline": "Offline. Retrying…",
   "mcfriend.hub.sync.storage": "Local queue unavailable",

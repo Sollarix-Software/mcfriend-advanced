@@ -22,7 +22,7 @@
   "mcfriend.hub.colors": "Подсветка #%s   Метка #%s",
   "mcfriend.hub.bond": "Дружба %s   Доверие %s   Вместе %s с",
   "mcfriend.hub.noBond": "Нет данных об отношениях",
-  "mcfriend.hub.stored": "Доверие из мира · %s. Выберите способ начала.",
+  "mcfriend.hub.stored": "Доверие из мира · %s → %s",
   "mcfriend.hub.sync.conflict": "Конфликт настроек. Выберите версию.",
   "mcfriend.hub.sync.offline": "Нет связи. Повторяем…",
   "mcfriend.hub.sync.storage": "Ошибка локальной очереди",
