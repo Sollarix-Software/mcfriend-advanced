@@ -12,6 +12,7 @@ import net.donila.friend.settings.SettingsFile;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.event.GameShuttingDownEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -96,6 +97,14 @@ public final class HubCloud {
         return local.settings();
     }
 
+    @SubscribeEvent
+    public static void shutdown(GameShuttingDownEvent event) {
+        if (!HubBinding.ENABLED) return;
+        overlay = null;
+        if (memory != null) memory.close();
+        HubLocalSettings.release();
+    }
+
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void tick(TickEvent.ClientTickEvent event) {
         if (!HubBinding.ENABLED || event.phase != TickEvent.Phase.END) return;
@@ -122,7 +131,7 @@ public final class HubCloud {
         }
         // A crash can leave the last session's visual values on disk. Restore before import.
         if (restore) {
-            if (System.nanoTime() - restoreAt < 0) return;
+            if (restoreAt != 0 && System.nanoTime() - restoreAt < 0) return;
             if (!HubLocalSettings.release()) {
                 restoreAt = System.nanoTime() + 5_000_000_000L;
                 return;

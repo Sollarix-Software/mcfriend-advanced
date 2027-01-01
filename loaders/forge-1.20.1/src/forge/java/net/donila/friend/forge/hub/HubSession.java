@@ -25,6 +25,7 @@ final class HubSession {
     private long codeExpiresAt;
     private long reviewAt;
     private boolean uncertain;
+    private boolean rotating;
     private long nextRequest;
     private int interval;
 
@@ -101,11 +102,17 @@ final class HubSession {
         }
         link = null;
         status = reason;
+        if (reason == Status.CONFLICT) device = null;
         nextRequest = reason == Status.CONFLICT || uncertain ? now() : Math.min(now() + 5000, expiresAt);
     }
 
     void close() {
         if (!paired()) clear(Status.READY);
+        else if (rotating) {
+            // Stop the extension, but accept the in-flight response to the single-use refresh.
+            link = null;
+            status = Status.CHECKING;
+        }
         else if (link != null || status == Status.REQUESTING) {
             generation++;
             uncertain = link != null && busy;
@@ -124,6 +131,7 @@ final class HubSession {
         device = null;
         appearance = null;
         uncertain = false;
+        rotating = false;
         status = message;
     }
 
@@ -134,14 +142,19 @@ final class HubSession {
         } else if (link != null && paired() && (renewing() || now() >= reviewAt)) {
             var old = access;
             if (renewing()) {
+                rotating = true;
                 request(() -> api.refresh(old), result -> {
-                    if (!result.scopes().equals(old.scopes())) {
+                    rotating = false;
+                    if (link == null || !result.scopes().equals(old.scopes())) {
                         remember(result);
                         return;
                     }
                     replaceAccess(result);
                     reviewAt = now();
-                }, error -> accessFailed(error, true));
+                }, error -> {
+                    rotating = false;
+                    accessFailed(error, true);
+                });
             } else {
                 request(() -> api.installation(old), result -> {
                     reviewAt = now() + 15_000;

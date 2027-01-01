@@ -200,9 +200,12 @@ class Hub(BaseHTTPRequestHandler):
         else:
             state.read_device = True
             if state.attempt == 4 and state.wardrobe_reads and state.revision == 1:
-                state.scopes = []
+                state.scopes = ["appearance:write", "relationship:read"]
                 state.revision = 2
-            if state.attempt == 4 and state.revision == 3:
+            elif state.attempt == 4 and state.revision == 2:
+                state.scopes = []
+                state.revision = 3
+            if state.attempt == 4 and state.revision == 4:
                 print("CI_HUB_EXTENSION_RECHECKED", flush=True)
             self.send(200, {
                 "deviceId": state.device, "name": state.name, "revision": state.revision,

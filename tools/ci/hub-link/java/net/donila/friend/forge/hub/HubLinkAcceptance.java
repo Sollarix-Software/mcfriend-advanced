@@ -18,7 +18,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class HubLinkAcceptance {
     private enum Stage {
         TITLE, READY, DENIED, EXPIRED, CODE, SLOW, READ_LIMIT, CONNECTED,
-        REFRESH_LIMIT, REVOKED, AGAIN, REVIEW, EXT_CODE, EXT_DENIED, EXPANDED, REDUCED, CONFLICT,
+        REFRESH_LIMIT, REVOKED, AGAIN, REVIEW, EXT_CODE, EXT_DENIED, EXPANDED, REDUCED, EMPTY, CONFLICT,
         FORGOTTEN, DEFAULT, SUMMER, WINTER,
         OFFLINE, RECOVERED, NO_ACCESS, LOST, INVALID_CODE, CLOUD, GAME, DONE
     }
@@ -86,8 +86,8 @@ public final class HubLinkAcceptance {
                 case EXT_CODE -> "PLUS-CODE";
                 case EXT_DENIED -> "Link declined";
                 case EXPANDED -> "Revision 1";
-                case REDUCED -> "No wardrobe access";
-                case CONFLICT -> "Revision 3";
+                case REDUCED, EMPTY -> "No wardrobe access";
+                case CONFLICT -> "Revision 4";
                 case REVOKED, LOST -> "Access ended";
                 case FORGOTTEN -> "Forgotten locally";
                 case DEFAULT -> "Default look";
@@ -100,6 +100,7 @@ public final class HubLinkAcceptance {
             var session = HubLinkScreen.session();
             if (stage == Stage.EXPANDED && (HubCloud.memory().relationship() == null
                     || session.status() != HubSession.Status.CONNECTED)) return;
+            if (stage == Stage.REDUCED && HubCloud.memory().relationship() == null) return;
             if (visible == 0) visible = System.nanoTime();
             if (System.nanoTime() - visible < 300_000_000L) return;
             if (stage == Stage.REVOKED || stage == Stage.AGAIN || stage == Stage.OFFLINE
@@ -154,12 +155,19 @@ public final class HubLinkAcceptance {
                     click(screen, "Refresh");
                 }
                 case REDUCED -> {
+                    if (session.access().scopes().contains("appearance:read") || session.appearance() != null
+                            || HubCloud.memory().relationship().friendship() != 13) {
+                        throw new IllegalStateException("Partial removal affected unrelated access");
+                    }
+                    click(screen, "Refresh");
+                }
+                case EMPTY -> {
                     if (!session.access().scopes().isEmpty() || session.appearance() != null
                             || HubCloud.memory().relationship() != null) {
                         throw new IllegalStateException("Removed permissions retained data");
                     }
                     click(screen, "Device details");
-                    labels(screen.getNarrationMessage().getString(), "Revision 2");
+                    labels(screen.getNarrationMessage().getString(), "Revision 3");
                     click(screen, "Extend access");
                 }
                 case CONFLICT -> {
