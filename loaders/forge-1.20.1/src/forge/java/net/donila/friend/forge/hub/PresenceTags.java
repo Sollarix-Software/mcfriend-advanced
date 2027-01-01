@@ -18,6 +18,7 @@ final class PresenceTags {
     private PresenceTags() {}
 
     static String endpoint(String host, int port) {
+        if (port == -1) port = 25565;
         if (host == null || host.isBlank() || port < 1 || port > 65535) throw new IllegalArgumentException();
         if (host.startsWith("[") && host.endsWith("]")) {
             host = host.substring(1, host.length() - 1);

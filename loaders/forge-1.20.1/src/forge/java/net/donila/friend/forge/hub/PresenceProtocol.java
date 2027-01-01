@@ -84,6 +84,9 @@ final class PresenceProtocol {
 
     boolean ready() { return epoch >= 0; }
     boolean acknowledged() { return acknowledged; }
+    boolean permits(Targets next) {
+        return !ready() || mayPublish && next.publish() || mayWatch && next.watch();
+    }
 
     Look look(UUID player) {
         if (self.equals(player)) return own.look;
@@ -105,13 +108,6 @@ final class PresenceProtocol {
         targets = next;
         dirty = true;
         if (ready()) prune();
-    }
-
-    // Drop the current binding synchronously, including a replacement with an identical UUID.
-    void remove(UUID player) {
-        removeWatch(player);
-        removeOffer(player);
-        dirty = true;
     }
 
     private void removeWatch(UUID player) {

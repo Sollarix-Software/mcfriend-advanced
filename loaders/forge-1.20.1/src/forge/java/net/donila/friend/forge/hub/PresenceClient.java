@@ -8,6 +8,7 @@ import java.nio.ByteBuffer;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -75,7 +76,7 @@ public final class PresenceClient implements AutoCloseable {
             return;
         }
         if (!self.equals(this.self) || !access.accessToken().equals(bearer)
-                || !access.installationId().equals(installation) || !java.util.Objects.equals(this.host, host) || port != this.port) {
+                || !access.installationId().equals(installation) || !Objects.equals(this.host, host) || port != this.port) {
             disconnect();
             try {
                 endpoint = PresenceTags.endpoint(host, port);
@@ -101,8 +102,16 @@ public final class PresenceClient implements AutoCloseable {
         PresenceProtocol.Targets next = new PresenceProtocol.Targets(List.copyOf(players), publish, watch,
                 showName, showBadge);
         if (!next.equals(targets)) {
+            if (status == Status.DENIED && targets != null
+                    && (targets.publish() != publish || targets.watch() != watch)) {
+                // A refreshed installation may retain just one of the two permissions.
+                status = Status.CONNECTING;
+            }
             targets = next;
-            if (current != null) current.protocol.update(next);
+            if (current != null && !current.protocol.permits(next)) {
+                current.end(true);
+                status = Status.DENIED;
+            } else if (current != null) current.protocol.update(next);
         }
     }
 
@@ -156,17 +165,21 @@ public final class PresenceClient implements AutoCloseable {
         final PresenceProtocol protocol = new PresenceProtocol(endpoint, self, targets, this::send, now());
         final StringBuilder input = new StringBuilder();
         WebSocket socket;
+        CompletableFuture<WebSocket> opening;
         CompletableFuture<WebSocket> sent;
         volatile boolean ended;
         int outstanding;
 
         void open(String token) {
             CompletableFuture.supplyAsync(() -> Transport.HTTP).thenCompose(http -> {
-                if (ended) return CompletableFuture.completedFuture(null);
-                return http.newWebSocketBuilder().connectTimeout(CONNECT_TIMEOUT)
-                        .subprotocols(PresenceTags.PROTOCOL)
-                        .header("Authorization", "Bearer " + token)
-                        .buildAsync(URI_CI, this);
+                synchronized (PresenceClient.this) {
+                    if (ended) return CompletableFuture.completedFuture(null);
+                    opening = http.newWebSocketBuilder().connectTimeout(CONNECT_TIMEOUT)
+                            .subprotocols(PresenceTags.PROTOCOL)
+                            .header("Authorization", "Bearer " + token)
+                            .buildAsync(URI_CI, this);
+                    return opening;
+                }
             }).whenComplete((ws, error) -> {
                 if (error == null) return;
                 synchronized (PresenceClient.this) {
@@ -281,7 +294,10 @@ public final class PresenceClient implements AutoCloseable {
         void end(boolean graceful) {
             ended = true;
             current = null;
-            if (socket == null) return;
+            if (socket == null) {
+                if (opening != null) opening.cancel(true);
+                return;
+            }
             if (!graceful || sent == null || !protocol.ready()) {
                 socket.abort();
                 return;

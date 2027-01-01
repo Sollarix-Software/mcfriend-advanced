@@ -40,6 +40,7 @@ public final class PresenceRendering {
     };
     private static long started;
     private static int frame;
+    private static int preparedFrame = -1;
     private static int rendered;
     private static RemotePlayer remote;
     private static PlayerInfo row;
@@ -82,6 +83,18 @@ public final class PresenceRendering {
         companion.setNoGravity(true);
         companion.moveTo(remote.getX() + 2, remote.getY(), remote.getZ(), 0, 0);
         game.level.putNonPlayerEntity(-802, companion);
+        var local = game.getConnection().getPlayerInfo(game.player.getUUID());
+        var own = new PresenceClient.Look("Local", "black", "orange", "left", "auto", false);
+        boolean previousWatch = HubPresence.watch;
+        try {
+            HubPresence.watch = false;
+            HubPresence.update(game.level, false, false, game.getConnection().getListedOnlinePlayers(), id -> own);
+            require(local != null && HubPresence.tab(local) == own && HubPresence.shoulder(game.player) == own,
+                    "disabling other players hid the local companion");
+            require(HubPresence.tab(row) == null && HubPresence.shoulder(remote) == null, "other players still visible");
+        } finally {
+            HubPresence.watch = previousWatch;
+        }
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -97,6 +110,7 @@ public final class PresenceRendering {
                     frame == 2 ? "right" : "left", "tufted", false);
             HubPresence.update(game.level, installed, supportsBinding, game.getConnection().getListedOnlinePlayers(),
                     id -> ID.equals(id) && !hidden ? look : null);
+            preparedFrame = frame;
             require((HubPresence.shoulder(remote) != null) == (!hidden && !installed), "wrong shoulder visibility");
             require((HubPresence.companion(companion) != null) == supportsBinding, "wrong companion binding");
             var tabName = game.gui.getTabList().getNameForDisplay(row).getString();
@@ -131,7 +145,7 @@ public final class PresenceRendering {
 
     @SubscribeEvent
     public static void display(RenderGuiEvent.Post event) {
-        if (started == 0 || remote == null) return;
+        if (started == 0 || remote == null || preparedFrame != frame) return;
         var game = Minecraft.getInstance();
         if (game.screen != null || game.level == null) return;
         var g = event.getGuiGraphics();

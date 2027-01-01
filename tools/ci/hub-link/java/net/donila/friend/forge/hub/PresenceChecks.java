@@ -37,6 +37,7 @@ public final class PresenceChecks {
 
     private static void tags() {
         check(PresenceTags.endpoint("Game.LOCAL.", 25565).equals(SERVER), "domain");
+        check(PresenceTags.endpoint("game.local", -1).equals(SERVER), "default Minecraft port");
         check(PresenceTags.endpoint("127.0.00.1", 25565).equals("127.0.0.1:25565"), "IPv4");
         check(PresenceTags.endpoint("[2001:0DB8:0:0:0:0:0:1]", 23).equals("[2001:db8::1]:23"), "IPv6");
         check(PresenceTags.endpoint("::1", 25565).equals("[::1]:25565"), "loopback");
@@ -168,6 +169,8 @@ public final class PresenceChecks {
         var reader = new PresenceProtocol(SERVER, VIEWER, BOTH, s -> out.add(PresenceJson.parse(s)), 0);
         reader.receive(WELCOME.replace(",\"presence:publish\"", ""), 0);
         check(types(out).equals(List.of("watch.add")), "negotiated grants");
+        check(!reader.permits(new PresenceProtocol.Targets(players, true, false, false, false)),
+                "disabled last negotiated direction");
         try (var client = new PresenceClient()) {
             var access = new HubClient.Access("access", "refresh", 60, "device", List.of("appearance:read"));
             client.update(access, "game.local", 25565, VIEWER, Set.of(OWNER), true, true);

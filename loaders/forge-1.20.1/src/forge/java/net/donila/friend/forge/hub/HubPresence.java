@@ -193,12 +193,12 @@ public final class HubPresence {
     }
 
     public static PresenceClient.Look tab(PlayerInfo info) {
-        if (!icons || !watch || listed.get(info.getProfile().getId()) != info) return null;
+        if (!icons || listed.get(info.getProfile().getId()) != info) return null;
         return lookup(info.getProfile().getId());
     }
 
     public static PresenceClient.Look shoulder(AbstractClientPlayer player) {
-        if (modded || !miniatures || !watch || player.level() != world || player.isInvisible() || player.isSpectator()
+        if (modded || !miniatures || player.level() != world || player.isInvisible() || player.isSpectator()
                 || player.isSleeping() || player.isFallFlying() || player.isVisuallySwimming()
                 || world.getPlayerByUUID(player.getUUID()) != player) return null;
         PresenceClient.Look look = lookup(player.getUUID());
