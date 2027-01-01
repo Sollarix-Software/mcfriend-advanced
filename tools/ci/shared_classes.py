@@ -1,6 +1,7 @@
 """Verify classes that every selected project compiles outside the port filters."""
 import json
 from pathlib import Path
+import re
 import sys
 import zipfile
 
@@ -20,7 +21,9 @@ def verify_story_boundary(jar):
     forbidden = (b"net/donila/friend/userkit/", b"net/donila/friend/devkit/", b"org/luaj/",
                  b"org.luaj.", b"luajava", b"javax/script/scriptengine", b"java/net/urlclassloader",
                  b"mcfriend-userkit-", b"mcfriend-devkit-", b"mcfriend_userkit", b"mcfriend_devkit",
-                 b"/addons", b"/workshop/", b"/stories/", b"downloadaddon", b"downloadscript", b".luac")
+                 b"/workshop/", b"/stories/", b"downloadaddon", b"downloadscript", b".luac")
+    # Match the route segment, not a type such as Plasmo Voice's AddonsLoader.
+    catalog = re.compile(rb"/addons(?![a-z0-9_])")
     for entry in jar.infolist():
         name = entry.filename
         lower = name.lower()
@@ -31,7 +34,7 @@ def verify_story_boundary(jar):
             continue
         data = jar.read(entry)
         folded = data.lower()
-        if any(token in folded for token in forbidden) or (b".lua" in folded and b"http" in folded):
+        if catalog.search(folded) or any(token in folded for token in forbidden) or (b".lua" in folded and b"http" in folded):
             raise ValueError(f"{name}: story delivery or scripting reference in base JAR")
         if name.startswith(host) and any(token in data for token in external):
             raise ValueError(f"{name}: story host must stay local")

@@ -22,9 +22,11 @@ class TargetTests(unittest.TestCase):
 
         verify(host, b"stories.menu")
         verify("HubClient.class", b"java/net/HttpURLConnection /device-links")
+        verify("Voice.class", b"()Lsu/plo/voice/api/addon/AddonsLoader;")
         for path, content in (
                 (host, b"java/net/URL"), (host, b"java/nio/file/Files"),
                 ("assets/mcfriend/lang/en_us.json", b"https://example.test/addons"),
+                ("Catalog.class", b"/addons?target=forge"),
                 ("other.class", b"/v1/stories/test/versions/1/download"),
                 ("other.class", b"https://example.test/task.lua"),
                 ("other.class", b"org/luaj/vm2/Globals"), ("data/story.lua", b""),

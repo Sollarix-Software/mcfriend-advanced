@@ -23,6 +23,9 @@ public final class StoryAcceptance {
     private enum Stage { TITLE, MENU, STORIES, BACK, RETURNED, DONE }
 
     private static final String CASE = System.getenv("MCFRIEND_STORY_CASE");
+    private static final boolean RUSSIAN = "devkit".equals(CASE);
+    private static final String MY_BORYA = RUSSIAN ? "Мой Боря" : "My Borya";
+    private static final String STORIES = RUSSIAN ? "Истории" : "Stories";
     private static final String TITLE = "mcfriend.hub.title";
     private static final String OPEN = "mcfriend.hub.stories";
     private static Stage stage = Stage.TITLE;
@@ -60,7 +63,7 @@ public final class StoryAcceptance {
                 require(screen instanceof TitleScreen, "Expected the Minecraft title screen");
                 checkAddons();
                 long count = screen.children().stream().filter(w -> w instanceof Button b
-                        && "My Borya".equals(b.getMessage().getString())).count();
+                        && MY_BORYA.equals(b.getMessage().getString())).count();
                 require(count == 1, "Expected exactly one My Borya button");
                 checkButton(screen, TITLE, true);
                 checkButton(screen, OPEN, false);
@@ -113,7 +116,7 @@ public final class StoryAcceptance {
             require(ModList.get().isLoaded(id) == expected, "Unexpected Forge mod set: " + id);
             String key = id + ".stories.description";
             String text = Component.translatable(key).getString();
-            require(expected ? text.contains(kitName(kit)) : key.equals(text),
+            require(expected ? text.contains(kitName(kit)) && text.contains(RUSSIAN ? "подключён" : "connected") : key.equals(text),
                     "Unexpected story description resource: " + key);
         }
     }
@@ -124,7 +127,7 @@ public final class StoryAcceptance {
             if (!(widget instanceof Button button)) continue;
             var label = button.getMessage();
             boolean matches = label.getContents() instanceof TranslatableContents text && key.equals(text.getKey());
-            if (OPEN.equals(key) && "Stories".equals(label.getString())) {
+            if (OPEN.equals(key) && STORIES.equals(label.getString())) {
                 require(matches, "Stories must use its translation key");
             }
             if (!matches) continue;
@@ -134,8 +137,8 @@ public final class StoryAcceptance {
             require(button.getX() >= 0 && button.getY() >= 0
                     && button.getX() + button.getWidth() <= screen.width
                     && button.getY() + button.getHeight() <= screen.height, "Offscreen button: " + key);
-            if (OPEN.equals(key)) require("Stories".equals(label.getString()), "Missing Stories translation");
-            if (TITLE.equals(key)) require("My Borya".equals(label.getString()), "Missing My Borya translation");
+            if (OPEN.equals(key)) require(STORIES.equals(label.getString()), "Missing Stories translation");
+            if (TITLE.equals(key)) require(MY_BORYA.equals(label.getString()), "Missing My Borya translation");
         }
         require((found != null) == expected, "Unexpected availability of " + key);
         return found;

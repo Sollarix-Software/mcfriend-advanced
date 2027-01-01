@@ -125,8 +125,10 @@ jobs:
               unset MCFRIEND_HUB_CI
               cp build/story-addons/mcfriend-"$variant"-*.jar run/mods/
             fi
+            language=en_us
+            if [[ "$variant" == devkit ]]; then language=ru_ru; fi
             printf '%s\n' 'onboardAccessibility:false' 'guiScale:2' 'maxFps:45' 'renderDistance:4' \
-              'pauseOnLostFocus:false' 'tutorialStep:none' 'lang:en_us' > run/options.txt
+              'pauseOnLostFocus:false' 'tutorialStep:none' "lang:$language" > run/options.txt
             timeout 8m xvfb-run -a -s '-screen 0 1280x720x24' \
               bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew runClient \
                 --console=plain -PstoryAcceptance="$variant" 2>&1 | tee "story-$variant.log"

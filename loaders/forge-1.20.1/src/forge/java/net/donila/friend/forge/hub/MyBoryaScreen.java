@@ -9,7 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /** Local story entry. Neither an account nor the experimental network client is needed. */
 final class MyBoryaScreen extends Screen {
-    private static final ResourceLocation FACE = new ResourceLocation("mcfriend", "textures/gui/borya_tab.png");
+    private static final ResourceLocation FACE = new ResourceLocation("mcfriend", "textures/gui/sprites/skills/face_1.png");
     private final Screen parent;
     private final Registration kit;
 
@@ -43,7 +43,7 @@ final class MyBoryaScreen extends Screen {
         renderBackground(graphics);
         int x = width / 2, y = height / 2;
         panel(graphics, x, y);
-        graphics.blit(FACE, x - 24, y - 76, 48, 48, 0F, 0F, 16, 16, 16, 16);
+        graphics.blit(FACE, x - 20, y - 74, 40, 40, 0F, 0F, 16, 16, 16, 16);
         graphics.drawCenteredString(font, title, x, y - 24, 0xFFCF88);
         super.render(graphics, mouseX, mouseY, delta);
     }
