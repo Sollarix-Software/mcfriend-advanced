@@ -29,7 +29,8 @@ minecraft {
         client {
             workingDirectory project.file('run')
             property 'forge.logging.console.level', 'debug'
-            if (providers.gradleProperty('forgeClientAcceptance').isPresent()) {
+            if (providers.gradleProperty('forgeClientAcceptance').isPresent() ||
+                    (!neoForge && providers.gradleProperty('hubLinkAcceptance').isPresent())) {
                 args '--width', '960', '--height', '540'
             }
             mods {
@@ -101,6 +102,13 @@ sourceSets {
 
 if (providers.gradleProperty('forgeClientAcceptance').isPresent()) {
     sourceSets.main.java.srcDir '../../tools/ci/forge-client/java'
+}
+
+if (!neoForge) {
+    sourceSets.main.resources.srcDir 'src/forge/resources'
+    if (providers.gradleProperty('hubLinkAcceptance').isPresent()) {
+        sourceSets.main.java.srcDir '../../tools/ci/hub-link/java'
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {

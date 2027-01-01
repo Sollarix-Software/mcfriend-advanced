@@ -1,0 +1,179 @@
+package net.donila.friend.forge.hub;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.Proxy;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+
+/** Blocking CI transport. The game calls it on a worker thread. */
+public final class HubClient {
+    private static final String API = "http://127.0.0.1:18080/v1";
+    public static final String VERIFICATION_URI = "http://127.0.0.1:4173/link";
+    public static final List<String> SCOPES = List.of(
+            "appearance:read", "appearance:write", "presence:read", "presence:publish");
+
+    public record Link(String userCode, String deviceCode, String verificationUri, int expiresIn, int interval) {
+        @Override public String toString() { return "Link[redacted]"; }
+    }
+
+    public record Access(String accessToken, String refreshToken, int expiresIn, String installationId,
+                         List<String> scopes) {
+        @Override public String toString() { return "Access[redacted]"; }
+    }
+
+    public record Device(String deviceId, String name, List<String> scopes) {}
+
+    public static final class Failure extends IOException {
+        private final int status;
+        private final int retryAfter;
+
+        private Failure(int status, String code, int retryAfter) {
+            super(code);
+            this.status = status;
+            this.retryAfter = retryAfter;
+        }
+
+        public int status() { return status; }
+        public String code() { return getMessage(); }
+        public int retryAfter() { return retryAfter; }
+    }
+
+    public Link start(String name) throws IOException {
+        JsonObject body = new JsonObject();
+        body.addProperty("name", name);
+        JsonArray scopes = new JsonArray();
+        SCOPES.forEach(scopes::add);
+        body.add("scopes", scopes);
+        JsonObject result = request("/device-links", body, null);
+        String code = string(result, "user_code");
+        if (!code.matches("[A-Z]{8}") || !VERIFICATION_URI.equals(string(result, "verification_uri"))) {
+            throw invalid();
+        }
+        return new Link(code, string(result, "device_code"), VERIFICATION_URI,
+                seconds(result, "expires_in"), seconds(result, "interval"));
+    }
+
+    public Access poll(Link link) throws IOException {
+        JsonObject body = new JsonObject();
+        body.addProperty("device_code", link.deviceCode());
+        return access(request("/device-links/token", body, null));
+    }
+
+    /** Single-use rotation. Never retry a refresh token after an uncertain outcome. */
+    public Access refresh(Access old) throws IOException {
+        JsonObject body = new JsonObject();
+        body.addProperty("refresh_token", old.refreshToken());
+        Access next = access(request("/device-tokens/refresh", body, null));
+        if (!old.installationId().equals(next.installationId())
+                || old.refreshToken().equals(next.refreshToken()) || old.accessToken().equals(next.accessToken())) {
+            throw invalid();
+        }
+        return next;
+    }
+
+    public Device installation(Access access) throws IOException {
+        JsonObject result = request("/me/installation", null, access.accessToken());
+        if (!access.installationId().equals(string(result, "deviceId"))) throw invalid();
+        return new Device(access.installationId(), string(result, "name"), scopes(result));
+    }
+
+    private static Access access(JsonObject result) throws IOException {
+        if (!"Bearer".equals(string(result, "token_type"))) throw invalid();
+        String bearer = string(result, "access_token");
+        if (!bearer.matches("[a-zA-Z0-9._~+/-]+=*")) throw invalid();
+        return new Access(bearer, string(result, "refresh_token"), seconds(result, "expires_in"),
+                string(result, "installationId"), scopes(result));
+    }
+
+    private static List<String> scopes(JsonObject object) throws IOException {
+        JsonElement list = object.get("scopes");
+        if (list == null || !list.isJsonArray()) throw invalid();
+        List<String> scopes = new ArrayList<>();
+        for (JsonElement element : list.getAsJsonArray()) {
+            if (!element.isJsonPrimitive() || !SCOPES.contains(element.getAsString())
+                    || scopes.contains(element.getAsString())) throw invalid();
+            scopes.add(element.getAsString());
+        }
+        return List.copyOf(scopes);
+    }
+
+    private static String string(JsonObject object, String key) throws IOException {
+        JsonElement value = object.get(key);
+        if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString()
+                || value.getAsString().isBlank()) throw invalid();
+        return value.getAsString();
+    }
+
+    private static int seconds(JsonObject object, String key) throws IOException {
+        JsonElement value = object.get(key);
+        if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()
+                || !value.getAsString().matches("[1-9][0-9]{0,8}")) throw invalid();
+        return value.getAsInt();
+    }
+
+    private static IOException invalid() { return new IOException("invalid_hub_response"); }
+
+    private static JsonObject request(String path, JsonObject body, String bearer) throws IOException {
+        HttpURLConnection connection = (HttpURLConnection) new URL(API + path).openConnection(Proxy.NO_PROXY);
+        try {
+            connection.setInstanceFollowRedirects(false);
+            connection.setUseCaches(false);
+            connection.setConnectTimeout(3000);
+            connection.setReadTimeout(5000);
+            connection.setRequestProperty("Accept", "application/json");
+            if (bearer != null) connection.setRequestProperty("Authorization", "Bearer " + bearer);
+            if (body != null) {
+                byte[] bytes = body.toString().getBytes(StandardCharsets.UTF_8);
+                connection.setRequestMethod("POST");
+                connection.setDoOutput(true);
+                connection.setFixedLengthStreamingMode(bytes.length);
+                connection.setRequestProperty("Content-Type", "application/json");
+                try (var out = connection.getOutputStream()) {
+                    out.write(bytes);
+                }
+            }
+
+            int status = connection.getResponseCode();
+            try (InputStream stream = status == 200 ? connection.getInputStream() : connection.getErrorStream()) {
+                if (status != 200) {
+                    String code = "hub_error";
+                    if (stream != null) {
+                        try {
+                            String value = string(read(stream), "code");
+                            code = switch (value) {
+                                case "authorization_pending", "slow_down", "access_denied", "expired_token",
+                                     "authentication_required", "rate_limited", "temporarily_unavailable" -> value;
+                                default -> code;
+                            };
+                        } catch (IOException ignored) {
+                            // Even a bodyless 401 must invalidate the local session.
+                        }
+                    }
+                    throw new Failure(status, code, Math.max(0, connection.getHeaderFieldInt("Retry-After", 0)));
+                }
+                return read(stream);
+            }
+        } finally {
+            connection.disconnect();
+        }
+    }
+
+    private static JsonObject read(InputStream stream) throws IOException {
+        byte[] bytes = stream.readNBytes(65537);
+        if (bytes.length > 65536) throw invalid();
+        try {
+            return JsonParser.parseString(new String(bytes, StandardCharsets.UTF_8)).getAsJsonObject();
+        } catch (RuntimeException malformed) {
+            throw invalid();
+        }
+    }
+}

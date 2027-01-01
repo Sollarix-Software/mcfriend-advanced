@@ -61,9 +61,18 @@ def vanilla(mc):
         return set(archive.namelist()) | {"assets/" + key for key in json.loads(assets)["objects"]}
 
 
-def verify_backport(jar, mc):
+def verify_backport(jar, mc, loader):
     """Check all pack files, not just paths referenced by the client code."""
     expected = pack_files(mc)
+    if (loader, mc) == ("forge", "1.20.1"):
+        # This source set is not part of the shared 1.20.1 resource overlay.
+        source = ROOT / "loaders/forge-1.20.1/src/forge/resources"
+        hub = [f"assets/mcfriend_hub/lang/{lang}.json" for lang in ("en_us", "ru_ru")]
+        en, ru = (json.loads((source / path).read_bytes()) for path in hub)
+        if not en or en.keys() != ru.keys() or not all(k.startswith("mcfriend.hub.") for k in en):
+            raise ValueError(f"{mc}: inconsistent Forge Hub translations")
+        # Apply the same exact path, duplicate and byte checks as for every other asset.
+        expected.update({path: source / path for path in hub})
     actual = [name for name in jar.namelist() if name.startswith(("assets/", "data/"))
               and not name.endswith("/") and name != "assets/mcfriend/beta.txt"]
     if len(actual) != len(set(actual)):
@@ -86,9 +95,9 @@ def verify_backport(jar, mc):
             raise ValueError(f"{mc}: packaged {path} differs from {source}")
 
 
-def verify_client(jar, mc, resources):
+def verify_client(jar, mc, resources, loader):
     if mc in BINDINGS:
-        verify_backport(jar, mc)
+        verify_backport(jar, mc, loader)
     base = "assets/mcfriend/"
     names = set(jar.namelist())
     ui = json.loads(jar.read(base + "lang/ui_en.json"))
