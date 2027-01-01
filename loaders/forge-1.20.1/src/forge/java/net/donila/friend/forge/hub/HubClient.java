@@ -32,6 +32,12 @@ public final class HubClient {
 
     public record Device(String deviceId, String name, List<String> scopes) {}
 
+    /** A null active preset means the account uses the default appearance. */
+    public record Appearance(long appearanceRevision, String name, Preset active) {}
+
+    /** Optional details stay null when the service omits them. */
+    public record Preset(String id, String title, String skin, String scarf, String earShape, Boolean moving) {}
+
     public static final class Failure extends IOException {
         private final int status;
         private final int retryAfter;
@@ -59,7 +65,7 @@ public final class HubClient {
             throw invalid();
         }
         return new Link(code, string(result, "device_code"), VERIFICATION_URI,
-                seconds(result, "expires_in"), seconds(result, "interval"));
+                positiveInt(result, "expires_in"), positiveInt(result, "interval"));
     }
 
     public Access poll(Link link) throws IOException {
@@ -86,11 +92,55 @@ public final class HubClient {
         return new Device(access.installationId(), string(result, "name"), scopes(result));
     }
 
+    public Appearance appearance(Access access) throws IOException {
+        JsonObject result = request("/me/appearance", null, access.accessToken());
+        if (positiveInt(result, "schemaVersion") != 1) throw invalid();
+        JsonElement revision = result.get("appearanceRevision");
+        if (revision == null || !revision.isJsonPrimitive() || !revision.getAsJsonPrimitive().isNumber()
+                || !revision.getAsString().matches("[0-9]{1,16}") || revision.getAsLong() > 9007199254740991L) {
+            throw invalid();
+        }
+        JsonObject appearance = object(result.get("appearance"));
+        JsonElement name = appearance.get("name");
+        if (name != null && (!name.isJsonPrimitive() || !name.getAsJsonPrimitive().isString())) throw invalid();
+        String display = name == null ? "" : name.getAsString();
+        JsonElement selected = appearance.get("activePresetId");
+        JsonElement presets = appearance.get("presets");
+        if (selected == null || presets == null || !presets.isJsonArray()) throw invalid();
+        if (selected.isJsonNull()) return new Appearance(revision.getAsLong(), display, null);
+
+        String id = string(appearance, "activePresetId");
+        Preset active = null;
+        for (JsonElement entry : presets.getAsJsonArray()) {
+            JsonObject item = object(entry);
+            if (!id.equals(string(item, "id"))) continue;
+            if (active != null) throw invalid();
+            JsonObject ears = item.has("ears") ? object(item.get("ears")) : new JsonObject();
+            JsonElement moving = ears.get("moving");
+            if (moving != null && (!moving.isJsonPrimitive() || !moving.getAsJsonPrimitive().isBoolean())) {
+                throw invalid();
+            }
+            active = new Preset(id, string(item, "title"), optional(item, "skin"), optional(item, "scarf"),
+                    optional(ears, "shape"), moving == null ? null : moving.getAsBoolean());
+        }
+        if (active == null) throw invalid();
+        return new Appearance(revision.getAsLong(), display, active);
+    }
+
+    private static JsonObject object(JsonElement value) throws IOException {
+        if (value == null || !value.isJsonObject()) throw invalid();
+        return value.getAsJsonObject();
+    }
+
+    private static String optional(JsonObject object, String key) throws IOException {
+        return object.has(key) ? string(object, key) : null;
+    }
+
     private static Access access(JsonObject result) throws IOException {
         if (!"Bearer".equals(string(result, "token_type"))) throw invalid();
         String bearer = string(result, "access_token");
         if (!bearer.matches("[a-zA-Z0-9._~+/-]+=*")) throw invalid();
-        return new Access(bearer, string(result, "refresh_token"), seconds(result, "expires_in"),
+        return new Access(bearer, string(result, "refresh_token"), positiveInt(result, "expires_in"),
                 string(result, "installationId"), scopes(result));
     }
 
@@ -113,7 +163,7 @@ public final class HubClient {
         return value.getAsString();
     }
 
-    private static int seconds(JsonObject object, String key) throws IOException {
+    private static int positiveInt(JsonObject object, String key) throws IOException {
         JsonElement value = object.get(key);
         if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()
                 || !value.getAsString().matches("[1-9][0-9]{0,8}")) throw invalid();
