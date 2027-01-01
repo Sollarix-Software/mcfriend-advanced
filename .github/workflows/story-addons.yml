@@ -11,6 +11,7 @@ on:
       - 'loaders/forge-1.20.1/src/main/resources/META-INF/mods.toml'
       - 'loaders/forge-1.20.1/src/userkit/**'
       - 'loaders/forge-1.20.1/src/devkit/**'
+      - 'loaders/forge-1.20.1/src/story/**'
       - 'tools/ci/story-addons/**'
       - 'tools/ci/shared_classes.py'
       - 'tools/ci/serene_seasons.py'
@@ -108,7 +109,7 @@ jobs:
         with:
           name: forge-1.20.1-story-jars
           path: loaders/forge-1.20.1/build
-      - name: Check the base menu, then open and close Stories with each packaged add-on
+      - name: Check world selection, Workshop and project creation in the three client configurations
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
@@ -119,12 +120,19 @@ jobs:
           mkdir -p run/mods
           for variant in base userkit devkit; do
             export MCFRIEND_STORY_CASE="$variant"
-            if [[ "$variant" == base ]]; then
+            if [[ "$variant" != userkit ]]; then
               export MCFRIEND_HUB_CI=1
             else
               unset MCFRIEND_HUB_CI
-              cp build/story-addons/mcfriend-"$variant"-*.jar run/mods/
             fi
+            python3 -u "$GITHUB_WORKSPACE/tools/ci/story-addons/catalog.py" > "catalog-$variant.log" &
+            fixture=$!
+            trap 'kill "$fixture" 2>/dev/null || true' EXIT
+            for attempt in {1..50}; do
+              if grep -Fq CI_STORY_CATALOG_READY "catalog-$variant.log"; then break; fi
+              sleep 0.1
+            done
+            grep -F CI_STORY_CATALOG_READY "catalog-$variant.log"
             language=en_us
             if [[ "$variant" == devkit ]]; then language=ru_ru; fi
             printf '%s\n' 'onboardAccessibility:false' 'guiScale:2' 'maxFps:45' 'renderDistance:4' \
@@ -133,12 +141,27 @@ jobs:
               bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew runClient \
                 --console=plain -PstoryAcceptance="$variant" 2>&1 | tee "story-$variant.log"
             grep -F "CI_STORY_OK $variant" "story-$variant.log"
-            test -s "run/ci-story/$variant-menu.png"
-            if [[ "$variant" != base ]]; then
-              test -s "run/ci-story/$variant-stories.png"
-              rm run/mods/mcfriend-"$variant"-*.jar
+            grep -F "CI_STORY_WORLDS_OK $variant" "story-$variant.log"
+            kill "$fixture"
+            wait "$fixture" || true
+            trap - EXIT
+            cat "catalog-$variant.log"
+            if grep -q CI_STORY_CATALOG_REJECTED "catalog-$variant.log"; then exit 1; fi
+            test -s "run/ci-story/$variant-worlds.png"
+            if [[ "$variant" == base ]]; then
+              test -s run/ci-story/base-help.png
+              if grep -q CI_STORY_CATALOG_REQUEST "catalog-$variant.log"; then exit 1; fi
+            else
+              for frame in installed installed-details guest empty workshop workshop-details search create failed; do
+                test -s "run/ci-story/$variant-$frame.png"
+              done
+              grep -F "CI_STORY_CATALOG_REQUEST 4 ${language%_*}" "catalog-$variant.log"
+              grep -F CI_STORY_CATALOG_OUTAGE "catalog-$variant.log"
+              rm "run/mods/mcfriend-$variant-development.jar"
             fi
           done
+          for frame in account hub project play revoked; do test -s "run/ci-story/devkit-$frame.png"; done
+          grep -F CI_STORY_REVOKED catalog-devkit.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

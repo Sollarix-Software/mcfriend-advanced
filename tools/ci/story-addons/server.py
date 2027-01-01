@@ -1,6 +1,7 @@
 """Load the three release JARs on dedicated Forge servers in GitHub Actions."""
 
 from concurrent.futures import ThreadPoolExecutor
+import json
 from pathlib import Path
 import re
 import shutil
@@ -51,6 +52,11 @@ def packages():
                 if folder == "libs":
                     verify_story_boundary(jar)
                     print("CI_STORY_BOUNDARY_OK")
+                else:
+                    labels = "assets/mcfriend_kit/lang/"
+                    ru, en = (json.loads(jar.read(f"{labels}{locale}.json")) for locale in ("ru_ru", "en_us"))
+                    if not ru or ru.keys() != en.keys() or not all(ru.values()) or not all(en.values()):
+                        raise ValueError(f"{path}: missing kit translations")
             mod, = meta["mods"]
             key = mod["modId"]
             if key not in expected or key in jars or meta["modLoader"] != "javafml":
@@ -76,6 +82,9 @@ def packages():
             else:
                 prefix = ENTRYPOINT[key].rsplit("/", 1)[0] + "/"
                 foreign = {name for name in own if not name.startswith(prefix)}
+                for part in ("WorldPicker", "StoryCatalog", "KitInfo", "Creation"):
+                    if prefix + part not in own:
+                        raise ValueError(f"{path}: missing kit component {part}")
             leaked = {name for name in own if name.split("$")[0] in probes or "/ci/" in name
                       or name.split("$")[0].endswith("Acceptance")}
             unexpected = foreign | leaked | (classes & own)

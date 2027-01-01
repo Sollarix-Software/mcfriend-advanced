@@ -10,8 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def verify_story_boundary(jar):
     """Keep story delivery out of the base mod, including its packaged resources."""
-    host = ("net/donila/friend/story/", "net/donila/friend/forge/hub/MyBoryaScreen",
-            "net/donila/friend/forge/hub/StoriesScreen")
+    host = ("net/donila/friend/story/",)
     # Other systems have their own network clients. Only story registration and
     # presentation are entirely local. Never give these classes an installer.
     external = (b"java/net/", b"java/nio/file/", b"java/io/File", b"java/lang/ProcessBuilder",
@@ -19,6 +18,7 @@ def verify_story_boundary(jar):
                 b"java/util/jar/", b"java/util/zip/", b"net/minecraft/Util", b"openUri",
                 b"http://", b"https://")
     forbidden = (b"net/donila/friend/userkit/", b"net/donila/friend/devkit/", b"org/luaj/",
+                 b"net/donila/friend/storykit/", b"mcfriend_kit.", b"storycatalog",
                  b"org.luaj.", b"luajava", b"javax/script/scriptengine", b"java/net/urlclassloader",
                  b"mcfriend-userkit-", b"mcfriend-devkit-", b"mcfriend_userkit", b"mcfriend_devkit",
                  b"/workshop/", b"/stories/", b"downloadaddon", b"downloadscript", b".luac")

@@ -18,6 +18,6 @@ public final class UserKit {
     private static void register() {
         StoryHost.offer(
                 new StoryHost.Descriptor(StoryHost.Kind.USERKIT, "0.1.0", "0.1.0", 1, 0, Set.of("stories.menu")),
-                () -> new StoryHost.Menu("mcfriend_userkit.stories.description"));
+                () -> new StoryHost.Menu("mcfriend_kit.worlds"));
     }
 }

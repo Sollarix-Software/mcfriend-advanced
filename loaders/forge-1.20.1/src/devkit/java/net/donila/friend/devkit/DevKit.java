@@ -18,6 +18,6 @@ public final class DevKit {
     private static void register() {
         StoryHost.offer(
                 new StoryHost.Descriptor(StoryHost.Kind.DEVKIT, "0.1.0", "0.1.0", 1, 0, Set.of("stories.menu")),
-                () -> new StoryHost.Menu("mcfriend_devkit.stories.description"));
+                () -> new StoryHost.Menu("mcfriend_kit.worlds"));
     }
 }

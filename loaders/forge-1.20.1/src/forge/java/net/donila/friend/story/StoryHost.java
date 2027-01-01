@@ -40,9 +40,9 @@ public final class StoryHost {
     }
 
     /** The kit supplies its translation key. The platform owns screens and their lifetime. */
-    public record Menu(String descriptionKey) {
+    public record Menu(String worldsKey) {
         public Menu {
-            if (descriptionKey.isBlank()) throw new IllegalArgumentException("Missing story menu description");
+            if (worldsKey.isBlank()) throw new IllegalArgumentException("Missing world picker label");
         }
     }
 

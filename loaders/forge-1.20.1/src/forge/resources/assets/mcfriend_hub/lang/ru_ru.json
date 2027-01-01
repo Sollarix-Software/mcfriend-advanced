@@ -1,5 +1,6 @@
 {
-  "mcfriend.hub.stories": "Истории",
+  "mcfriend.hub.story_help": "Сюжетные карты",
+  "mcfriend.hub.story_steps": "Чтобы играть в сюжетные карты, закройте Minecraft и положите UserKit рядом с MCFriend Advanced в папку mods этого профиля. Если у вас уже есть DevKit, оставьте только его. Перезапустите игру и переключитесь с обычных миров на сюжетные карты в этом окне.",
   "mcfriend.hub.cloud": "Облако",
   "mcfriend.hub.behavior": "Поведение · %s",
   "mcfriend.hub.upload": "Загрузить местные",

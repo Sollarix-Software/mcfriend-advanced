@@ -127,7 +127,7 @@ if (!neoForge) {
         sourceSets.main.java.srcDir '../../tools/ci/hub-link/java'
     }
     if (storyAcceptance != null) {
-        // The workflow installs the selected release JAR in run/mods, just as a player would.
+        // The client run uses the matching development mappings, never the CI classes in a release.
         sourceSets.main.java.srcDir '../../tools/ci/story-addons/java'
     }
 }
@@ -202,8 +202,27 @@ tasks.named('compileJava') {
 if (!neoForge) {
     def addonVersion = '0.1.0'
     ['userkit', 'devkit'].each { kind ->
+        // Forge rejects split Java packages before mod setup. Keep both kits independent
+        // even in the conflict case while sharing the same UI and catalogue sources.
+        def shared = tasks.register("prepare${kind.capitalize()}Sources", Sync) {
+            from 'src/story/java'
+            into layout.buildDirectory.dir("generated/story/${kind}")
+            filteringCharset = 'UTF-8'
+            filter { String line -> line.replace('net.donila.friend.storykit', "net.donila.friend.${kind}")
+                    .replace('mcfriend_storykit', "mcfriend_${kind}") }
+        }
         def addon = sourceSets.create(kind) {
+            java.srcDir shared
+            resources.srcDir 'src/story/resources'
             compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        }
+        if (storyAcceptance == kind) {
+            tasks.register('storyClientJar', Jar) {
+                archiveFileName = "mcfriend-${kind}-development.jar"
+                destinationDirectory = layout.projectDirectory.dir('run/mods')
+                from addon.output
+            }
+            tasks.matching { it.name == 'runClient' }.configureEach { dependsOn 'storyClientJar' }
         }
         tasks.named(addon.processResourcesTaskName) {
             inputs.property 'version', addonVersion

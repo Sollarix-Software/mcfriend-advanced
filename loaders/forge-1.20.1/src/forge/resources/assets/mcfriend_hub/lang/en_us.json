@@ -1,5 +1,6 @@
 {
-  "mcfriend.hub.stories": "Stories",
+  "mcfriend.hub.story_help": "Story maps",
+  "mcfriend.hub.story_steps": "To play a story, close Minecraft and put UserKit alongside MCFriend Advanced in this profile’s mods folder. If you already use DevKit, keep only DevKit. Restart Minecraft and switch from Regular worlds to Story maps here.",
   "mcfriend.hub.cloud": "Cloud",
   "mcfriend.hub.behavior": "Behavior · %s",
   "mcfriend.hub.upload": "Upload local",
