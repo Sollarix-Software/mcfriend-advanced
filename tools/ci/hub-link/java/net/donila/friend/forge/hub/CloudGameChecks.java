@@ -30,7 +30,7 @@ final class CloudGameChecks {
             task = null;
         }
         var server = game.getSingleplayerServer();
-        var session = HubLinkScreen.session();
+        var session = HubPanel.session();
         if (!session.paired()) {
             session.tick();
             return false;

@@ -1,6 +1,9 @@
 package net.donila.friend.forge.hub;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import net.donila.friend.client.ModSettingsScreen;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.network.chat.Component;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import net.minecraft.client.Minecraft;
@@ -27,6 +30,7 @@ public final class HubLinkAcceptance {
     private static long visible;
     private static int[] summer;
     private static String previousDevice;
+    private static Screen editor;
 
     @SubscribeEvent
     public static void tick(TickEvent.ClientTickEvent event) {
@@ -40,25 +44,34 @@ public final class HubLinkAcceptance {
                 if (!(screen instanceof TitleScreen)) return;
                 if (visible == 0) visible = System.nanoTime();
                 if (System.nanoTime() - visible > 2_500_000_000L) {
-                    click(screen, "My Borya");
+                    if (screen.children().stream().anyMatch(w -> w instanceof Button b &&
+                            b.getMessage().getString().matches("My Borya|Borya Hub"))) {
+                        throw new IllegalStateException("Duplicate editor entry");
+                    }
+                    click(screen, "\uE001");
+                    editor = game.screen;
+                    if (!(editor instanceof ModSettingsScreen)) throw new IllegalStateException("Expected native editor");
+                    field().setValue("Fern");
+                    click(editor, "Borya Hub");
+                    click(editor, Component.translatable("mcfriend.menu.title").getString());
+                    if (!field().getValue().equals("Fern")) throw new IllegalStateException("Lost editor draft");
+                    click(editor, "Borya Hub");
                     next(Stage.READY);
                 }
                 return;
             }
+            if (screen != editor) throw new IllegalStateException("Hub replaced the original editor");
             if (stage == Stage.CLOUD) {
-                if (!(screen instanceof HubCloudScreen)) return;
                 if (visible == 0) visible = System.nanoTime();
                 if (System.nanoTime() - visible < 400_000_000L) return;
                 capture(game, "cloud");
                 click(screen, "Behavior · Off");
                 click(screen, "Behavior · On");
-                click(screen, "Back");
                 click(game.screen, "In game");
                 next(Stage.GAME);
                 return;
             }
             if (stage == Stage.GAME) {
-                if (!(screen instanceof HubGameScreen)) return;
                 if (visible == 0) visible = System.nanoTime();
                 if (System.nanoTime() - visible < 400_000_000L) return;
                 capture(game, "settings");
@@ -71,7 +84,6 @@ public final class HubLinkAcceptance {
                 PresenceRendering.start(game);
                 return;
             }
-            if (!(screen instanceof HubLinkScreen)) return;
             String narration = screen.getNarrationMessage().getString();
             String expected = switch (stage) {
                 case READY -> "Profile not linked";
@@ -97,7 +109,7 @@ public final class HubLinkAcceptance {
                 default -> throw new IllegalStateException();
             };
             if (!narration.contains(expected)) return;
-            var session = HubLinkScreen.session();
+            var session = HubPanel.session();
             if (stage == Stage.EXPANDED && (HubCloud.memory().relationship() == null
                     || session.status() != HubSession.Status.CONNECTED)) return;
             if (stage == Stage.REDUCED && HubCloud.memory().relationship() == null) return;
@@ -193,7 +205,7 @@ public final class HubLinkAcceptance {
                 }
                 case WINTER -> {
                     labels(narration, "Luna", "Silver tabby", "Blue", "Folded", "Ear motion off");
-                    var personal = HubPresence.personal(HubLinkScreen.session());
+                    var personal = HubPresence.personal(HubPanel.session());
                     if (personal == null || !"right".equals(personal.shoulder()) || !"blue".equals(personal.scarf())) {
                         throw new IllegalStateException("Private appearance lost preset fields");
                     }
@@ -229,13 +241,18 @@ public final class HubLinkAcceptance {
         System.out.println("CI_HUB_STAGE " + stage);
     }
 
+    private static EditBox field() {
+        return editor.children().stream().filter(EditBox.class::isInstance)
+                .map(EditBox.class::cast).findFirst().orElseThrow();
+    }
+
     private static Button button(Screen screen, String label) {
         for (var widget : screen.children()) {
             if (widget instanceof Button b && b.visible && b.active && b.getMessage().getString().equals(label)) {
                 return b;
             }
         }
-        throw new IllegalStateException("Missing action");
+        throw new IllegalStateException("Missing action " + label);
     }
 
     private static void click(Screen screen, String label) {
@@ -253,10 +270,10 @@ public final class HubLinkAcceptance {
     // Sample only the model pane, excluding all labels, buttons and the animated menu background.
     private static int[] portrait(Minecraft game, String name) throws Exception {
         double scale = game.getWindow().getGuiScale();
-        int left = (int) ((game.screen.width / 2 - 140) * scale);
-        int top = (int) ((game.screen.height / 2 - 53) * scale);
-        int width = (int) (100 * scale);
-        int height = (int) (96 * scale);
+        int left = (int) ((game.screen.width / 2 - 160) * scale);
+        int top = (int) ((game.screen.height / 2 - 50) * scale);
+        int width = (int) (56 * scale);
+        int height = (int) (102 * scale);
         int[] pixels = new int[width * height];
         try (NativeImage image = Screenshot.takeScreenshot(game.getMainRenderTarget())) {
             image.writeToFile(Path.of("ci-hub", name + ".png"));

@@ -1,4 +1,4 @@
-"""Loopback catalogue and installed story packages for the Forge client workflow."""
+"""Loopback catalogue, installation and account library for the Forge client workflow."""
 import hashlib
 import json
 import secrets
@@ -16,9 +16,13 @@ PACKAGES = Path("run/boryasystem/stories/packages")
 REVOKE = Path("run/ci-story/revoke")
 OUTAGE = Path("run/ci-story/outage")
 INSTALLATION = str(uuid4())
-DEVICE = secrets.token_hex(32)
-ACCESS = secrets.token_hex(32)
-REFRESH = secrets.token_hex(32)
+LIBRARY = "/v1/me/library"
+MEDIA = "/v1/story-media/"
+IMAGES = ("avatar.png", "lighthouse.png", "bridge.png")
+ASSETS = Path(__file__).with_name("media")
+PAGE = "next=2&before=lights"
+READ = "library:read"
+WRITE = "library:write"
 RENEWAL = Path("run/ci-story/renewal-visible")
 
 
@@ -30,7 +34,10 @@ def card(title, locale):
         "author": "Lantern Studio",
         "summary": ("По следам смотрителя маяка." if locale == "ru"
                     else "Follow the lighthouse keeper's trail."),
-        "cover": f"http://127.0.0.1:18080/covers/{key}.png",
+        "cover": "http://127.0.0.1:18080/v1/story-media/lighthouse.png",
+        "avatar": "http://127.0.0.1:18080/v1/story-media/avatar.png",
+        "screenshots": ["http://127.0.0.1:18080/v1/story-media/lighthouse.png",
+                        "http://127.0.0.1:18080/v1/story-media/bridge.png"],
         "publishedAt": "2026-12-01T10:00:00Z",
         "versionId": key + "-v1",
         "version": "1.0.0",
@@ -45,33 +52,39 @@ def card(title, locale):
     }
 
 
-def install(title, *, missing_archive=False, malformed=False):
+def install_decoy():
+    """An intact package on disk must not confer library membership."""
+    title = "Local Hall"
     data = BytesIO()
     with ZipFile(data, "w") as archive:
         archive.writestr(ZipInfo("about.txt"), title)
     release = data.getvalue()
     directory = PACKAGES / hashlib.sha256(release).hexdigest()
     directory.mkdir(parents=True, exist_ok=True)
-    if not missing_archive:
-        (directory / "release.zip").write_bytes(release)
-    text = "{" if malformed else json.dumps(card(title, "en"))
+    (directory / "release.zip").write_bytes(release)
+    text = json.dumps(card(title, "en"))
     (directory / "card.json").write_text(text, encoding="utf-8")
 
 
 class Catalog(BaseHTTPRequestHandler):
     requests = 0
-    access = ACCESS
-    refresh = REFRESH
-    requested = False
-    paired = False
+    access = None
+    refresh = None
+    pending = None
+    scopes = []
+    revision = 0
+    library = {"unlisted": {
+        "storyId": "unlisted", "addedAt": "2026-12-01T10:00:00Z", "reason": "unavailable",
+    }}
 
     def log_message(self, *args):
         pass
 
     def reply(self, status, payload, locale=None):
-        body = json.dumps(payload).encode()
+        body = b"" if status == 204 else json.dumps(payload).encode()
         self.send_response(status)
-        self.send_header("Content-Type", "application/json")
+        if status != 204:
+            self.send_header("Content-Type", "application/json")
         if locale:
             self.send_header("Content-Language", locale)
             self.send_header("Vary", "Accept-Language")
@@ -80,58 +93,142 @@ class Catalog(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def authorized(self, scope=None):
+        revoked = REVOKE.is_file() and REVOKE.read_text(encoding="utf-8") == INSTALLATION
+        if revoked:
+            print("CI_STORY_REVOKED", flush=True)
+        if revoked or not Catalog.access or self.headers.get("Authorization") != "Bearer " + Catalog.access:
+            self.reply(401, {"code": "authentication_required"})
+            return False
+        if scope and scope not in Catalog.scopes:
+            self.reply(403, {"code": "scope_required"})
+            return False
+        return True
+
+    def reject(self):
+        print("CI_STORY_CATALOG_REJECTED", flush=True)
+        self.send_error(400)
+
+    def issue_tokens(self):
+        Catalog.access = secrets.token_hex(32)
+        Catalog.refresh = secrets.token_hex(32)
+        self.reply(200, {
+            "token_type": "Bearer", "access_token": Catalog.access, "refresh_token": Catalog.refresh,
+            "expires_in": 900, "installationId": INSTALLATION, "scopes": Catalog.scopes,
+        })
+
     def do_POST(self):
         size = int(self.headers.get("Content-Length", "0"))
-        if (not 0 < size <= 4096 or "Authorization" in self.headers or "Cookie" in self.headers
+        extension = self.path == "/v1/device-links/extension"
+        if (not 0 < size <= 4096 or "Cookie" in self.headers
+                or ("Authorization" in self.headers) != extension
                 or self.headers.get("Content-Type") != "application/json"):
-            self.send_error(400)
-            return
+            return self.reject()
         data = json.loads(self.rfile.read(size))
-        if self.path == "/v1/device-links" and data.get("name") and data.get("scopes") and not Catalog.requested:
-            Catalog.requested = True
-            self.reply(200, {
-                "user_code": "ABCDEFGH", "device_code": DEVICE, "expires_in": 600, "interval": 1,
+        if self.path == "/v1/device-links" or extension:
+            if extension and not self.authorized():
+                return
+            if (not {READ, WRITE}.issubset(data.get("scopes", [])) or Catalog.pending
+                    or (extension and data.get("baseRevision") != Catalog.revision)
+                    or (not extension and (Catalog.access or not data.get("name")))):
+                return self.reject()
+            Catalog.pending = secrets.token_hex(32)
+            link = {
+                "user_code": "ABCDEFGH", "device_code": Catalog.pending, "expires_in": 600, "interval": 1,
                 "verification_uri": "http://127.0.0.1:4173/link",
-            })
-        elif (self.path == "/v1/device-links/token" and data == {"device_code": DEVICE}
-              and Catalog.requested and not Catalog.paired):
-            Catalog.paired = True
-            self.reply(200, {
-                "token_type": "Bearer", "access_token": Catalog.access, "refresh_token": Catalog.refresh,
-                "expires_in": 900, "installationId": INSTALLATION, "scopes": [],
-            })
-            print("CI_STORY_PAIRED", flush=True)
-        elif (self.path == "/v1/device-tokens/refresh" and Catalog.paired
+            }
+            if extension:
+                link["baseRevision"] = Catalog.revision
+            self.reply(200, link)
+        elif self.path == "/v1/device-links/token" and Catalog.pending and data == {"device_code": Catalog.pending}:
+            Catalog.pending = None
+            if Catalog.access:
+                Catalog.scopes = [READ, WRITE]
+                Catalog.revision += 1
+                print("CI_STORY_EXTENDED", flush=True)
+            else:
+                Catalog.scopes = [READ]
+                print("CI_STORY_PAIRED", flush=True)
+            self.issue_tokens()
+        elif (self.path == "/v1/device-tokens/refresh" and Catalog.access
               and data == {"refresh_token": Catalog.refresh}):
             # Keep renewal visible until the game has rendered the disabled submit button.
             for _ in range(150):
                 if RENEWAL.exists():
                     break
                 time.sleep(0.02)
-            Catalog.access = secrets.token_hex(32)
-            Catalog.refresh = secrets.token_hex(32)
-            self.reply(200, {
-                "token_type": "Bearer", "access_token": Catalog.access, "refresh_token": Catalog.refresh,
-                "expires_in": 900, "installationId": INSTALLATION, "scopes": [],
-            })
+            self.issue_tokens()
             print("CI_STORY_RENEWED", flush=True)
         else:
-            self.send_error(400)
+            self.reject()
+
+    def library_mutation(self, remove):
+        if not self.authorized(WRITE):
+            return
+        story = self.path.removeprefix(LIBRARY + "/")
+        if (int(self.headers.get("Content-Length", "0")) or "Cookie" in self.headers
+                or not self.path.startswith(LIBRARY + "/")):
+            return self.reject()
+        if remove and story in Catalog.library:
+            del Catalog.library[story]
+            self.reply(204, None)
+            print(f"CI_STORY_REMOVED {story}", flush=True)
+        elif not remove and story == "harbor-lights":
+            entry = Catalog.library.setdefault(story, {
+                "storyId": story, "addedAt": "2026-12-02T10:00:00Z", "card": card("Harbor Lights", "ru"),
+            })
+            self.reply(200, entry)
+            print("CI_STORY_ADDED", flush=True)
+        else:
+            self.reject()
+
+    def do_PUT(self):
+        self.library_mutation(False)
+
+    def do_DELETE(self):
+        self.library_mutation(True)
+
+    def read_library(self, params):
+        if not self.authorized(READ):
+            return
+        query = params.get("q", [""])[0].casefold()
+        cursor = params.get("cursor", [None])[0]
+        if (set(params) - {"limit", "cursor", "q", "previewLocale"} or "Cookie" in self.headers
+                or params.get("previewLocale") != ["ru"]
+                or params.get("limit", ["20"]) != ["20"]
+                or any(len(values) != 1 or not values[0] for values in params.values())
+                or cursor not in (PAGE, None)):
+            return self.reject()
+        rows = [entry for entry in reversed(Catalog.library.values())
+                if not query or query in entry.get("card", {}).get("title", "").casefold()]
+        if cursor:
+            rows = rows[1:]
+        self.reply(200, {"items": rows[:1], "nextCursor": PAGE if len(rows) > 1 else None})
+        print("CI_STORY_LIBRARY", "page" if cursor else "search" if query else "list", flush=True)
 
     def do_GET(self):
+        if self.path.startswith(MEDIA):
+            image = self.path.removeprefix(MEDIA)
+            if image not in IMAGES or "Authorization" in self.headers or "Cookie" in self.headers:
+                return self.reject()
+            body = (ASSETS / image).read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "image/png")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+            print(f"CI_STORY_IMAGE {image}", flush=True)
+            return
         if self.path == "/v1/me/installation":
-            valid = Catalog.paired and self.headers.get("Authorization") == "Bearer " + Catalog.access
-            if valid and REVOKE.is_file() and REVOKE.read_text(encoding="utf-8") == INSTALLATION:
-                print("CI_STORY_REVOKED", flush=True)
-                valid = False
-            if not valid:
-                self.reply(401, {"code": "authentication_required"})
-            else:
-                self.reply(200, {"deviceId": INSTALLATION, "name": "Forge CI", "scopes": [], "revision": 0})
+            if self.authorized():
+                self.reply(200, {"deviceId": INSTALLATION, "name": "Forge CI",
+                                 "scopes": Catalog.scopes, "revision": Catalog.revision})
                 print("CI_STORY_INSTALLATION_OK", flush=True)
             return
         url = urlsplit(self.path)
         params = parse_qs(url.query, keep_blank_values=True)
+        if url.path == LIBRARY:
+            return self.read_library(params)
         if (url.path != "/v1/stories" or self.headers.get("Accept") != "application/json"
                 or "Authorization" in self.headers or "Cookie" in self.headers
                 or set(params) - {"limit", "previewLocale", "q", "cursor"}
@@ -171,8 +268,6 @@ if __name__ == "__main__":
         OUTAGE.unlink(missing_ok=True)
         RENEWAL.unlink(missing_ok=True)
         REVOKE.unlink(missing_ok=True)
-        install("Local Hall")
-        install("Incomplete Hall", missing_archive=True)
-        install("Broken Hall", malformed=True)
+        install_decoy()
         print("CI_STORY_CATALOG_READY", flush=True)
         server.serve_forever()

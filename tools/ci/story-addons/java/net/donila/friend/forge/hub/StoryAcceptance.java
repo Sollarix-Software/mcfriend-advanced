@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import net.donila.friend.client.ModSettingsScreen;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -25,26 +26,33 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
+import org.lwjgl.glfw.GLFW;
 
 /** Included only in the three Forge 1.20.1 story menu acceptance runs. */
 @Mod.EventBusSubscriber(modid = "mcfriend", value = Dist.CLIENT)
 public final class StoryAcceptance {
     private enum Stage {
-        TITLE, WORLDS, HELP, INSTALLED, LOCAL_DETAIL, PLAY, INSTALLED_AGAIN, EMPTY,
-        WORKSHOP, ONLINE_DETAIL, ONLINE_AGAIN, REFRESHED,
-        SEARCH, MORE, CREATE, LINK, CONNECTED, LINKED_WORKSHOP, FORM, RENEW, SAVE, PROJECT,
-        CREATED, PAIRED_WORLDS, PAIRED_LOCAL, PAIRED_DETAIL, PAIRED_PLAY, PAIRED_AGAIN,
-        REOPEN, REVOKE, DENIED, WORKSHOP_AGAIN, FAILED, NO_RESULTS, WORLDS_AGAIN, DONE
+        TITLE, PERSONALIZATION, SETTINGS, HUB_TAB, GAME, CLOUD, GAME_AGAIN, TITLE_AGAIN, NEXT_IMAGE,
+        WORLDS, HELP, GUEST_LIBRARY, WORKSHOP, ONLINE_DETAIL, GUEST_ADD, ONLINE_AGAIN,
+        REFRESHED, SEARCH, MORE, CREATE, LINK, CONNECTED, LINKED_WORKSHOP, FORM, RENEW, SAVE, PROJECT,
+        CREATED, ADD_LOCKED, SCOPE_REQUIRED, EXTEND, RIGHTS, EXTENDED, ADD_READY, ADD, ADDED, RETURN_TO_WORLDS,
+        PAIRED_WORLDS, LIBRARY, NEXT_PAGE, PAIRED_DETAIL, DIRECT_PLAY, PAIRED_PLAY, FIND, FOUND, RESET_SEARCH,
+        REMOVE_DETAIL, REMOVE, UNAVAILABLE, UNAVAILABLE_DETAIL, REMOVE_UNAVAILABLE, EMPTY,
+        REOPEN, REVOKE, DENIED, WORKSHOP_AGAIN, FAILED, NO_RESULTS, REVOKED_WORLDS, SIGNED_OUT,
+        WORLDS_AGAIN, DONE
     }
 
     private static final String CASE = System.getenv("MCFRIEND_STORY_CASE");
     private static final String HELP = "mcfriend.hub.story_help";
     private static final String KIT = "mcfriend_kit.";
+    private static final String SETTINGS_ICON = "\uE001";
     private static final String WORLD = "Ordinary Meadow";
     private static final String PROJECT = "Переправа у маяка";
     private static List<Path> existingProjects;
+    private static Screen panel;
     private static Stage stage = Stage.TITLE;
     private static long entered = System.nanoTime();
+    private static boolean resized;
     private static long visible;
     private static long ready;
 
@@ -60,6 +68,11 @@ public final class StoryAcceptance {
                 return;
             }
             if (stage == Stage.TITLE && !(game.screen instanceof TitleScreen)) return;
+            if (!resized && (game.getWindow().getWidth() < 1280 || game.getWindow().getHeight() < 720)) {
+                GLFW.glfwSetWindowSize(game.getWindow().getWindow(), 1280, 720);
+                resized = true;
+                return;
+            }
             if (visible == 0) visible = now;
             // Wait out the title fade and allow each screen to draw before capturing its framebuffer.
             if (now - visible < (stage == Stage.TITLE ? 2_500_000_000L : 450_000_000L)) return;
@@ -75,15 +88,67 @@ public final class StoryAcceptance {
     private static void advance(Minecraft game, Screen screen) throws IOException {
         boolean base = "base".equals(CASE);
         switch (stage) {
-            case TITLE -> {
+            case TITLE, TITLE_AGAIN -> {
+                require(screen instanceof TitleScreen, "Settings did not return to the title screen");
                 checkAddons();
-                checkButton(screen, "mcfriend.hub.title", "1".equals(System.getenv("MCFRIEND_HUB_CI")));
+                checkButton(screen, "mcfriend.hub.title", false);
                 checkButton(screen, "mcfriend.hub.stories", false);
+                if (stage == Stage.TITLE) {
+                    capture(game, "title");
+                    if (base) {
+                        click(screen, SETTINGS_ICON);
+                        next(Stage.PERSONALIZATION);
+                        return;
+                    }
+                }
                 saveWorld();
                 click(screen, "menu.singleplayer");
                 next(Stage.WORLDS);
             }
-            case WORLDS, PAIRED_WORLDS, WORLDS_AGAIN -> {
+            case PERSONALIZATION -> {
+                require(screen instanceof ModSettingsScreen, "Expected native settings");
+                panel = screen;
+                checkButton(screen, "mcfriend.menu.title", true);
+                checkButton(screen, "mcfriend.menu.reset", true);
+                capture(game, "personalization");
+                click(screen, "mcfriend.menu.settings");
+                next(Stage.SETTINGS);
+            }
+            case SETTINGS -> {
+                require(screen == panel, "Native settings screen was replaced");
+                checkButton(screen, "mcfriend.menu.speech", true);
+                capture(game, "native-settings");
+                click(screen, "mcfriend.hub.title");
+                next(Stage.HUB_TAB);
+            }
+            case HUB_TAB -> {
+                require(screen == panel, "Hub opened outside native settings");
+                checkButton(screen, "mcfriend.hub.connect", true);
+                capture(game, "hub-tab");
+                click(screen, "mcfriend.hub.game");
+                next(Stage.GAME);
+            }
+            case GAME, GAME_AGAIN -> {
+                require(screen == panel, "Game settings opened outside native settings");
+                checkButton(screen, "mcfriend.hub.profile", true);
+                if (stage == Stage.GAME) {
+                    capture(game, "game-controls");
+                    click(screen, "mcfriend.hub.cloud");
+                    next(Stage.CLOUD);
+                } else {
+                    click(screen, "gui.back");
+                    panel = null;
+                    next(Stage.TITLE_AGAIN);
+                }
+            }
+            case CLOUD -> {
+                require(screen == panel, "Cloud controls opened outside native settings");
+                checkButton(screen, "mcfriend.hub.profile", true);
+                capture(game, "cloud");
+                click(screen, "mcfriend.hub.game");
+                next(Stage.GAME_AGAIN);
+            }
+            case WORLDS, PAIRED_WORLDS, REVOKED_WORLDS, WORLDS_AGAIN -> {
                 require(screen instanceof SelectWorldScreen, "World selection was replaced by " + screen);
                 if (!settled(worldListed(screen))) return;
                 checkMode(screen, base ? null : "worlds");
@@ -95,14 +160,14 @@ public final class StoryAcceptance {
                     game.stop();
                     return;
                 }
-                if (stage == Stage.PAIRED_WORLDS) {
+                if (stage == Stage.PAIRED_WORLDS || stage == Stage.REVOKED_WORLDS) {
                     click(screen, KIT + "worlds");
-                    next(Stage.PAIRED_LOCAL);
+                    next(stage == Stage.PAIRED_WORLDS ? Stage.LIBRARY : Stage.SIGNED_OUT);
                     return;
                 }
                 capture(game, "worlds");
                 click(screen, base ? HELP : KIT + "worlds");
-                next(base ? Stage.HELP : Stage.INSTALLED);
+                next(base ? Stage.HELP : Stage.GUEST_LIBRARY);
             }
             case HELP -> {
                 require(translated(screen.getTitle(), HELP), "Expected story map instructions");
@@ -112,42 +177,24 @@ public final class StoryAcceptance {
                 click(screen, "gui.back");
                 next(Stage.WORLDS_AGAIN);
             }
-            case INSTALLED, INSTALLED_AGAIN, PAIRED_LOCAL, PAIRED_AGAIN -> {
-                if (!card(screen, "Local Hall", "Incomplete Hall", "Broken Hall", "Workshop Island")) return;
-                require(translated(screen.getTitle(), KIT + "installed"), "Expected installed stories");
+            case GUEST_LIBRARY, SIGNED_OUT -> {
+                if (!card(screen, label("account_required"), "Local Hall", "Harbor Lights")) return;
+                require(translated(screen.getTitle(), KIT + "installed"), "Expected the profile library");
                 checkMode(screen, "installed");
-                if (stage == Stage.INSTALLED || stage == Stage.PAIRED_LOCAL) {
-                    if (stage == Stage.INSTALLED) capture(game, "installed");
-                    firstDetails(screen);
-                    next(stage == Stage.INSTALLED ? Stage.LOCAL_DETAIL : Stage.PAIRED_DETAIL);
-                } else if (stage == Stage.INSTALLED_AGAIN) {
-                    type(screen, "Lighthouse");
-                    next(Stage.EMPTY);
-                } else {
+                checkButton(screen, KIT + "link", "1".equals(System.getenv("MCFRIEND_HUB_CI")));
+                if (stage == Stage.GUEST_LIBRARY) {
+                    capture(game, "guest-library");
                     click(screen, KIT + "installed");
-                    next(Stage.REOPEN);
+                    next(Stage.WORKSHOP);
+                } else {
+                    capture(game, "signed-out");
+                    click(screen, "gui.back");
+                    next(Stage.WORLDS_AGAIN);
                 }
-            }
-            case LOCAL_DETAIL, PAIRED_DETAIL -> {
-                require(screen.getTitle().getString().equals("Local Hall"), "Wrong installed story");
-                if (stage == Stage.LOCAL_DETAIL) capture(game, "installed-details");
-                click(screen, KIT + "play");
-                next(stage == Stage.LOCAL_DETAIL ? Stage.PLAY : Stage.PAIRED_PLAY);
-            }
-            case PLAY -> {
-                require(translated(screen.getTitle(), KIT + "account_required"), "Guest play must require an account");
-                capture(game, "guest");
-                click(screen, "gui.back");
-                next(Stage.INSTALLED_AGAIN);
-            }
-            case EMPTY -> {
-                if (!card(screen, Component.translatable(KIT + "empty_local").getString(), "Local Hall")) return;
-                capture(game, "empty");
-                click(screen, KIT + "installed");
-                next(Stage.WORKSHOP);
             }
             case WORKSHOP -> {
                 if (!card(screen, "Workshop Island", "Local Hall")) return;
+                if (!card(screen, label("avatar_ready"))) return;
                 require(translated(screen.getTitle(), KIT + "workshop"), "Expected workshop");
                 checkMode(screen, "workshop");
                 capture(game, "workshop");
@@ -157,7 +204,21 @@ public final class StoryAcceptance {
             case ONLINE_DETAIL -> {
                 require(screen.getTitle().getString().equals("Workshop Island"), "Wrong online story");
                 checkButton(screen, KIT + "play", false);
+                if (!card(screen, Component.translatable(KIT + "media_ready", 1, 2).getString())) return;
                 capture(game, "workshop-details");
+                click(screen, KIT + "media_next");
+                next(Stage.NEXT_IMAGE);
+            }
+            case NEXT_IMAGE -> {
+                if (!card(screen, Component.translatable(KIT + "media_ready", 2, 2).getString())) return;
+                checkButton(screen, KIT + "media_prev", true);
+                capture(game, "workshop-gallery");
+                click(screen, KIT + "add");
+                next(Stage.GUEST_ADD);
+            }
+            case GUEST_ADD -> {
+                require(translated(screen.getTitle(), KIT + "account_required"), "Guest added a map");
+                capture(game, "guest");
                 click(screen, "gui.back");
                 next(Stage.ONLINE_AGAIN);
             }
@@ -169,7 +230,6 @@ public final class StoryAcceptance {
             case REFRESHED -> {
                 if (!card(screen, "Workshop Harbor", "Workshop Island")) return;
                 type(screen, "Harbor");
-                click(screen, KIT + "search");
                 next(Stage.SEARCH);
             }
             case SEARCH -> {
@@ -204,15 +264,18 @@ public final class StoryAcceptance {
                 }
             }
             case LINK -> {
-                require(screen instanceof HubLinkScreen && !HubLinkScreen.session().paired(), "Expected unpaired Hub");
+                require(screen instanceof ModSettingsScreen && !HubPanel.session().paired(), "Expected unpaired Hub");
                 capture(game, "hub");
-                HubLinkScreen.session().start();
+                click(screen, "mcfriend.hub.connect");
                 next(Stage.CONNECTED);
             }
             case CONNECTED -> {
-                var session = HubLinkScreen.session();
+                var session = HubPanel.session();
                 if (!settled(session.status() == HubSession.Status.CONNECTED)) return;
-                require(session.device() != null && session.device().scopes().isEmpty(), "Expected basic installation");
+                require(session.device() != null && session.device().scopes().equals(List.of("library:read")),
+                        "Expected read-only library access");
+                require(screen instanceof ModSettingsScreen, "Left the settings panel before pairing");
+                capture(game, "linked");
                 click(screen, "gui.back");
                 next(Stage.LINKED_WORKSHOP);
             }
@@ -227,19 +290,19 @@ public final class StoryAcceptance {
                 checkButton(screen, KIT + "project.language", true);
                 if (stage == Stage.REVOKE) {
                     type(screen, "Revoked Draft");
-                    Files.writeString(Path.of("ci-story", "revoke"), HubLinkScreen.session().installationId());
+                    Files.writeString(Path.of("ci-story", "revoke"), HubPanel.session().installationId());
                     click(screen, KIT + "project.save");
                     next(Stage.DENIED);
                 } else {
                     existingProjects = projects();
                     capture(game, "form");
                     type(screen, PROJECT);
-                    HubLinkScreen.session().expireAccess();
+                    HubPanel.session().expireAccess();
                     next(Stage.RENEW);
                 }
             }
             case RENEW -> {
-                require(HubLinkScreen.session().renewing(), "Expected an in-progress renewal");
+                require(HubPanel.session().renewing(), "Expected an in-progress renewal");
                 require(screen.children().stream().anyMatch(w -> w instanceof EditBox e && PROJECT.equals(e.getValue())),
                         "Draft lost while refreshing");
                 require(screen.children().stream().anyMatch(w -> w instanceof Button b
@@ -264,16 +327,137 @@ public final class StoryAcceptance {
                 click(screen, "gui.back");
                 next(Stage.CREATED);
             }
-            case CREATED -> {
+            case CREATED, ADD_READY -> {
+                if (!card(screen, "Harbor Bridge", "Workshop Island")) return;
+                firstDetails(screen);
+                next(stage == Stage.CREATED ? Stage.ADD_LOCKED : Stage.ADD);
+            }
+            case ADD_LOCKED, ADD -> {
+                require(screen.getTitle().getString().equals("Harbor Lights"), "Wrong workshop selection");
+                click(screen, KIT + "add");
+                next(stage == Stage.ADD_LOCKED ? Stage.SCOPE_REQUIRED : Stage.ADDED);
+            }
+            case SCOPE_REQUIRED -> {
+                if (!settled(translated(screen.getTitle(), KIT + "scope_required"))) return;
+                capture(game, "scope-required");
+                click(screen, KIT + "link");
+                next(Stage.EXTEND);
+            }
+            case EXTEND -> {
+                require(screen instanceof ModSettingsScreen, "Expected settings to extend library access");
+                var session = HubPanel.session();
+                if (!settled(session.canExtend())) return;
+                click(screen, "mcfriend.hub.device");
+                next(Stage.RIGHTS);
+            }
+            case RIGHTS -> {
+                capture(game, "rights");
+                click(screen, "mcfriend.hub.extend");
+                next(Stage.EXTENDED);
+            }
+            case EXTENDED -> {
+                var session = HubPanel.session();
+                if (!settled(session.status() == HubSession.Status.CONNECTED && session.device() != null
+                        && session.device().scopes().containsAll(List.of("library:read", "library:write")))) return;
+                require(session.device().revision() == 1, "Expected installation revision after extension");
+                capture(game, "extended");
+                click(screen, "gui.back");
+                next(Stage.ADD_READY);
+            }
+            case ADDED -> {
+                if (!settled(translated(screen.getTitle(), KIT + "added"))) return;
+                capture(game, "added");
+                click(screen, "gui.back");
+                next(Stage.RETURN_TO_WORLDS);
+            }
+            case RETURN_TO_WORLDS -> {
                 if (!card(screen, "Harbor Bridge", "Workshop Island")) return;
                 click(screen, KIT + "workshop");
                 next(Stage.PAIRED_WORLDS);
             }
+            case LIBRARY -> {
+                if (!card(screen, "Harbor Lights", "Local Hall", "Harbor Bridge", label("unavailable"))) return;
+                if (!card(screen, label("avatar_ready"))) return;
+                checkMode(screen, "installed");
+                capture(game, "library");
+                click(screen, KIT + "more");
+                next(Stage.NEXT_PAGE);
+            }
+            case NEXT_PAGE -> {
+                if (!card(screen, label("unavailable"), "Local Hall")) return;
+                require(screen.getNarrationMessage().getString().contains("Harbor Lights"), "Lost library first page");
+                capture(game, "library-page");
+                firstDetails(screen);
+                next(Stage.PAIRED_DETAIL);
+            }
+            case PAIRED_DETAIL, REMOVE_DETAIL -> {
+                require(screen.getTitle().getString().equals("Harbor Lights"), "Wrong library story");
+                checkButton(screen, KIT + "remove", true);
+                if (stage == Stage.PAIRED_DETAIL) {
+                    checkButton(screen, KIT + "play", true);
+                    if (!card(screen, Component.translatable(KIT + "media_ready", 1, 2).getString())) return;
+                    capture(game, "library-details");
+                    click(screen, "gui.back");
+                    next(Stage.DIRECT_PLAY);
+                } else {
+                    click(screen, KIT + "remove");
+                    next(Stage.REMOVE);
+                }
+            }
+            case DIRECT_PLAY -> {
+                if (!card(screen, "Harbor Lights", "Local Hall")) return;
+                checkButton(screen, KIT + "search", false);
+                firstRow(screen);
+                click(screen, KIT + "play");
+                next(Stage.PAIRED_PLAY);
+            }
             case PAIRED_PLAY -> {
                 if (!settled(translated(screen.getTitle(), KIT + "play"))) return;
+                require(screen.getNarrationMessage().getString().contains(label("not_playable")), "Unexpected play state");
                 capture(game, "play");
                 click(screen, "gui.back");
-                next(Stage.PAIRED_AGAIN);
+                next(Stage.FIND);
+            }
+            case FIND -> {
+                if (!card(screen, "Harbor Lights", "Local Hall")) return;
+                type(screen, "Маяк");
+                next(Stage.FOUND);
+            }
+            case FOUND -> {
+                if (!card(screen, label("empty_library"), "Harbor Lights", "Local Hall", label("unavailable"))) return;
+                capture(game, "library-search");
+                clearSearch(screen);
+                next(Stage.RESET_SEARCH);
+            }
+            case RESET_SEARCH -> {
+                if (!card(screen, "Harbor Lights", "Local Hall")) return;
+                firstDetails(screen);
+                next(Stage.REMOVE_DETAIL);
+            }
+            case REMOVE, REMOVE_UNAVAILABLE -> {
+                require(translated(screen.getTitle(), KIT + "remove"), "Expected removal confirmation");
+                capture(game, stage == Stage.REMOVE ? "remove" : "remove-unavailable");
+                click(screen, KIT + "confirm_remove");
+                next(stage == Stage.REMOVE ? Stage.UNAVAILABLE : Stage.EMPTY);
+            }
+            case UNAVAILABLE -> {
+                if (!card(screen, label("unavailable"), "Harbor Lights", "Local Hall")) return;
+                capture(game, "unavailable");
+                firstDetails(screen);
+                next(Stage.UNAVAILABLE_DETAIL);
+            }
+            case UNAVAILABLE_DETAIL -> {
+                require(translated(screen.getTitle(), KIT + "unavailable"), "Expected unavailable map");
+                checkButton(screen, KIT + "play", false);
+                capture(game, "unavailable-details");
+                click(screen, KIT + "remove");
+                next(Stage.REMOVE_UNAVAILABLE);
+            }
+            case EMPTY -> {
+                if (!card(screen, label("empty_library"), "Harbor Lights", "Local Hall", label("unavailable"))) return;
+                capture(game, "empty");
+                click(screen, KIT + "installed");
+                next(Stage.REOPEN);
             }
             case DENIED -> {
                 String denied = Component.translatable(KIT + "account_required").getString();
@@ -295,10 +479,8 @@ public final class StoryAcceptance {
             case FAILED -> {
                 if (!card(screen, Component.translatable(KIT + "failed").getString(), "Workshop Harbor", "Harbor Lights")) return;
                 capture(game, "failed");
-                screen.children().stream().filter(EditBox.class::isInstance)
-                        .map(EditBox.class::cast).findFirst().orElseThrow().setValue("");
+                clearSearch(screen);
                 type(screen, "Маяк");
-                click(screen, KIT + "search");
                 next(Stage.NO_RESULTS);
             }
             case NO_RESULTS -> {
@@ -306,7 +488,7 @@ public final class StoryAcceptance {
                         Component.translatable(KIT + "failed").getString(), "Harbor Lights")) return;
                 capture(game, "no-results");
                 click(screen, KIT + "workshop");
-                next(Stage.WORLDS_AGAIN);
+                next("devkit".equals(CASE) ? Stage.REVOKED_WORLDS : Stage.WORLDS_AGAIN);
             }
             default -> throw new IllegalStateException("Unexpected stage");
         }
@@ -402,6 +584,15 @@ public final class StoryAcceptance {
         require(Files.size(revision.resolve("scripts/main.lua")) == 0, "New script must start empty");
     }
 
+    private static String label(String key) {
+        return Component.translatable(KIT + key).getString();
+    }
+
+    private static void clearSearch(Screen screen) {
+        screen.children().stream().filter(EditBox.class::isInstance)
+                .map(EditBox.class::cast).findFirst().orElseThrow().setValue("");
+    }
+
     private static void type(Screen screen, String value) {
         for (var widget : screen.children()) {
             if (widget instanceof EditBox input && input.visible && input.active) {
@@ -433,23 +624,32 @@ public final class StoryAcceptance {
         Button found = null;
         for (var widget : screen.children()) {
             if (!(widget instanceof Button button)) continue;
-            if (!translated(button.getMessage(), key)) continue;
+            // The native settings panel builds its widgets with already translated, literal labels.
+            if (SETTINGS_ICON.equals(key)) {
+                if (!SETTINGS_ICON.equals(button.getMessage().getString())) continue;
+            } else if (screen instanceof ModSettingsScreen) {
+                if (!button.getMessage().getString().equals(Component.translatable(key).getString())) continue;
+            } else if (!translated(button.getMessage(), key)) continue;
             require(found == null, "Duplicate button: " + key);
             found = button;
             require(button.visible && button.active, "Hidden or disabled button: " + key);
             require(button.getX() >= 0 && button.getY() >= 0
                     && button.getX() + button.getWidth() <= screen.width
                     && button.getY() + button.getHeight() <= screen.height, "Offscreen button: " + key);
-            require(!key.equals(button.getMessage().getString()), "Missing button translation: " + key);
+            require(SETTINGS_ICON.equals(key) || !key.equals(button.getMessage().getString()), "Missing button translation: " + key);
         }
         require((found != null) == expected, "Unexpected availability of " + key);
         return found;
     }
 
-    private static void firstDetails(Screen screen) {
+    private static void firstRow(Screen screen) {
         int x = screen.width / 2;
         require(screen.mouseClicked(x, 57, 0), "Could not select first story");
         screen.mouseReleased(x, 57, 0);
+    }
+
+    private static void firstDetails(Screen screen) {
+        firstRow(screen);
         click(screen, KIT + "details");
     }
 
@@ -464,8 +664,9 @@ public final class StoryAcceptance {
     private static void capture(Minecraft game, String name) throws IOException {
         Path directory = Files.createDirectories(Path.of("ci-story"));
         try (NativeImage image = Screenshot.takeScreenshot(game.getMainRenderTarget())) {
+            require(image.getWidth() >= 1280 && image.getHeight() >= 720, "Expected 1280x720 or larger");
             image.writeToFile(directory.resolve(CASE + "-" + name + ".png"));
-            if (name.equals("installed") || name.equals("workshop")) {
+            if (name.equals("library") || name.equals("workshop")) {
                 // A widget can accept mouse events even if the list has painted over its frame.
                 EditBox field = game.screen.children().stream().filter(EditBox.class::isInstance)
                         .map(EditBox.class::cast).findFirst().orElseThrow();

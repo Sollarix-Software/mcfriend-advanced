@@ -150,7 +150,7 @@ public final class PresenceRendering {
                 HubPresence.disconnect();
                 require(HubPresence.tab(row) == null && HubPresence.companion(companion) == null, "stale after logout");
                 preparedFrame = -1;
-                HubLinkScreen.session().start();
+                HubPanel.session().start();
             }
         } catch (Throwable failure) {
             System.err.println("CI_HUB_PRESENCE_FAILED frame=" + frame);

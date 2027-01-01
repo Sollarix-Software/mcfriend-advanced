@@ -12,6 +12,8 @@ on:
       - 'loaders/forge-1.20.1/src/userkit/**'
       - 'loaders/forge-1.20.1/src/devkit/**'
       - 'loaders/forge-1.20.1/src/story/**'
+      - 'common/shared/src/main/java/net/donila/friend/client/ModSettingsScreen.java'
+      - 'common/gameplay/src/main/java/net/donila/friend/client/SettingsPanel.java'
       - 'tools/ci/story-addons/**'
       - 'tools/ci/shared_classes.py'
       - 'tools/ci/serene_seasons.py'
@@ -109,7 +111,7 @@ jobs:
         with:
           name: forge-1.20.1-story-jars
           path: loaders/forge-1.20.1/build
-      - name: Check world selection, Workshop and project creation in the three client configurations
+      - name: Check world selection, profile library, Workshop and project creation on the real clients
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
@@ -118,6 +120,12 @@ jobs:
           sudo apt-get install -y xvfb xauth libgl1-mesa-dri
           chmod +x gradlew
           mkdir -p run/mods
+          require_frames() {
+            local frame
+            for frame in "$@"; do
+              test -s "run/ci-story/$variant-$frame.png" || { echo "Missing $variant-$frame.png"; exit 1; }
+            done
+          }
           for variant in base userkit devkit; do
             export MCFRIEND_STORY_CASE="$variant"
             if [[ "$variant" != userkit ]]; then
@@ -135,7 +143,7 @@ jobs:
             grep -F CI_STORY_CATALOG_READY "catalog-$variant.log"
             language=ru_ru
             printf '%s\n' 'onboardAccessibility:false' 'guiScale:2' 'maxFps:45' 'renderDistance:4' \
-              'pauseOnLostFocus:false' 'tutorialStep:none' "lang:$language" > run/options.txt
+              'overrideWidth:1280' 'overrideHeight:720' 'pauseOnLostFocus:false' 'tutorialStep:none' "lang:$language" > run/options.txt
             timeout 8m xvfb-run -a -s '-screen 0 1280x720x24' \
               bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew runClient \
                 --console=plain -PstoryAcceptance="$variant" 2>&1 | tee "story-$variant.log"
@@ -146,25 +154,33 @@ jobs:
             trap - EXIT
             cat "catalog-$variant.log"
             if grep -q CI_STORY_CATALOG_REJECTED "catalog-$variant.log"; then exit 1; fi
-            test -s "run/ci-story/$variant-worlds.png"
+            require_frames title worlds
             if [[ "$variant" == base ]]; then
-              test -s run/ci-story/base-help.png
+              require_frames help personalization native-settings hub-tab game-controls cloud
               if grep -q CI_STORY_CATALOG_REQUEST "catalog-$variant.log"; then exit 1; fi
             else
-              for frame in installed installed-details guest empty workshop workshop-details search more no-results create failed; do
-                test -s "run/ci-story/$variant-$frame.png"
-              done
+              require_frames guest-library workshop workshop-details workshop-gallery guest more search create failed no-results
+              if [[ "$variant" == devkit ]]; then
+                require_frames account hub linked form renewal project scope-required rights extended added library library-page \
+                  library-details play library-search remove unavailable unavailable-details remove-unavailable \
+                  empty revoked signed-out
+              fi
               grep -F "CI_STORY_CATALOG_REQUEST 4 ${language%_*}" "catalog-$variant.log"
               grep -F CI_STORY_CATALOG_OUTAGE "catalog-$variant.log"
+              for image in avatar lighthouse bridge; do
+                grep -Fx "CI_STORY_IMAGE $image.png" "catalog-$variant.log"
+              done
               rm "run/mods/mcfriend-$variant-development.jar"
             fi
           done
-          for frame in account hub form renewal project play revoked; do test -s "run/ci-story/devkit-$frame.png"; done
-          grep -F CI_STORY_RENEWED catalog-devkit.log
-          grep -F CI_STORY_REVOKED catalog-devkit.log
+          for event in PAIRED RENEWED EXTENDED ADDED 'LIBRARY list' 'LIBRARY page' 'LIBRARY search' \
+              'REMOVED harbor-lights' 'REMOVED unlisted' REVOKED; do
+            grep -Fx "CI_STORY_$event" catalog-devkit.log
+          done
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: forge-1.20.1-story-screenshots
           path: loaders/forge-1.20.1/run/ci-story/*.png
+          if-no-files-found: error
           retention-days: 7

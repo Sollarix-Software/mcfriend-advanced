@@ -72,7 +72,7 @@ public final class HubCloud {
     }
 
     static boolean canRecord() {
-        var access = HubLinkScreen.session().access();
+        var access = HubPanel.session().access();
         return access != null && installation.equals(access.installationId())
                 && access.scopes().contains("relationship:read") && access.scopes().contains("relationship:write")
                 && memory != null && memory.canRecord() && memory.relationship() != null;
@@ -108,7 +108,7 @@ public final class HubCloud {
     @SubscribeEvent(priority = EventPriority.LOW)
     public static void tick(TickEvent.ClientTickEvent event) {
         if (!HubBinding.ENABLED || event.phase != TickEvent.Phase.END) return;
-        var session = HubLinkScreen.session();
+        var session = HubPanel.session();
         if (session.paired()) session.tick();
         var access = session.access();
         List<String> scopes = access == null ? List.of() : access.scopes();

@@ -32,6 +32,26 @@ public final class ModSettingsScreen extends SettingsBase {
     }
 
     @Override protected void init() { panel.init(width, height); }
+    public void installPage(SettingsPanel.Page page, boolean selected) {
+        if (panel.page != null) return;
+        panel.page = page;
+        panel.showingPage = selected;
+        if (selected) page.enter();
+    }
+
+    @Override public void tick() {
+        super.tick();
+        if (panel.showingPage && panel.page.tick()) rebuildPanel();
+    }
+
+    @Override public void removed() {
+        panel.leavePage();
+        super.removed();
+    }
+
+    @Override public Component getNarrationMessage() {
+        return panel.showingPage ? Component.literal(panel.page.narration()) : super.getNarrationMessage();
+    }
     @Override public void onClose() { minecraft.setScreen(parent); }
     void rebuildPanel() { rebuildWidgets(); }
 

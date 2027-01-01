@@ -50,7 +50,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p run
-          printf '%s\n' 'onboardAccessibility:false' 'guiScale:2' 'maxFps:45' 'renderDistance:4' 'simulationDistance:5' \
+          printf '%s\n' 'onboardAccessibility:false' 'guiScale:2' 'overrideWidth:1280' 'overrideHeight:720' 'maxFps:45' 'renderDistance:4' 'simulationDistance:5' \
             'pauseOnLostFocus:false' 'tutorialStep:none' 'lang:en_us' > run/options.txt
           python3 -u "$GITHUB_WORKSPACE/tools/ci/hub-link/fixture.py" > hub-fixture.log &
           fixture=$!

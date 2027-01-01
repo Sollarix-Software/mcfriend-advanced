@@ -10,6 +10,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.Proxy;
 import java.net.URL;
+import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -20,7 +21,8 @@ public final class HubClient {
     public static final String VERIFICATION_URI = "http://127.0.0.1:4173/link";
     public static final List<String> SCOPES = List.of(
             "appearance:read", "appearance:write", "presence:read", "presence:publish",
-            "settings:read", "settings:write", "relationship:read", "relationship:write");
+            "settings:read", "settings:write", "relationship:read", "relationship:write",
+            "library:read", "library:write");
 
     public record Link(String userCode, String deviceCode, String verificationUri, int expiresIn, int interval) {
         @Override public String toString() { return "Link[redacted]"; }
@@ -195,8 +197,43 @@ public final class HubClient {
     private static IOException invalid() { return new IOException("invalid_hub_response"); }
 
     private static JsonObject request(String path, JsonObject body, String bearer) throws IOException {
+        return request(path, body, bearer, body == null ? "GET" : "POST", 65536);
+    }
+
+    /** Only metadata from the account library can be requested by the story menu. */
+    public String library(Access access, String method, String storyId, String query, String cursor,
+                          String language) throws IOException {
+        boolean listing = "GET".equals(method);
+        if (!access.scopes().contains(listing ? "library:read" : "library:write")) {
+            throw new Failure(403, "scope_required", 0);
+        }
+        String path = "/me/library";
+        if (listing) {
+            if (storyId != null) throw invalid();
+            path += "?limit=20";
+            if (language != null) {
+                if (!language.matches("[A-Za-z]{2,8}([-_][A-Za-z0-9]{1,8})*")) throw invalid();
+                path += "&previewLocale=" + language.split("[-_]", 2)[0].toLowerCase(java.util.Locale.ROOT);
+            }
+            if (query != null && !query.isBlank()) path += "&q=" + encode(query.strip());
+            if (cursor != null && !cursor.isEmpty()) path += "&cursor=" + encode(cursor);
+        } else {
+            if (!("PUT".equals(method) || "DELETE".equals(method)) || storyId == null ||
+                    !storyId.matches("[A-Za-z0-9][A-Za-z0-9._-]{0,127}") || query != null || cursor != null) throw invalid();
+            path += "/" + storyId;
+        }
+        return request(path, null, access.accessToken(), method, 256 * 1024).toString();
+    }
+
+    private static String encode(String value) throws IOException {
+        if (value.codePointCount(0, value.length()) > 128 || value.codePoints().anyMatch(Character::isISOControl)) throw invalid();
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    }
+
+    private static JsonObject request(String path, JsonObject body, String bearer, String method, int limit) throws IOException {
         HttpURLConnection connection = (HttpURLConnection) new URL(API + path).openConnection(Proxy.NO_PROXY);
         try {
+            connection.setRequestMethod(method);
             connection.setInstanceFollowRedirects(false);
             connection.setUseCaches(false);
             connection.setConnectTimeout(3000);
@@ -205,7 +242,6 @@ public final class HubClient {
             if (bearer != null) connection.setRequestProperty("Authorization", "Bearer " + bearer);
             if (body != null) {
                 byte[] bytes = body.toString().getBytes(StandardCharsets.UTF_8);
-                connection.setRequestMethod("POST");
                 connection.setDoOutput(true);
                 connection.setFixedLengthStreamingMode(bytes.length);
                 connection.setRequestProperty("Content-Type", "application/json");
@@ -215,6 +251,10 @@ public final class HubClient {
             }
 
             int status = connection.getResponseCode();
+            if (method.equals("DELETE")) {
+                if (status == 204) return new JsonObject();
+                if (status == 200) throw invalid();
+            }
             try (InputStream stream = status == 200 ? connection.getInputStream() : connection.getErrorStream()) {
                 if (status != 200) {
                     String code = "hub_error";
@@ -233,7 +273,7 @@ public final class HubClient {
                     }
                     throw new Failure(status, code, Math.max(0, connection.getHeaderFieldInt("Retry-After", 0)));
                 }
-                return read(stream);
+                return read(stream, limit);
             }
         } finally {
             connection.disconnect();
@@ -241,8 +281,12 @@ public final class HubClient {
     }
 
     private static JsonObject read(InputStream stream) throws IOException {
-        byte[] bytes = stream.readNBytes(65537);
-        if (bytes.length > 65536) throw invalid();
+        return read(stream, 65536);
+    }
+
+    private static JsonObject read(InputStream stream, int limit) throws IOException {
+        byte[] bytes = stream.readNBytes(limit + 1);
+        if (bytes.length > limit) throw invalid();
         try {
             return JsonParser.parseString(new String(bytes, StandardCharsets.UTF_8)).getAsJsonObject();
         } catch (RuntimeException malformed) {

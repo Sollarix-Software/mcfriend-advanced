@@ -1,6 +1,7 @@
 package net.donila.friend.story;
 
 import net.minecraft.client.Minecraft;
+import net.donila.friend.client.StoryArt;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -42,8 +43,13 @@ public final class StoryGuide extends Screen {
     @Override public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         renderBackground(graphics);
         graphics.drawCenteredString(font, title, width / 2, 20, 0xFFFFFF);
-        int y = Math.max(45, height / 2 - 42);
-        for (var line : font.split(STEPS, Math.min(300, width - 32))) {
+        var lines = font.split(STEPS, Math.min(330, width - 32));
+        int h = Math.min(130, Math.max(48, height - 90 - lines.size() * 12));
+        int w = Math.min(width - 36, h * 2);
+        int y = 38 + Math.max(0, (height - 90 - lines.size() * 12 - h) / 2);
+        StoryArt.draw(graphics, "story_help", (width - w) / 2, y, w, h);
+        y += h + 11;
+        for (var line : lines) {
             graphics.drawCenteredString(font, line, width / 2, y, 0xDDDDDD);
             y += 12;
         }
