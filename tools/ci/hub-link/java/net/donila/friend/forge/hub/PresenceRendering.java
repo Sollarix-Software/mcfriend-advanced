@@ -1,6 +1,7 @@
 package net.donila.friend.forge.hub;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.platform.NativeImage;
 import io.netty.buffer.Unpooled;
 import java.nio.file.Path;
@@ -26,8 +27,10 @@ import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGuiEvent;
+import net.minecraftforge.client.event.RenderNameTagEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.Event;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -119,12 +122,17 @@ public final class PresenceRendering {
             int[] current = capture(game);
             if (frame == 1 || frame == 2 || frame == 3 || frame == 6) {
                 int changed = 0;
+                int scarf = 0;
                 for (int i = 0; i < current.length; i++) {
+                    // NativeImage pixels are ABGR. Check the scarf itself, independent of idle animation.
+                    if ((previous[i] >> 16 & 255) > (previous[i] & 255) + 35
+                            && (current[i] & 255) > (current[i] >> 16 & 255) + 35) scarf++;
                     if (Math.abs((previous[i] & 255) - (current[i] & 255)) > 35
                             || Math.abs((previous[i] >> 16 & 255) - (current[i] >> 16 & 255)) > 35) changed++;
                 }
                 System.out.println("CI_HUB_FRAME " + FRAMES[frame] + " changed=" + changed);
                 require(changed > 12, "unchanged model");
+                if (frame == 1 || frame == 6) require(scarf > 12, "scarf did not change from blue to red");
             }
             previous = current;
             rendered = 0;
@@ -143,16 +151,25 @@ public final class PresenceRendering {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void name(RenderNameTagEvent event) {
+        if (started != 0 && (event.getEntity() == remote || event.getEntity() == companion)) {
+            event.setResult(Event.Result.DENY);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void display(RenderGuiEvent.Post event) {
         if (started == 0 || remote == null || preparedFrame != frame) return;
         var game = Minecraft.getInstance();
         if (game.screen != null || game.level == null) return;
         var g = event.getGuiGraphics();
         int width = g.guiWidth(), height = g.guiHeight();
+        g.flush();
+        RenderSystem.clear(256, Minecraft.ON_OSX);
         g.fill(0, 0, width, height, 0xff1d262c);
         game.gui.getTabList().render(g, width, game.level.getScoreboard(), null);
-        InventoryScreen.renderEntityInInventoryFollowsMouse(g, width / 2, height - 19, 100, 0, 0,
+        InventoryScreen.renderEntityInInventoryFollowsMouse(g, width / 2, height - 15, frame >= 4 ? 88 : 100, 0, 0,
                 frame >= 4 ? companion : remote);
         rendered++;
     }

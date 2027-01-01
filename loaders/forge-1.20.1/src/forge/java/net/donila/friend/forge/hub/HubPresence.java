@@ -103,7 +103,11 @@ public final class HubPresence {
 
         boolean installed = WorldLoaded.KIND.canSendToServer();
         if (client == null) client = new PresenceClient();
-        update(game.level, installed, installed && HubBinding.supported(connection.getConnection()), rows, client::look);
+        var scopes = session.device() == null ? access.scopes() : session.device().scopes();
+        boolean sharing = publish && scopes.contains("presence:publish");
+        // A private wardrobe is still visible to its owner after offer.clear. Never reuse it for another row.
+        update(game.level, installed, installed && HubBinding.supported(connection.getConnection()), rows,
+                id -> !sharing && self.equals(id) ? personal(session) : client.look(id));
         if (!listed.containsKey(self)) {
             disconnect();
             return;
@@ -118,7 +122,6 @@ public final class HubPresence {
             session.open();
         }
         var target = ServerAddress.parseString(server.ip);
-        var scopes = session.device() == null ? access.scopes() : session.device().scopes();
         // Prioritize loaded characters before distant TAB entries when the subscription budget is full.
         Set<UUID> priority = new java.util.LinkedHashSet<>();
         for (Player player : game.level.players()) {
@@ -126,11 +129,11 @@ public final class HubPresence {
         }
         priority.addAll(listed.keySet());
         client.update(access, target.getHost(), target.getPort(), self, priority,
-                publish && scopes.contains("presence:publish"), watch && scopes.contains("presence:read"),
+                sharing, watch && scopes.contains("presence:read"),
                 showName, false);
     }
 
-    private static PresenceClient.Look personal(HubSession session) {
+    static PresenceClient.Look personal(HubSession session) {
         var appearance = session.appearance();
         if (appearance == null) return null;
         var preset = appearance.active();
@@ -138,7 +141,7 @@ public final class HubPresence {
         if (preset.skin() == null || preset.scarf() == null || preset.earShape() == null || preset.moving() == null) {
             return null;
         }
-        return new PresenceClient.Look(appearance.name(), preset.skin(), preset.scarf(), "left",
+        return new PresenceClient.Look(appearance.name(), preset.skin(), preset.scarf(), preset.shoulder(),
                 preset.earShape(), preset.moving());
     }
 

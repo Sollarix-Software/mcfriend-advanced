@@ -7,9 +7,9 @@ SCOPES = ["appearance:read", "appearance:write", "presence:read", "presence:publ
 DEVICE = "f629a466-ab0e-404d-8807-261c4bf43575"
 RETRY_AFTER = 6
 PRESETS = [
-    {"id": "p_winter", "title": "Snow", "skin": "silver", "scarf": "blue",
+    {"id": "p_winter", "title": "Snow", "skin": "silver", "scarf": "blue", "shoulder": "right",
      "ears": {"shape": "folded", "moving": False}},
-    {"id": "p_summer", "title": "Sunset", "skin": "ginger", "scarf": "red",
+    {"id": "p_summer", "title": "Sunset", "skin": "ginger", "scarf": "red", "shoulder": "left",
      "ears": {"shape": "tufted", "moving": True}},
 ]
 

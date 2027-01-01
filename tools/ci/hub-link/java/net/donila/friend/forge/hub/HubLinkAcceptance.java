@@ -116,6 +116,10 @@ public final class HubLinkAcceptance {
                 }
                 case WINTER -> {
                     labels(narration, "Luna", "Silver tabby", "Blue", "Folded", "Ear motion off");
+                    var personal = HubPresence.personal(HubLinkScreen.session());
+                    if (personal == null || !"right".equals(personal.shoulder()) || !"blue".equals(personal.scarf())) {
+                        throw new IllegalStateException("Private appearance lost preset fields");
+                    }
                     int[] winter = portrait(game, "winter");
                     int changed = 0;
                     for (int i = 0; i < summer.length; i++) {
