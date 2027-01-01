@@ -332,7 +332,7 @@ public final class WorldPicker extends Screen {
 
     private void play(KitInfo view, HubAccount account) {
         view.waitFor(account.verifyLibrary(), (valid, error) -> {
-            if (error != null) libraryError(error);
+            if (error != null) accessFailed();
             else if (!Boolean.TRUE.equals(valid)) requireAccount();
             else showPlay(account);
         });
@@ -375,10 +375,14 @@ public final class WorldPicker extends Screen {
             if (generation != request || minecraft.screen != this) return;
             busy = false;
             buttons();
-            if (error != null) libraryError(error);
+            if (error != null) accessFailed();
             else if (Boolean.TRUE.equals(valid) && account.active()) action.accept(account);
             else requireAccount();
         }, minecraft);
+    }
+
+    private void accessFailed() {
+        minecraft.setScreen(new KitInfo(this, text("access_failed"), text("project.retry_access"), null, null));
     }
 
     private void requireAccount() {

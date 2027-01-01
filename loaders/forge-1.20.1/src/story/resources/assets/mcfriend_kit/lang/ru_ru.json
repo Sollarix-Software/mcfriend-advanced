@@ -44,7 +44,7 @@
   "mcfriend_kit.project.saved": "Проект создан",
   "mcfriend_kit.project.failed": "Не удалось создать проект. Проверьте доступ к папке игры.",
   "mcfriend_kit.media_ready": "Иллюстрация %s из %s",
-  "mcfriend_kit.avatar_ready": "Аватар автора",
+  "mcfriend_kit.avatar_ready": "Аватар карты",
   "mcfriend_kit.previous_page": "Назад",
   "mcfriend_kit.next_page": "Вперёд",
   "mcfriend_kit.no_preview": "Нет изображения",
@@ -53,5 +53,6 @@
   "mcfriend_kit.text_prev": "‹",
   "mcfriend_kit.text_next": "›",
   "mcfriend_kit.empty_hint": "Откройте Мастерскую кнопкой «Сюжетные карты» вверху слева. Выберите карту и нажмите «В библиотеку».",
-  "mcfriend_kit.filter_hint": "Измените запрос или очистите строку поиска, чтобы увидеть всю библиотеку."
+  "mcfriend_kit.filter_hint": "Измените запрос или очистите строку поиска, чтобы увидеть всю библиотеку.",
+  "mcfriend_kit.access_failed": "Нет связи с Borya Hub"
 }
