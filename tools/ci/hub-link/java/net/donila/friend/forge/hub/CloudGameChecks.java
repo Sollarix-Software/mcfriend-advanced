@@ -129,7 +129,15 @@ final class CloudGameChecks {
             var edited = local.edits();
             require(local.conflicts(cloud) && "chat".equals(edited.speech()) && edited.glowColor() == null
                     && "#FFFFFF".equals(edited.markerColor()), "local edits after sync");
+            require(HubLocalSettings.release(), "failed to release account settings");
+            require(SpeechDisplay.where() == SpeechDisplay.Where.CHAT && GlowSettings.glow() == glow
+                    && GlowSettings.marker() == 0xFFFFFF, "account colors leaked or local changes lost");
+            require(HubCloud.apply(new HubMemory.Settings("both", "#A23C41", "#8421CD", null,
+                    null, null, null, null)) && HubLocalSettings.release(), "second account release");
+            require(SpeechDisplay.where() == SpeechDisplay.Where.CHAT && GlowSettings.glow() == glow
+                    && GlowSettings.marker() == 0xFFFFFF, "second account settings leaked");
         } finally {
+            HubLocalSettings.release();
             SpeechDisplay.where(previous);
             GlowSettings.set(glow, marker);
         }

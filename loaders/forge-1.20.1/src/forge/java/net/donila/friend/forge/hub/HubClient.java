@@ -31,7 +31,7 @@ public final class HubClient {
         @Override public String toString() { return "Access[redacted]"; }
     }
 
-    public record Device(String deviceId, String name, List<String> scopes) {}
+    public record Device(String deviceId, String name, List<String> scopes, long revision) {}
 
     /** A null active preset means the account uses the default appearance. */
     public record Appearance(long appearanceRevision, String name, Preset active) {}
@@ -61,7 +61,22 @@ public final class HubClient {
         JsonArray scopes = new JsonArray();
         SCOPES.forEach(scopes::add);
         body.add("scopes", scopes);
-        JsonObject result = request("/device-links", body, null);
+        return link(request("/device-links", body, null));
+    }
+
+    /** Request the complete desired set. The current credential remains usable until exchange. */
+    public Link extension(Access access, long baseRevision, List<String> scopes) throws IOException {
+        JsonObject body = new JsonObject();
+        body.addProperty("baseRevision", baseRevision);
+        JsonArray desired = new JsonArray();
+        scopes.forEach(desired::add);
+        body.add("scopes", desired);
+        JsonObject result = request("/device-links/extension", body, access.accessToken());
+        if (revision(result, "baseRevision") != baseRevision) throw invalid();
+        return link(result);
+    }
+
+    private static Link link(JsonObject result) throws IOException {
         String code = string(result, "user_code");
         if (!code.matches("[A-Z]{8}") || !VERIFICATION_URI.equals(string(result, "verification_uri"))) {
             throw invalid();
@@ -91,17 +106,13 @@ public final class HubClient {
     public Device installation(Access access) throws IOException {
         JsonObject result = request("/me/installation", null, access.accessToken());
         if (!access.installationId().equals(string(result, "deviceId"))) throw invalid();
-        return new Device(access.installationId(), string(result, "name"), scopes(result));
+        return new Device(access.installationId(), string(result, "name"), scopes(result), revision(result, "revision"));
     }
 
     public Appearance appearance(Access access) throws IOException {
         JsonObject result = request("/me/appearance", null, access.accessToken());
         if (positiveInt(result, "schemaVersion") != 1) throw invalid();
-        JsonElement revision = result.get("appearanceRevision");
-        if (revision == null || !revision.isJsonPrimitive() || !revision.getAsJsonPrimitive().isNumber()
-                || !revision.getAsString().matches("[0-9]{1,16}") || revision.getAsLong() > 9007199254740991L) {
-            throw invalid();
-        }
+        long revision = revision(result, "appearanceRevision");
         JsonObject appearance = object(result.get("appearance"));
         JsonElement name = appearance.get("name");
         if (name != null && (!name.isJsonPrimitive() || !name.getAsJsonPrimitive().isString())) throw invalid();
@@ -109,7 +120,7 @@ public final class HubClient {
         JsonElement selected = appearance.get("activePresetId");
         JsonElement presets = appearance.get("presets");
         if (selected == null || presets == null || !presets.isJsonArray()) throw invalid();
-        if (selected.isJsonNull()) return new Appearance(revision.getAsLong(), display, null);
+        if (selected.isJsonNull()) return new Appearance(revision, display, null);
 
         String id = string(appearance, "activePresetId");
         Preset active = null;
@@ -126,7 +137,7 @@ public final class HubClient {
                     optional(ears, "shape"), moving == null ? null : moving.getAsBoolean(), optional(item, "shoulder"));
         }
         if (active == null) throw invalid();
-        return new Appearance(revision.getAsLong(), display, active);
+        return new Appearance(revision, display, active);
     }
 
     private static JsonObject object(JsonElement value) throws IOException {
@@ -172,6 +183,15 @@ public final class HubClient {
         return value.getAsInt();
     }
 
+    private static long revision(JsonObject object, String key) throws IOException {
+        JsonElement value = object.get(key);
+        if (value == null || !value.isJsonPrimitive() || !value.getAsJsonPrimitive().isNumber()
+                || !value.getAsString().matches("[0-9]{1,16}") || value.getAsLong() > 9007199254740991L) {
+            throw invalid();
+        }
+        return value.getAsLong();
+    }
+
     private static IOException invalid() { return new IOException("invalid_hub_response"); }
 
     private static JsonObject request(String path, JsonObject body, String bearer) throws IOException {
@@ -203,7 +223,8 @@ public final class HubClient {
                             String value = string(read(stream), "code");
                             code = switch (value) {
                                 case "authorization_pending", "slow_down", "access_denied", "expired_token",
-                                     "authentication_required", "rate_limited", "temporarily_unavailable" -> value;
+                                     "authentication_required", "rate_limited", "temporarily_unavailable",
+                                     "revision_conflict", "validation_failed", "scope_required" -> value;
                                 default -> code;
                             };
                         } catch (IOException ignored) {

@@ -73,7 +73,6 @@ final class HubCloudScreen extends Screen {
 
     @Override public void tick() {
         var session = HubLinkScreen.session();
-        if (session.paired() && minecraft.level == null) session.tick();
         if (!session.installationId().equals(installation)) {
             installation = session.installationId();
             selected = feedback = "";

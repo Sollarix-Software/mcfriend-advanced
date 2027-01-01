@@ -42,7 +42,7 @@ jobs:
           chmod +x gradlew
           bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew build --console=plain
 
-      - name: Link a test profile, switch outfits and revoke access in Minecraft
+      - name: Link a profile, extend and remove access, then switch accounts in Minecraft
         working-directory: loaders/forge-1.20.1
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
@@ -59,6 +59,8 @@ jobs:
             bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew runClient \
             --console=plain -PhubLinkAcceptance 2>&1 | tee hub-client.log
           grep -F 'CI_HUB_LINK_OK' hub-client.log
+          grep -F 'CI_HUB_ACCESS_OK' hub-client.log
+          grep -F 'CI_HUB_EXTENSION_RECHECKED' hub-fixture.log
           grep -F 'CI_HUB_ROTATION_OK' hub-fixture.log
           grep -F 'CI_HUB_ROTATED_ACCESS_REVOKED' hub-fixture.log
           grep -F 'CI_HUB_WARDROBE_OK' hub-fixture.log
@@ -66,7 +68,8 @@ jobs:
           grep -F 'CI_HUB_CLOUD_GAME_OK' hub-client.log
           grep -F 'CI_HUB_CLOUD_WORLD_OK' hub-client.log
           test -s run/ci-hub/cloud.png
-          for frame in settings left-blue left-red right-red hidden companion-blue companion-red; do
+          for frame in settings access-review access-code access-expanded access-conflict \
+            left-blue left-red right-red hidden companion-blue companion-red; do
             test -s "run/ci-hub/$frame.png"
           done
           test -s run/ci-hub/code.png

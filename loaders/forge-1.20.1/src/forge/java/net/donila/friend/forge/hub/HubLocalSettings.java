@@ -7,8 +7,12 @@ import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.util.Locale;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import net.donila.friend.client.SpeechDisplay;
+import net.donila.friend.glow.GlowSettings;
 import net.donila.friend.settings.SettingsFile;
 
 /** Track local edits independently of the values last applied from this account. */
@@ -43,7 +47,53 @@ final class HubLocalSettings {
 
     private String pair() {
         String colors = file.get("glow.colors", "");
+        if (file.get("hub.active.glow.colors", "").isEmpty()
+                && colors.equals(file.get("hub.implicit.colors", ""))) return null;
         return colors.matches("[0-9A-Fa-f]{6},[0-9A-Fa-f]{6}") ? colors.toUpperCase(Locale.ROOT) : null;
+    }
+
+    private static final List<String> VISUAL = List.of("speech.position", "glow.colors");
+
+    /** Save pre-link values in the same atomic write as the cloud update. */
+    static void preserve(Map<String, String> changes) {
+        var file = SettingsFile.client();
+        for (String key : VISUAL) {
+            if (!changes.containsKey(key)) continue;
+            if (file.get("hub.active." + key, "").isEmpty()) {
+                String original = file.get(key, "");
+                if (key.equals("glow.colors") && !original.matches("[0-9A-Fa-f]{6},[0-9A-Fa-f]{6}")) {
+                    original = GlowSettings.hex(GlowSettings.glow()) + "," + GlowSettings.hex(GlowSettings.marker());
+                    changes.put("hub.implicit.colors", original);
+                }
+                changes.put("hub.previous." + key, original);
+            }
+            changes.put("hub.active." + key, changes.get(key));
+        }
+    }
+
+    /** Remove account values on unlink or loss of settings access. Preserve later local edits. */
+    static boolean release() {
+        var file = SettingsFile.client();
+        Map<String, String> changes = new LinkedHashMap<>();
+        for (String key : VISUAL) {
+            String active = file.get("hub.active." + key, "");
+            if (active.isEmpty()) continue;
+            String current = file.get(key, "");
+            String previous = file.get("hub.previous." + key, "");
+            if (active.equalsIgnoreCase(current)) changes.put(key, previous);
+            else if (key.equals("glow.colors") && current.length() == 13 && previous.length() == 13 && active.length() == 13) {
+                String glow = current.regionMatches(true, 0, active, 0, 6) ? previous : current;
+                String marker = current.regionMatches(true, 7, active, 7, 6) ? previous : current;
+                changes.put(key, glow.substring(0, 6) + "," + marker.substring(7));
+            }
+            changes.put("hub.active." + key, "");
+            changes.put("hub.previous." + key, "");
+        }
+        if (changes.isEmpty()) return true;
+        if (!file.setAll(changes)) return false;
+        if (changes.containsKey("speech.position")) SpeechDisplay.loadSettings();
+        if (changes.containsKey("glow.colors")) GlowSettings.load();
+        return true;
     }
 
     HubMemory.Settings edits() {

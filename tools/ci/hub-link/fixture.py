@@ -36,7 +36,7 @@ class Hub(BaseHTTPRequestHandler):
             "access_token": f"test-access-{generation}",
             "refresh_token": f"test-refresh-{generation}",
             "token_type": "Bearer", "expires_in": 12 if generation == 1 and self.server.attempt == 3 else 900,
-            "installationId": DEVICE, "scopes": self.server.scopes,
+            "installationId": self.server.device, "scopes": self.server.scopes,
         })
 
     def do_POST(self):
@@ -45,6 +45,9 @@ class Hub(BaseHTTPRequestHandler):
         if self.path == "/v1/device-links" and body.get("scopes") == SCOPES and body.get("name"):
             state.name = body["name"]
             state.attempt += 1
+            state.device = DEVICE[:-2] + f"9{state.attempt}" if state.attempt != 3 else DEVICE
+            state.revision = 0
+            state.extensions = 0
             state.scopes = ["appearance:write"] if state.attempt == 4 else ["appearance:read"]
             if state.attempt == 7:
                 state.scopes = ["settings:read", "relationship:read", "relationship:write"]
@@ -59,6 +62,32 @@ class Hub(BaseHTTPRequestHandler):
                 "user_code": "DEMO1234" if state.attempt == 6 else "DEMOLINK", "device_code": "test-device",
                 "verification_uri": "http://127.0.0.1:4173/link", "expires_in": 60, "interval": 1,
             })
+        elif self.path == "/v1/device-links/extension" and state.attempt == 4:
+            if (self.headers.get("Authorization") != f"Bearer test-access-{state.generation}"
+                    or body != {"baseRevision": state.revision, "scopes": SCOPES}):
+                self.send(422, {"code": "validation_failed"})
+                return
+            state.extensions += 1
+            if state.extensions == 3:
+                state.revision += 1
+                self.send(409, {"code": "revision_conflict"})
+                return
+            state.due = monotonic() + 1
+            self.send(200, {
+                "user_code": "PLUSCODE", "device_code": f"extension-{state.extensions}",
+                "verification_uri": "http://127.0.0.1:4173/link", "expires_in": 60, "interval": 1,
+                "baseRevision": state.revision,
+            })
+        elif (self.path == "/v1/device-links/token" and state.attempt == 4
+              and body == {"device_code": f"extension-{state.extensions}"}):
+            if monotonic() + 0.05 < state.due:
+                self.send(400, {"code": "too_early"})
+            elif state.extensions == 1:
+                self.send(400, {"code": "access_denied"})
+            else:
+                state.revision = 1
+                state.scopes = ["appearance:write", "appearance:read", "relationship:read"]
+                self.tokens(3)
         elif self.path == "/v1/device-links/token" and body == {"device_code": "test-device"}:
             if monotonic() + 0.05 < state.due:
                 self.send(400, {"code": "too_early"})
@@ -156,6 +185,9 @@ class Hub(BaseHTTPRequestHandler):
             self.send(400, {"code": "unexpected_request"})
         elif self.path == "/v1/me/appearance":
             self.wardrobe()
+        elif self.path == "/v1/me/relationship" and state.attempt == 4 and "relationship:read" in state.scopes:
+            self.send(200, {"revision": 8, "memories": [], "attitude": "warm", "metAt": None,
+                            "friendship": 13, "trust": 7, "togetherSeconds": 24})
         elif self.memory():
             return
         elif self.path != "/v1/me/installation":
@@ -167,8 +199,16 @@ class Hub(BaseHTTPRequestHandler):
             return
         else:
             state.read_device = True
+            if state.attempt == 4 and state.wardrobe_reads and state.revision == 1:
+                state.scopes = ["appearance:write", "relationship:read"]
+                state.revision = 2
+            elif state.attempt == 4 and state.revision == 2:
+                state.scopes = []
+                state.revision = 3
+            if state.attempt == 4 and state.revision == 4:
+                print("CI_HUB_EXTENSION_RECHECKED", flush=True)
             self.send(200, {
-                "deviceId": DEVICE, "name": state.name, "revision": 0,
+                "deviceId": state.device, "name": state.name, "revision": state.revision,
                 "lastSeenAt": "2026-01-01T00:00:00Z", "scopes": state.scopes,
             })
 

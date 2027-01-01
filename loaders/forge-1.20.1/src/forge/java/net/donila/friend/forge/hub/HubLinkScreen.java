@@ -67,14 +67,15 @@ public final class HubLinkScreen extends Screen {
             updateButtons();
         }).bounds(left, row, 139, 20).build());
         refresh = addRenderableWidget(Button.builder(text("refresh"), button -> {
-            SESSION.open();
+            if (details) SESSION.extend();
+            else SESSION.open();
             updateButtons();
         }).bounds(left + 143, row, 139, 20).build());
         action = addRenderableWidget(Button.builder(text("connect"), button -> {
-            if (SESSION.paired()) {
-                SESSION.forget();
-            } else if (!SESSION.code().isEmpty()) {
+            if (!SESSION.code().isEmpty()) {
                 Util.getPlatform().openUri(URI.create(HubClient.VERIFICATION_URI));
+            } else if (SESSION.paired()) {
+                SESSION.forget();
             } else {
                 SESSION.start();
             }
@@ -104,13 +105,14 @@ public final class HubLinkScreen extends Screen {
             look = null;
         }
         if (!SESSION.paired()) details = false;
-        toggle.visible = toggle.active = refresh.visible = SESSION.paired();
-        refresh.active = SESSION.canRefresh();
-        toggle.setMessage(text(details ? "wardrobe" : "device"));
         boolean pending = !SESSION.code().isEmpty();
         action.active = SESSION.status() != HubSession.Status.REQUESTING;
+        toggle.visible = toggle.active = refresh.visible = SESSION.paired() && !pending && action.active;
+        refresh.active = details ? SESSION.canExtend() : SESSION.canRefresh();
+        refresh.setMessage(text(details ? "extend" : "refresh"));
+        toggle.setMessage(text(details ? "wardrobe" : "device"));
         cloud.active = inGame.active = !pending && action.active;
-        action.setMessage(text(SESSION.paired() ? "forget" : pending ? "open" : "connect"));
+        action.setMessage(text(pending ? "open" : SESSION.paired() ? "forget" : "connect"));
         back.setMessage(Component.translatable(pending || !action.active ? "gui.cancel" : "gui.back"));
     }
 
@@ -132,12 +134,19 @@ public final class HubLinkScreen extends Screen {
     @Override
     public Component getNarrationMessage() {
         var message = title.copy().append(". ").append(statusText());
+        if (!SESSION.code().isEmpty()) return message.append(" " + SESSION.code())
+                .append(". ").append(text("checkDevices"));
         if (SESSION.paired()) {
             message.append(" ID " + SESSION.installationId());
             if (details) {
                 if (SESSION.device() != null) {
                     message.append(" " + SESSION.device().name());
+                    message.append(". ").append(text("revision", SESSION.device().revision()));
                     message.append(" " + String.join(", ", SESSION.device().scopes()));
+                    message.append(". ").append(text("extendHint"));
+                    for (String scope : HubClient.SCOPES) {
+                        if (!SESSION.device().scopes().contains(scope)) message.append(" +" + scope);
+                    }
                 }
                 return message.append(". ").append(text("revoke"));
             }
@@ -148,7 +157,6 @@ public final class HubLinkScreen extends Screen {
             }
             return message;
         }
-        if (!SESSION.code().isEmpty()) message.append(" " + SESSION.code());
         if (showWarning()) message.append(". ").append(text("checkDevices"));
         return message;
     }
@@ -181,13 +189,14 @@ public final class HubLinkScreen extends Screen {
             if (details) {
                 HubClient.Device device = SESSION.device();
                 if (device != null) {
-                    graphics.drawCenteredString(font, font.plainSubstrByWidth(device.name(), 275), x, y - 40, 0xFFFFFF);
+                    graphics.drawCenteredString(font, font.plainSubstrByWidth(device.name(), 270), x, y - 50, 0xFFFFFF);
+                    graphics.drawCenteredString(font, text("revision", device.revision()), x, y - 38, 0xCCD4DF);
                     drawScopes(graphics, device, "appearance:", y - 23);
                     drawScopes(graphics, device, "presence:", y - 11);
                     drawScopes(graphics, device, "settings:", y + 1);
                     drawScopes(graphics, device, "relationship:", y + 13);
                 }
-                graphics.drawCenteredString(font, text("revoke"), x, y + 31, 0xCCD4DF);
+                graphics.drawCenteredString(font, text("extendHint"), x, y + 30, 0xCCD4DF);
             } else if (currentLook() != null) {
                 preview.draw(graphics, font, look, x, y, mouseX, mouseY);
             } else if (SESSION.status() == HubSession.Status.CONNECTED) {
@@ -208,7 +217,8 @@ public final class HubLinkScreen extends Screen {
     }
 
     private void drawScopes(GuiGraphics graphics, HubClient.Device device, String prefix, int y) {
-        String scopes = device.scopes().stream().filter(scope -> scope.startsWith(prefix))
+        String scopes = HubClient.SCOPES.stream().filter(scope -> scope.startsWith(prefix))
+                .map(scope -> device.scopes().contains(scope) ? scope : "+" + scope)
                 .collect(Collectors.joining("   "));
         graphics.drawCenteredString(font, scopes, width / 2, y, 0xDDEAFF);
     }
