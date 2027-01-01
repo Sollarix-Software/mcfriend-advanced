@@ -15,6 +15,7 @@ on:
       - 'common/shared/src/main/java/net/donila/friend/client/ModSettingsScreen.java'
       - 'common/gameplay/src/main/java/net/donila/friend/client/SettingsPanel.java'
       - 'tools/ci/story-addons/**'
+      - 'tools/ci/lua-probe/**'
       - 'tools/ci/shared_classes.py'
       - 'tools/ci/serene_seasons.py'
   push:
@@ -117,7 +118,14 @@ jobs:
         run: |
           sha256sum -c build/SHA256SUMS
           sudo apt-get update -qq
-          sudo apt-get install -y xvfb xauth libgl1-mesa-dri
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri liblua5.4-dev libseccomp-dev pkg-config
+          export MCFRIEND_LUA_PROBE="$RUNNER_TEMP/lua-ci-worker"
+          cc -std=c17 -O2 -Wall -Wextra -Werror -Wl,-z,now,-z,noexecstack \
+            "$GITHUB_WORKSPACE/tools/ci/lua-probe/worker.c" -o "$MCFRIEND_LUA_PROBE" \
+            $(pkg-config --cflags --libs lua5.4 libseccomp)
+          dpkg-query -W liblua5.4-dev libseccomp-dev
+          uname -sm
+          sha256sum "$MCFRIEND_LUA_PROBE"
           chmod +x gradlew
           mkdir -p run/mods
           require_frames() {
@@ -159,6 +167,8 @@ jobs:
               require_frames help personalization native-settings hub-tab game-controls cloud
               if grep -q CI_STORY_CATALOG_REQUEST "catalog-$variant.log"; then exit 1; fi
             else
+              grep -F "CI_LUA_PROBE_OK $variant" "story-$variant.log"
+              grep -F "CI_LUA_MENU_OK $variant" "story-$variant.log"
               require_frames guest-library workshop workshop-details workshop-gallery guest more search create failed no-results
               if [[ "$variant" == devkit ]]; then
                 require_frames account hub code linked rights form renewal project selected added library library-page \

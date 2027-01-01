@@ -50,6 +50,8 @@ public final class StoryAcceptance {
     private static final String PROJECT = "Переправа у маяка";
     private static List<Path> existingProjects;
     private static Screen panel;
+    private static java.util.concurrent.CompletableFuture<Void> probe;
+    private static int responsiveTicks;
     private static Stage stage = Stage.TITLE;
     private static long entered = System.nanoTime();
     private static boolean resized;
@@ -197,6 +199,16 @@ public final class StoryAcceptance {
                 if (!card(screen, label("avatar_ready"))) return;
                 require(translated(screen.getTitle(), KIT + "workshop"), "Expected workshop");
                 checkMode(screen, "workshop");
+                if (probe == null) {
+                    probe = StoryAcceptanceLua.start(CASE);
+                    return;
+                }
+                // The client must continue ticking and respond to input after VM errors.
+                ++responsiveTicks;
+                if (!probe.isDone() || responsiveTicks < 2) return;
+                probe.join();
+                require(game.screen == screen, "Lost the workshop during the probe");
+                System.out.println("CI_LUA_MENU_OK " + CASE + " ticks=" + responsiveTicks);
                 capture(game, "workshop");
                 firstDetails(screen);
                 next(Stage.ONLINE_DETAIL);
