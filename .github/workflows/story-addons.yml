@@ -1,0 +1,144 @@
+name: Forge 1.20.1 story add-ons
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: &paths
+      - '.github/workflows/story-addons.yml'
+      - 'version.properties'
+      - 'loaders/forge-1.20.1/build.gradle'
+      - 'loaders/forge-1.20.1/src/forge/**'
+      - 'loaders/forge-1.20.1/src/main/resources/META-INF/mods.toml'
+      - 'loaders/forge-1.20.1/src/userkit/**'
+      - 'loaders/forge-1.20.1/src/devkit/**'
+      - 'tools/ci/story-addons/**'
+      - 'tools/ci/serene_seasons.py'
+  push:
+    branches: [main]
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: story-kits-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: loaders/forge-1.20.1
+    shell: bash
+
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - name: Check host compatibility, concurrent offers and failed initialization
+        run: |
+          javac -d "$RUNNER_TEMP" src/forge/java/net/donila/friend/story/StoryHost.java \
+            "$GITHUB_WORKSPACE/tools/ci/story-addons/StoryHostChecks.java"
+          java -cp "$RUNNER_TEMP" net.donila.friend.story.StoryHostChecks
+      - name: Build the host and both kits separately
+        run: |
+          chmod +x gradlew
+          bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew build storyAddons --console=plain
+          sha256sum build/libs/*.jar build/story-addons/*.jar > build/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forge-1.20.1-story-jars
+          path: |
+            loaders/forge-1.20.1/build/libs/*.jar
+            loaders/forge-1.20.1/build/story-addons/*.jar
+            loaders/forge-1.20.1/build/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+
+  servers:
+    needs: packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: forge-1.20.1-story-jars
+          path: loaders/forge-1.20.1/build
+      - name: Load the packaged mods and verify five rejected combinations
+        run: |
+          sha256sum -c build/SHA256SUMS
+          python3 -u "$GITHUB_WORKSPACE/tools/ci/story-addons/server.py"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forge-1.20.1-story-logs
+          path: loaders/forge-1.20.1/build/story-server/*/server.log
+          retention-days: 7
+
+  client:
+    needs: packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: forge-1.20.1-story-jars
+          path: loaders/forge-1.20.1/build
+      - name: Check the base menu, then open and close Stories with each packaged add-on
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          sha256sum -c build/SHA256SUMS
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri
+          chmod +x gradlew
+          mkdir -p run/mods
+          for variant in base userkit devkit; do
+            export MCFRIEND_STORY_CASE="$variant"
+            if [[ "$variant" == base ]]; then
+              export MCFRIEND_HUB_CI=1
+            else
+              unset MCFRIEND_HUB_CI
+              cp build/story-addons/mcfriend-"$variant"-*.jar run/mods/
+            fi
+            printf '%s\n' 'onboardAccessibility:false' 'guiScale:2' 'maxFps:45' 'renderDistance:4' \
+              'pauseOnLostFocus:false' 'tutorialStep:none' 'lang:en_us' > run/options.txt
+            timeout 8m xvfb-run -a -s '-screen 0 1280x720x24' \
+              bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew runClient \
+                --console=plain -PstoryAcceptance="$variant" 2>&1 | tee "story-$variant.log"
+            grep -F "CI_STORY_OK $variant" "story-$variant.log"
+            test -s "run/ci-story/$variant-menu.png"
+            if [[ "$variant" != base ]]; then
+              test -s "run/ci-story/$variant-stories.png"
+              rm run/mods/mcfriend-"$variant"-*.jar
+            fi
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forge-1.20.1-story-screenshots
+          path: loaders/forge-1.20.1/run/ci-story/*.png
+          retention-days: 7

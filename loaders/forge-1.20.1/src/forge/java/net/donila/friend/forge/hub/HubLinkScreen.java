@@ -5,6 +5,7 @@ import java.util.Locale;
 import java.util.stream.Collectors;
 
 import net.donila.friend.client.HubWardrobePreview;
+import net.donila.friend.story.StoryHost;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -36,15 +37,18 @@ public final class HubLinkScreen extends Screen {
 
     @SubscribeEvent
     public static void menu(ScreenEvent.Init.Post event) {
-        if (!"1".equals(System.getenv("MCFRIEND_HUB_CI"))) return;
+        var stories = StoryHost.active();
+        if (stories.isEmpty() && !HubBinding.ENABLED) return;
         Screen screen = event.getScreen();
         if (screen instanceof TitleScreen || (screen instanceof PauseScreen && !screen.children().isEmpty())) {
-            event.addListener(Button.builder(text("title"), button ->
-                    Minecraft.getInstance().setScreen(new HubLinkScreen(screen))).bounds(8, 6, 94, 20).build());
+            Component label = stories.isPresent() ? Component.translatable("mcfriend.story.title") : text("title");
+            event.addListener(Button.builder(label, button -> Minecraft.getInstance().setScreen(
+                    stories.<Screen>map(kit -> new MyBoryaScreen(screen, kit)).orElseGet(() -> new HubLinkScreen(screen))))
+                    .bounds(8, 6, 94, 20).build());
         }
     }
 
-    private HubLinkScreen(Screen parent) {
+    HubLinkScreen(Screen parent) {
         super(text("title"));
         this.parent = parent;
         SESSION.open();

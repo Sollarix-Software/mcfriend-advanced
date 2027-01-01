@@ -11,6 +11,10 @@ if (!(loader in ['forge', 'neoforge'])) {
     throw new GradleException("Unsupported 1.20.1 loader: ${loader}")
 }
 def neoForge = loader == 'neoforge'
+def storyAcceptance = providers.gradleProperty('storyAcceptance').orNull
+if (storyAcceptance != null && (neoForge || !(storyAcceptance in ['base', 'userkit', 'devkit']))) {
+    throw new GradleException('storyAcceptance requires Forge 1.20.1 and one of base, userkit, devkit')
+}
 
 base {
     archivesName = neoForge ? "mcfriend-neoforge-1.20.1" : project.archives_base_name
@@ -29,7 +33,7 @@ minecraft {
         client {
             workingDirectory project.file('run')
             property 'forge.logging.console.level', 'debug'
-            if (providers.gradleProperty('forgeClientAcceptance').isPresent() ||
+            if (storyAcceptance != null || providers.gradleProperty('forgeClientAcceptance').isPresent() ||
                     (!neoForge && providers.gradleProperty('hubLinkAcceptance').isPresent())) {
                 args '--width', '960', '--height', '540'
             }
@@ -122,6 +126,10 @@ if (!neoForge) {
     if (providers.gradleProperty('hubLinkAcceptance').isPresent()) {
         sourceSets.main.java.srcDir '../../tools/ci/hub-link/java'
     }
+    if (storyAcceptance != null) {
+        // The workflow installs the selected release JAR in run/mods, just as a player would.
+        sourceSets.main.java.srcDir '../../tools/ci/story-addons/java'
+    }
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -143,6 +151,7 @@ processResources {
 
 // Reobfuscation to the runtime names of 1.20.1 (SRG) and the manifest entries Forge reads on start.
 tasks.named('jar', Jar).configure {
+    exclude 'net/donila/friend/forge/hub/StoryAcceptance*.class'
     if (neoForge) exclude 'mcfriend.tacz-forge.mixins.json'
     manifest {
         def configs = 'mcfriend.mixins.json,mcfriend.client.mixins.json'
@@ -187,6 +196,41 @@ tasks.named('compileJava') {
     outputs.file(new File(temporaryDir, 'compileJava-refmap.json')).withPropertyName('mixinRefmap')
     outputs.file(new File(temporaryDir, 'mcfriend.refmap.json')).withPropertyName('packagedRefmap')
     outputs.file(new File(temporaryDir, 'compileJava-mappings.tsrg')).withPropertyName('mixinMappings')
+}
+
+// The kits compile against the host but package only their own classes and resources.
+if (!neoForge) {
+    def addonVersion = '0.1.0'
+    ['userkit', 'devkit'].each { kind ->
+        def addon = sourceSets.create(kind) {
+            compileClasspath += sourceSets.main.compileClasspath + sourceSets.main.output
+        }
+        tasks.named(addon.processResourcesTaskName) {
+            inputs.property 'version', addonVersion
+            filesMatching('META-INF/mods.toml') {
+                expand 'version': addonVersion
+            }
+        }
+        tasks.register("${kind}Jar", Jar) {
+            archiveBaseName = "mcfriend-${kind}-forge-1.20.1"
+            archiveVersion = addonVersion
+            destinationDirectory = layout.buildDirectory.dir('story-addons')
+            from addon.output
+            manifest {
+                attributes 'Implementation-Title': "mcfriend_${kind}",
+                           'Implementation-Version': addonVersion
+            }
+        }
+    }
+    reobf {
+        userkitJar {}
+        devkitJar {}
+    }
+    tasks.register('storyAddons') {
+        group = 'build'
+        description = 'Build the standalone UserKit and DevKit JARs for Forge 1.20.1.'
+        dependsOn 'reobfUserkitJar', 'reobfDevkitJar'
+    }
 }
 
 // Build the separate server acceptance mod only when explicitly requested by CI.
