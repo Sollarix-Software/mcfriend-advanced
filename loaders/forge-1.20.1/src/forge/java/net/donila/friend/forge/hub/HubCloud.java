@@ -49,17 +49,21 @@ public final class HubCloud {
     static boolean conflict() { return conflict; }
 
     static boolean keepCloud(HubMemory sync) {
-        if (sync.problem().equals("conflict")) {
-            sync.discardSettings();
+        // The network worker publishes snapshots on this same monitor. Keep the decision,
+        // local write and receipt tied to the exact snapshot the player was shown.
+        synchronized (sync) {
+            if (sync.problem().equals("conflict")) {
+                sync.discardSettings();
+                return true;
+            }
+            var snapshot = sync.settings();
+            if (!conflict || snapshot == null || snapshot != applied || !local.apply(snapshot)) return false;
+            conflict = false;
+            retry = null;
+            saved = true;
+            sync.applied(snapshot, true, overlay != null);
             return true;
         }
-        var snapshot = sync.settings();
-        if (!conflict || snapshot == null || snapshot != applied || !local.apply(snapshot)) return false;
-        conflict = false;
-        retry = null;
-        saved = true;
-        sync.applied(snapshot, true, overlay != null);
-        return true;
     }
 
     static boolean canRecord() {
@@ -110,6 +114,13 @@ public final class HubCloud {
         sync.tick(access);
         if (access == null) return;
         var server = Minecraft.getInstance().getSingleplayerServer();
+        synchronized (sync) {
+            applyCurrent(sync, server);
+        }
+        HubBond.tick(sync);
+    }
+
+    private static void applyCurrent(HubMemory sync, IntegratedServer server) {
         var snapshot = sync.settings();
         boolean single = consent && sync.allows("behavior") && privateWorld(server);
         if (snapshot == null) {
@@ -135,7 +146,6 @@ public final class HubCloud {
             applied = retry == null ? snapshot : null;
             if (!conflict) sync.applied(snapshot, saved, single);
         }
-        HubBond.tick(sync);
     }
 
     static boolean apply(HubMemory.Settings snapshot) {
