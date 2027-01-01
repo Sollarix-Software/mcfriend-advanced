@@ -18,13 +18,15 @@ import net.minecraftforge.fml.common.Mod;
 public final class HubLinkAcceptance {
     private enum Stage {
         TITLE, READY, DENIED, EXPIRED, CODE, SLOW, READ_LIMIT, CONNECTED,
-        REFRESH_LIMIT, REVOKED, AGAIN, FORGOTTEN, DEFAULT, SUMMER, WINTER,
+        REFRESH_LIMIT, REVOKED, AGAIN, REVIEW, EXT_CODE, EXT_DENIED, EXPANDED, REDUCED, CONFLICT,
+        FORGOTTEN, DEFAULT, SUMMER, WINTER,
         OFFLINE, RECOVERED, NO_ACCESS, LOST, INVALID_CODE, CLOUD, GAME, DONE
     }
     private static Stage stage = Stage.TITLE;
     private static long entered = System.nanoTime();
     private static long visible;
     private static int[] summer;
+    private static String previousDevice;
 
     @SubscribeEvent
     public static void tick(TickEvent.ClientTickEvent event) {
@@ -80,6 +82,12 @@ public final class HubLinkAcceptance {
                 case READ_LIMIT, REFRESH_LIMIT -> "Rate limit. Retrying in";
                 case CONNECTED, SUMMER -> "Sunset";
                 case AGAIN, NO_ACCESS -> "No wardrobe access";
+                case REVIEW -> "Revision 0";
+                case EXT_CODE -> "PLUS-CODE";
+                case EXT_DENIED -> "Link declined";
+                case EXPANDED -> "Revision 1";
+                case REDUCED -> "No wardrobe access";
+                case CONFLICT -> "Revision 3";
                 case REVOKED, LOST -> "Access ended";
                 case FORGOTTEN -> "Forgotten locally";
                 case DEFAULT -> "Default look";
@@ -89,6 +97,9 @@ public final class HubLinkAcceptance {
                 default -> throw new IllegalStateException();
             };
             if (!narration.contains(expected)) return;
+            var session = HubLinkScreen.session();
+            if (stage == Stage.EXPANDED && (HubCloud.memory().relationship() == null
+                    || session.status() != HubSession.Status.CONNECTED)) return;
             if (visible == 0) visible = System.nanoTime();
             if (System.nanoTime() - visible < 300_000_000L) return;
             if (stage == Stage.REVOKED || stage == Stage.AGAIN || stage == Stage.OFFLINE
@@ -113,12 +124,56 @@ public final class HubLinkAcceptance {
                 }
                 case AGAIN -> {
                     capture(game, "no-access");
+                    previousDevice = session.installationId();
                     click(screen, "Device details");
-                    labels(screen.getNarrationMessage().getString(), "MCFriend Advanced", "appearance:write");
+                }
+                case REVIEW -> {
+                    labels(narration, "MCFriend Advanced", "appearance:write", "+appearance:read");
+                    capture(game, "access-review");
+                    click(screen, "Extend access");
+                }
+                case EXT_CODE -> {
+                    button(screen, "Open Hub in browser");
+                    capture(game, "access-code");
+                }
+                case EXT_DENIED -> {
+                    labels(narration, previousDevice, "Revision 0");
+                    if (!session.access().scopes().equals(java.util.List.of("appearance:write"))) {
+                        throw new IllegalStateException("Denial changed previous access");
+                    }
+                    click(screen, "Extend access");
+                }
+                case EXPANDED -> {
+                    labels(narration, previousDevice, "appearance:read", "+presence:read");
+                    if (session.access().scopes().size() != 3 || session.appearance() == null
+                            || HubCloud.memory().relationship().friendship() != 13) {
+                        throw new IllegalStateException("Partial extension failed");
+                    }
+                    capture(game, "access-expanded");
+                    click(screen, "Wardrobe");
+                    click(screen, "Refresh");
+                }
+                case REDUCED -> {
+                    if (!session.access().scopes().isEmpty() || session.appearance() != null
+                            || HubCloud.memory().relationship() != null) {
+                        throw new IllegalStateException("Removed permissions retained data");
+                    }
+                    click(screen, "Device details");
+                    labels(screen.getNarrationMessage().getString(), "Revision 2");
+                    click(screen, "Extend access");
+                }
+                case CONFLICT -> {
+                    labels(narration, "Access changed", previousDevice);
+                    if (!session.access().scopes().isEmpty()) throw new IllegalStateException("Stale grant");
+                    capture(game, "access-conflict");
                     click(screen, "Wardrobe");
                     click(screen, "Forget on this computer");
                 }
                 case DEFAULT -> {
+                    if (previousDevice.equals(session.installationId()) || HubCloud.memory().relationship() != null) {
+                        throw new IllegalStateException("Previous account reused");
+                    }
+                    System.out.println("CI_HUB_ACCESS_OK");
                     labels(narration, "Mica", "Black", "Orange", "Match coat", "Ear motion on");
                     capture(game, "default");
                     click(screen, "Refresh");

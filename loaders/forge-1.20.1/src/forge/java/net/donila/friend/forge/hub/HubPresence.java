@@ -58,7 +58,10 @@ public final class HubPresence {
     @SubscribeEvent
     public static void logout(ClientPlayerNetworkEvent.LoggingOut event) { disconnect(); }
 
+    private static HubClient.Access renderingAccess;
+
     static void disconnect() {
+        renderingAccess = null;
         if (client != null) client.disconnect();
         listed = Map.of();
         snapshots = null;
@@ -80,8 +83,9 @@ public final class HubPresence {
             return;
         }
         HubSession session = HubLinkScreen.session();
-        if (session.paired() && !(game.screen instanceof HubLinkScreen)) session.tick();
         var access = session.access();
+        if (renderingAccess != null && renderingAccess != access) disconnect();
+        renderingAccess = access;
         var server = game.getCurrentServer();
         if (access == null || session.renewing()) {
             if (world != null) disconnect();

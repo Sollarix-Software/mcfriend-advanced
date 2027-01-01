@@ -1,6 +1,7 @@
 package net.donila.friend.forge.hub;
 
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.donila.friend.client.SpeechDisplay;
@@ -25,6 +26,9 @@ public final class HubCloud {
             "both", SpeechDisplay.Where.AND_THERE_AND_THERE, "chat", SpeechDisplay.Where.CHAT);
     private static HubMemory memory;
     private static String installation = "";
+    private static List<String> permissions = List.of();
+    private static boolean restore = true;
+    private static long restoreAt;
     private static HubLocalSettings local;
     private static boolean conflict;
     private static boolean saved;
@@ -96,23 +100,40 @@ public final class HubCloud {
     public static void tick(TickEvent.ClientTickEvent event) {
         if (!HubBinding.ENABLED || event.phase != TickEvent.Phase.END) return;
         var session = HubLinkScreen.session();
+        if (session.paired()) session.tick();
         var access = session.access();
-        if (access == null && memory == null) return;
-        var sync = memory();
-        if (!installation.equals(session.installationId())) {
+        List<String> scopes = access == null ? List.of() : access.scopes();
+        boolean changed = !installation.equals(session.installationId());
+        if (changed || !permissions.equals(scopes)) {
+            if (changed || permissions.contains("settings:read") && !scopes.contains("settings:read")) {
+                restore = true;
+                local = null;
+            }
             installation = session.installationId();
+            permissions = scopes;
             HubBond.reset();
+            if (memory != null) memory.tick(null);
             overlay = null;
             applied = null;
             retry = null;
             conflict = false;
-            local = access == null ? null : new HubLocalSettings(SettingsFile.client(),
-                    Platform.get().configDir().resolve("borya-glow.json"));
             consent = !installation.isEmpty() && Boolean.parseBoolean(
                     SettingsFile.client().get("hub.behavior." + installation, "false"));
         }
-        sync.tick(access);
+        // A crash can leave the last session's visual values on disk. Restore before import.
+        if (restore) {
+            if (System.nanoTime() - restoreAt < 0) return;
+            if (!HubLocalSettings.release()) {
+                restoreAt = System.nanoTime() + 5_000_000_000L;
+                return;
+            }
+            restore = false;
+        }
         if (access == null) return;
+        if (local == null) local = new HubLocalSettings(SettingsFile.client(),
+                Platform.get().configDir().resolve("borya-glow.json"));
+        var sync = memory();
+        sync.tick(access);
         var server = Minecraft.getInstance().getSingleplayerServer();
         synchronized (sync) {
             applyCurrent(sync, server);
@@ -162,6 +183,7 @@ public final class HubCloud {
             changes.put("glow.colors", glow.substring(1) + "," + marker.substring(1));
         }
         if (changes.isEmpty()) return true;
+        HubLocalSettings.preserve(changes);
         if (!SettingsFile.client().setAll(changes)) return false;
         if (changes.containsKey("speech.position")) SpeechDisplay.loadSettings();
         if (changes.containsKey("glow.colors")) GlowSettings.load();

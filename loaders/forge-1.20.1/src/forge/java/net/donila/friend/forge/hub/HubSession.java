@@ -9,7 +9,7 @@ import java.util.function.Consumer;
 final class HubSession {
     enum Status {
         READY, REQUESTING, WAITING, SLOW, DENIED, EXPIRED, UNAVAILABLE, LIMITED,
-        CHECKING, CONNECTED, THROTTLED, OFFLINE, REVOKED, RELINK, FORGOTTEN
+        CHECKING, CONNECTED, THROTTLED, OFFLINE, REVOKED, RELINK, FORGOTTEN, CONFLICT
     }
 
     private final HubClient api = new HubClient();
@@ -22,6 +22,9 @@ final class HubSession {
     private boolean busy;
     private long generation;
     private long expiresAt;
+    private long codeExpiresAt;
+    private long reviewAt;
+    private boolean uncertain;
     private long nextRequest;
     private int interval;
 
@@ -38,7 +41,11 @@ final class HubSession {
     }
     HubClient.Device device() { return device; }
     HubClient.Appearance appearance() { return appearance; }
-    boolean canRefresh() { return paired() && !busy && status != Status.THROTTLED; }
+    boolean canRefresh() { return paired() && !busy && link == null && status != Status.THROTTLED; }
+    boolean canExtend() {
+        return canRefresh() && !renewing() && !uncertain && device != null
+                && !device.scopes().containsAll(HubClient.SCOPES);
+    }
     boolean paired() { return access != null; }
     String code() {
         if (link == null) return "";
@@ -47,7 +54,7 @@ final class HubSession {
     }
     String installationId() { return paired() ? access.installationId() : ""; }
     long retryIn() { return Math.max(0, (nextRequest - now() + 999) / 1000); }
-    int secondsLeft() { return (int) Math.max(0, (expiresAt - now() + 999) / 1000); }
+    int secondsLeft() { return (int) Math.max(0, (codeExpiresAt - now() + 999) / 1000); }
 
     private static long now() { return System.nanoTime() / 1_000_000; }
 
@@ -62,18 +69,49 @@ final class HubSession {
     void start() {
         if (busy || paired() || link != null) return;
         status = Status.REQUESTING;
-        request(() -> api.start("MCFriend Advanced · Forge 1.20.1"), result -> {
-            link = result;
-            interval = result.interval();
-            expiresAt = now() + result.expiresIn() * 1000L;
-            nextRequest = now() + interval * 1000L;
-            status = Status.WAITING;
-        }, error -> clear(error instanceof HubClient.Failure f && f.status() == 429
+        request(() -> api.start("MCFriend Advanced · Forge 1.20.1"), this::waitForCode,
+                error -> clear(error instanceof HubClient.Failure f && f.status() == 429
                 ? Status.LIMITED : Status.UNAVAILABLE));
+    }
+
+    void extend() {
+        if (!canExtend()) return;
+        var current = access;
+        long base = device.revision();
+        status = Status.REQUESTING;
+        request(() -> api.extension(current, base, HubClient.SCOPES), this::waitForCode, error -> {
+            if (error instanceof HubClient.Failure f && f.status() == 409) endLink(Status.CONFLICT);
+            else accessFailed(error, false);
+        });
+    }
+
+    private void waitForCode(HubClient.Link result) {
+        link = result;
+        interval = result.interval();
+        codeExpiresAt = now() + result.expiresIn() * 1000L;
+        nextRequest = now() + interval * 1000L;
+        reviewAt = now() + 15_000;
+        status = Status.WAITING;
+    }
+
+    private void endLink(Status reason) {
+        if (!paired()) {
+            clear(reason);
+            return;
+        }
+        link = null;
+        status = reason;
+        nextRequest = reason == Status.CONFLICT || uncertain ? now() : Math.min(now() + 5000, expiresAt);
     }
 
     void close() {
         if (!paired()) clear(Status.READY);
+        else if (link != null || status == Status.REQUESTING) {
+            generation++;
+            uncertain = link != null && busy;
+            busy = false;
+            endLink(Status.CONNECTED);
+        }
     }
 
     void forget() { clear(Status.FORGOTTEN); }
@@ -85,17 +123,48 @@ final class HubSession {
         link = null;
         device = null;
         appearance = null;
+        uncertain = false;
         status = message;
     }
 
     void tick() {
         if (busy) return;
-        if (link != null && now() >= expiresAt) {
-            clear(Status.EXPIRED);
+        if (link != null && now() >= codeExpiresAt) {
+            endLink(Status.EXPIRED);
+        } else if (link != null && paired() && (renewing() || now() >= reviewAt)) {
+            var old = access;
+            if (renewing()) {
+                request(() -> api.refresh(old), result -> {
+                    if (!result.scopes().equals(old.scopes())) {
+                        remember(result);
+                        return;
+                    }
+                    replaceAccess(result);
+                    reviewAt = now();
+                }, error -> accessFailed(error, true));
+            } else {
+                request(() -> api.installation(old), result -> {
+                    reviewAt = now() + 15_000;
+                    if (result.revision() != device.revision() || !result.scopes().equals(device.scopes())) {
+                        endLink(Status.CONFLICT);
+                        readAppearance(result);
+                    }
+                }, error -> accessFailed(error, false));
+            }
         } else if (now() >= nextRequest) {
             if (link != null) {
                 HubClient.Link pending = link;
-                request(() -> api.poll(pending), this::remember, this::pollFailed);
+                request(() -> api.poll(pending), result -> {
+                    if (paired() && (!access.installationId().equals(result.installationId())
+                            || !result.scopes().containsAll(access.scopes())
+                            || result.scopes().size() <= access.scopes().size()
+                            || access.accessToken().equals(result.accessToken())
+                            || access.refreshToken().equals(result.refreshToken()))) {
+                        clear(Status.RELINK);
+                        return;
+                    }
+                    remember(result);
+                }, this::pollFailed);
             } else if (paired()) {
                 HubClient.Access current = access;
                 if (now() >= expiresAt) {
@@ -108,7 +177,13 @@ final class HubSession {
     }
 
     private void readAppearance(HubClient.Device result) {
+        uncertain = false;
         device = result;
+        if (!access.scopes().equals(result.scopes())) {
+            access = new HubClient.Access(access.accessToken(), access.refreshToken(), access.expiresIn(),
+                    access.installationId(), result.scopes());
+            appearance = null;
+        }
         if (!device.scopes().contains("appearance:read")) {
             connected(null);
             return;
@@ -125,18 +200,19 @@ final class HubSession {
 
     private void connected(HubClient.Appearance result) {
         appearance = result;
-        status = Status.CONNECTED;
+        if (status != Status.CONFLICT) status = Status.CONNECTED;
         nextRequest = Math.min(now() + 15_000, expiresAt);
     }
 
     private void accessFailed(Exception error, boolean refreshing) {
         appearance = null;
+        link = null;
         if (error instanceof HubClient.Failure failure && failure.status() == 429) {
             // The server rejects the request before consuming the refresh token.
             status = Status.THROTTLED;
             nextRequest = now() + (failure.retryAfter() > 0 ? failure.retryAfter() : 5) * 1000L;
         } else if (error instanceof HubClient.Failure failure && failure.status() == 401) {
-            clear(Status.REVOKED);
+            clear(uncertain ? Status.RELINK : Status.REVOKED);
         } else if (refreshing) {
             // A lost response may have already rotated the pair. Never retry an uncertain refresh.
             clear(Status.RELINK);
@@ -148,13 +224,18 @@ final class HubSession {
 
     private void remember(HubClient.Access result) {
         link = null;
+        uncertain = false;
         device = null;
         appearance = null;
+        replaceAccess(result);
+        nextRequest = now();
+        status = Status.CHECKING;
+    }
+
+    private void replaceAccess(HubClient.Access result) {
         access = result;
         int lifetime = result.expiresIn();
         expiresAt = now() + (lifetime - Math.min(30, lifetime / 4)) * 1000L;
-        nextRequest = now();
-        status = Status.CHECKING;
     }
 
     private void pollFailed(Exception error) {
@@ -165,14 +246,17 @@ final class HubSession {
                     interval = Math.max(interval + 5, failure.retryAfter());
                     status = Status.SLOW;
                 }
-                case "access_denied" -> clear(Status.DENIED);
-                case "expired_token" -> clear(Status.EXPIRED);
-                default -> clear(Status.UNAVAILABLE);
+                case "access_denied" -> endLink(Status.DENIED);
+                case "expired_token" -> endLink(Status.EXPIRED);
+                case "revision_conflict" -> endLink(Status.CONFLICT);
+                default -> endLink(Status.UNAVAILABLE);
             }
         } else {
-            clear(Status.UNAVAILABLE);
+            // A successful exchange invalidates the old chain even if its response was lost.
+            uncertain = paired();
+            endLink(Status.UNAVAILABLE);
         }
-        nextRequest = now() + interval * 1000L;
+        if (link != null) nextRequest = now() + interval * 1000L;
     }
 
     @FunctionalInterface
