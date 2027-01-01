@@ -42,7 +42,7 @@ jobs:
           chmod +x gradlew
           bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew build --console=plain
 
-      - name: Link, rotate and revoke a synthetic installation in Minecraft
+      - name: Link a test profile, switch outfits and revoke access in Minecraft
         working-directory: loaders/forge-1.20.1
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
@@ -61,8 +61,11 @@ jobs:
           grep -F 'CI_HUB_LINK_OK' hub-client.log
           grep -F 'CI_HUB_ROTATION_OK' hub-fixture.log
           grep -F 'CI_HUB_ROTATED_ACCESS_REVOKED' hub-fixture.log
+          grep -F 'CI_HUB_WARDROBE_OK' hub-fixture.log
           test -s run/ci-hub/code.png
           test -s run/ci-hub/connected.png
+          test -s run/ci-hub/summer.png
+          test -s run/ci-hub/winter.png
 
       - uses: actions/upload-artifact@v4
         if: always()

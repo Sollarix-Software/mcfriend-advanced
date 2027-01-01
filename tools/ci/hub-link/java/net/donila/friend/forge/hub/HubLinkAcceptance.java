@@ -18,11 +18,13 @@ import net.minecraftforge.fml.common.Mod;
 public final class HubLinkAcceptance {
     private enum Stage {
         TITLE, READY, DENIED, EXPIRED, CODE, SLOW, READ_LIMIT, CONNECTED,
-        REFRESH_LIMIT, REVOKED, AGAIN, FORGOTTEN, INVALID_CODE, DONE
+        REFRESH_LIMIT, REVOKED, AGAIN, FORGOTTEN, DEFAULT, SUMMER, WINTER,
+        OFFLINE, RECOVERED, NO_ACCESS, LOST, INVALID_CODE, DONE
     }
     private static Stage stage = Stage.TITLE;
     private static long entered = System.nanoTime();
     private static long visible;
+    private static int[] summer;
 
     @SubscribeEvent
     public static void tick(TickEvent.ClientTickEvent event) {
@@ -50,17 +52,27 @@ public final class HubLinkAcceptance {
                 case CODE -> "DEMO-LINK";
                 case SLOW -> "Checking less often";
                 case READ_LIMIT, REFRESH_LIMIT -> "Rate limit. Retrying in";
-                case CONNECTED, AGAIN -> "Profile linked";
-                case REVOKED -> "Access ended";
+                case CONNECTED, SUMMER -> "Sunset";
+                case AGAIN, NO_ACCESS -> "No wardrobe access";
+                case REVOKED, LOST -> "Access ended";
                 case FORGOTTEN -> "Forgotten locally";
+                case DEFAULT -> "Default look";
+                case WINTER, RECOVERED -> "Snow";
+                case OFFLINE -> "Hub offline";
                 case INVALID_CODE -> "Hub unavailable";
                 default -> throw new IllegalStateException();
             };
             if (!narration.contains(expected)) return;
             if (visible == 0) visible = System.nanoTime();
             if (System.nanoTime() - visible < 300_000_000L) return;
+            if (stage == Stage.REVOKED || stage == Stage.AGAIN || stage == Stage.OFFLINE
+                    || stage == Stage.NO_ACCESS || stage == Stage.LOST) {
+                if (narration.contains("Mica") || narration.contains("Luna") || narration.contains("Default look")) {
+                    throw new IllegalStateException("Stale wardrobe");
+                }
+            }
             switch (stage) {
-                case READY, DENIED, EXPIRED, REVOKED, FORGOTTEN -> click(screen, "Link profile");
+                case READY, DENIED, EXPIRED, REVOKED, FORGOTTEN, LOST -> click(screen, "Link profile");
                 case CODE -> {
                     if (!narration.contains("Check devices in Hub")) throw new IllegalStateException("Missing warning");
                     button(screen, "Open Hub in browser");
@@ -73,7 +85,36 @@ public final class HubLinkAcceptance {
                     button(screen, "Forget on this computer");
                     if (stage == Stage.CONNECTED) capture(game, "connected");
                 }
-                case AGAIN -> click(screen, "Forget on this computer");
+                case AGAIN -> {
+                    capture(game, "no-access");
+                    click(screen, "Device details");
+                    labels(screen.getNarrationMessage().getString(), "MCFriend Advanced", "appearance:write");
+                    click(screen, "Wardrobe");
+                    click(screen, "Forget on this computer");
+                }
+                case DEFAULT -> {
+                    labels(narration, "Mica", "Black", "Orange", "Match coat", "Ear motion on");
+                    capture(game, "default");
+                    click(screen, "Refresh");
+                }
+                case SUMMER -> {
+                    labels(narration, "Mica", "Ginger tabby", "Red", "Tufted", "Ear motion on");
+                    summer = portrait(game, "summer");
+                    click(screen, "Refresh");
+                }
+                case WINTER -> {
+                    labels(narration, "Luna", "Silver tabby", "Blue", "Folded", "Ear motion off");
+                    int[] winter = portrait(game, "winter");
+                    int changed = 0;
+                    for (int i = 0; i < summer.length; i++) {
+                        if (Math.abs((summer[i] & 255) - (winter[i] & 255)) > 30
+                                || Math.abs((summer[i] >> 16 & 255) - (winter[i] >> 16 & 255)) > 30) changed++;
+                    }
+                    if (changed < winter.length / 20) throw new IllegalStateException("Preview did not change");
+                    click(screen, "Refresh");
+                }
+                case OFFLINE -> capture(game, "offline");
+                case RECOVERED, NO_ACCESS -> click(screen, "Refresh");
                 case INVALID_CODE -> {
                     button(screen, "Link profile");
                     System.out.println("CI_HUB_LINK_OK");
@@ -108,6 +149,32 @@ public final class HubLinkAcceptance {
         Button b = button(screen, label);
         if (!screen.mouseClicked(b.getX() + 3, b.getY() + 3, 0)) throw new IllegalStateException("Missed action");
         screen.mouseReleased(b.getX() + 3, b.getY() + 3, 0);
+    }
+
+    private static void labels(String text, String... values) {
+        for (String value : values) {
+            if (!text.contains(value)) throw new IllegalStateException("Wrong appearance");
+        }
+    }
+
+    // Sample only the model pane, excluding all labels, buttons and the animated menu background.
+    private static int[] portrait(Minecraft game, String name) throws Exception {
+        double scale = game.getWindow().getGuiScale();
+        int left = (int) ((game.screen.width / 2 - 140) * scale);
+        int top = (int) ((game.screen.height / 2 - 53) * scale);
+        int width = (int) (100 * scale);
+        int height = (int) (96 * scale);
+        int[] pixels = new int[width * height];
+        try (NativeImage image = Screenshot.takeScreenshot(game.getMainRenderTarget())) {
+            image.writeToFile(Path.of("ci-hub", name + ".png"));
+            int painted = 0;
+            for (int i = 0; i < pixels.length; i++) {
+                pixels[i] = image.getPixelRGBA(left + i % width, top + i / width);
+                if (pixels[i] != pixels[0]) painted++;
+            }
+            if (painted < pixels.length / 10) throw new IllegalStateException("Missing model");
+        }
+        return pixels;
     }
 
     private static void capture(Minecraft game, String name) throws Exception {
