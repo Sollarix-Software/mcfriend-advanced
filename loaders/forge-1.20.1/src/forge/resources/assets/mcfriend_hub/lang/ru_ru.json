@@ -1,6 +1,6 @@
 {
   "mcfriend.hub.story_help": "Сюжетные карты",
-  "mcfriend.hub.story_steps": "Чтобы играть в сюжетные карты, закройте Minecraft и положите UserKit рядом с MCFriend Advanced в папку mods этого профиля. Если у вас уже есть DevKit, оставьте только его. Перезапустите игру и переключитесь с обычных миров на сюжетные карты в этом окне.",
+  "mcfriend.hub.story_steps": "Закройте Minecraft. В папку mods рядом с MCFriend Advanced добавьте UserKit для игрока или DevKit для автора. Выберите только один комплект. Перезапустите игру и откройте «Сюжетные карты». Для прохождения и создания карт нужен зарегистрированный аккаунт Borya Hub, подключённый к игре.",
   "mcfriend.hub.cloud": "Облако",
   "mcfriend.hub.behavior": "Поведение · %s",
   "mcfriend.hub.upload": "Загрузить местные",

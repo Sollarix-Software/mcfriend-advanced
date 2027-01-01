@@ -19,7 +19,7 @@
   "mcfriend_kit.account_hint": "To play or create maps, register in Borya Hub and link this Minecraft installation. If you have an account, sign in on the website and confirm your code from the game.",
   "mcfriend_kit.link": "Link profile",
   "mcfriend_kit.need_devkit": "DevKit required",
-  "mcfriend_kit.replace_kit": "Get DevKit for your Minecraft version from Borya Hub. Close the game and replace UserKit with DevKit in the mods folder. DevKit supports both creating and playing maps. The preview catalogue does not offer downloads yet.",
+  "mcfriend_kit.replace_kit": "Get DevKit for your Minecraft version from Borya Hub. Close the game and replace UserKit with DevKit in the mods folder. Link your Borya Hub account to create a map. The preview catalogue does not offer downloads yet.",
   "mcfriend_kit.get_devkit": "Open Borya Hub",
   "mcfriend_kit.project.name": "Map name",
   "mcfriend_kit.project.language": "Map language: %s",

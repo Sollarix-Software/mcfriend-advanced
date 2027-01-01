@@ -133,8 +133,7 @@ jobs:
               sleep 0.1
             done
             grep -F CI_STORY_CATALOG_READY "catalog-$variant.log"
-            language=en_us
-            if [[ "$variant" == devkit ]]; then language=ru_ru; fi
+            language=ru_ru
             printf '%s\n' 'onboardAccessibility:false' 'guiScale:2' 'maxFps:45' 'renderDistance:4' \
               'pauseOnLostFocus:false' 'tutorialStep:none' "lang:$language" > run/options.txt
             timeout 8m xvfb-run -a -s '-screen 0 1280x720x24' \
@@ -152,7 +151,7 @@ jobs:
               test -s run/ci-story/base-help.png
               if grep -q CI_STORY_CATALOG_REQUEST "catalog-$variant.log"; then exit 1; fi
             else
-              for frame in installed installed-details guest empty workshop workshop-details search create failed; do
+              for frame in installed installed-details guest empty workshop workshop-details search more no-results create failed; do
                 test -s "run/ci-story/$variant-$frame.png"
               done
               grep -F "CI_STORY_CATALOG_REQUEST 4 ${language%_*}" "catalog-$variant.log"
@@ -160,7 +159,7 @@ jobs:
               rm "run/mods/mcfriend-$variant-development.jar"
             fi
           done
-          for frame in account hub project play revoked; do test -s "run/ci-story/devkit-$frame.png"; done
+          for frame in account hub form project play revoked; do test -s "run/ci-story/devkit-$frame.png"; done
           grep -F CI_STORY_REVOKED catalog-devkit.log
       - uses: actions/upload-artifact@v4
         if: always()

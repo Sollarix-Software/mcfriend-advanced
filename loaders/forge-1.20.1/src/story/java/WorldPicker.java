@@ -71,6 +71,9 @@ public final class WorldPicker extends Screen {
     @Override protected void init() {
         int x = width / 2;
         boolean narrow = width < 456;
+        // ObjectSelectionList also paints the areas above and below its viewport.
+        // Draw it before every control, including the header and search field.
+        rows = addRenderableWidget(new Rows());
         addRenderableWidget(mode(width, title, text(online ? "worlds" : "workshop"),
                 () -> minecraft.setScreen(online ? worlds : new WorldPicker(worlds, true))));
         if (online) {
@@ -83,13 +86,12 @@ public final class WorldPicker extends Screen {
         search.setMaxLength(128);
         search.setHint(text("hint"));
         search.setValue(input);
-        rows = addRenderableWidget(new Rows());
         submit = addRenderableWidget(Button.builder(text("search"), b -> reload(false))
-                .bounds(x - 150, height - 52, 98, 20).build());
+                .bounds(x - 150, height - 52, online ? 98 : 148, 20).build());
         more = addRenderableWidget(Button.builder(text("more"), b -> reload(true))
                 .bounds(x - 49, height - 52, 98, 20).build());
         refresh = addRenderableWidget(Button.builder(text("refresh"), b -> reload(false))
-                .bounds(x + 52, height - 52, 98, 20).build());
+                .bounds(x + (online ? 52 : 2), height - 52, online ? 98 : 148, 20).build());
         details = addRenderableWidget(Button.builder(text("details"), b -> showSelected())
                 .bounds(x - 150, height - 28, 148, 20).build());
         addRenderableWidget(Button.builder(Component.translatable("gui.back"), b -> onClose())

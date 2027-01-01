@@ -34,14 +34,14 @@ public final class StoryAcceptance {
         WORKSHOP, ONLINE_DETAIL, ONLINE_AGAIN, REFRESHED,
         SEARCH, MORE, CREATE, LINK, CONNECTED, LINKED_WORKSHOP, FORM, SAVE, PROJECT,
         CREATED, PAIRED_WORLDS, PAIRED_LOCAL, PAIRED_DETAIL, PAIRED_PLAY, PAIRED_AGAIN,
-        REOPEN, REVOKE, DENIED, WORKSHOP_AGAIN, FAILED, WORLDS_AGAIN, DONE
+        REOPEN, REVOKE, DENIED, WORKSHOP_AGAIN, FAILED, NO_RESULTS, WORLDS_AGAIN, DONE
     }
 
     private static final String CASE = System.getenv("MCFRIEND_STORY_CASE");
     private static final String HELP = "mcfriend.hub.story_help";
     private static final String KIT = "mcfriend_kit.";
     private static final String WORLD = "Ordinary Meadow";
-    private static final String PROJECT = "Lantern Crossing";
+    private static final String PROJECT = "Переправа у маяка";
     private static List<Path> existingProjects;
     private static Stage stage = Stage.TITLE;
     private static long entered = System.nanoTime();
@@ -174,11 +174,13 @@ public final class StoryAcceptance {
             }
             case SEARCH -> {
                 if (!card(screen, "Harbor Lights", "Workshop Harbor")) return;
+                capture(game, "more");
                 click(screen, KIT + "more");
                 next(Stage.MORE);
             }
             case MORE -> {
                 if (!card(screen, "Harbor Bridge", "Workshop Island")) return;
+                require(screen.getNarrationMessage().getString().contains("Harbor Lights"), "Lost the first results page");
                 Button create = checkButton(screen, KIT + "create", true);
                 require(create.getX() >= screen.width / 2 && create.getY() <= 32, "Create must be at top right");
                 capture(game, "search");
@@ -230,6 +232,7 @@ public final class StoryAcceptance {
                     next(Stage.DENIED);
                 } else {
                     existingProjects = projects();
+                    capture(game, "form");
                     type(screen, PROJECT);
                     next(Stage.SAVE);
                 }
@@ -278,6 +281,16 @@ public final class StoryAcceptance {
             case FAILED -> {
                 if (!card(screen, Component.translatable(KIT + "failed").getString(), "Workshop Harbor", "Harbor Lights")) return;
                 capture(game, "failed");
+                screen.children().stream().filter(EditBox.class::isInstance)
+                        .map(EditBox.class::cast).findFirst().orElseThrow().setValue("");
+                type(screen, "Маяк");
+                click(screen, KIT + "search");
+                next(Stage.NO_RESULTS);
+            }
+            case NO_RESULTS -> {
+                if (!card(screen, Component.translatable(KIT + "empty_online").getString(),
+                        Component.translatable(KIT + "failed").getString(), "Harbor Lights")) return;
+                capture(game, "no-results");
                 click(screen, KIT + "workshop");
                 next(Stage.WORLDS_AGAIN);
             }
@@ -288,9 +301,10 @@ public final class StoryAcceptance {
     // A real Anvil level header keeps the vanilla singleplayer list from redirecting to world creation.
     // No chunks are needed because the probe only visits the picker and never joins the world.
     private static void saveWorld() throws IOException {
-        Path directory = Files.createDirectories(Path.of("saves", "CI-Ordinary-Meadow"));
+        Path directory = Files.createDirectories(Path.of("saves")).resolve("CI-Ordinary-Meadow");
+        if (Files.exists(directory)) return;
+        Files.createDirectory(directory);
         Path file = directory.resolve("level.dat");
-        if (Files.exists(file)) return;
         var current = SharedConstants.getCurrentVersion();
         int dataVersion = current.getDataVersion().getVersion();
         CompoundTag version = new CompoundTag();
@@ -326,7 +340,7 @@ public final class StoryAcceptance {
             Button button = checkButton(screen, KIT + mode, mode.equals(current));
             if (button != null) {
                 require(button.getX() <= 24 && button.getY() <= 32, "Mode switch must be at top left");
-                require(!button.getMessage().getString().equals(KIT + mode), "Untranslated mode switch");
+                require(!button.getMessage().getString().contains(KIT + mode), "Untranslated mode switch");
             }
         }
     }
@@ -437,6 +451,14 @@ public final class StoryAcceptance {
         Path directory = Files.createDirectories(Path.of("ci-story"));
         try (NativeImage image = Screenshot.takeScreenshot(game.getMainRenderTarget())) {
             image.writeToFile(directory.resolve(CASE + "-" + name + ".png"));
+            if (name.equals("installed") || name.equals("workshop")) {
+                // A widget can accept mouse events even if the list has painted over its frame.
+                EditBox field = game.screen.children().stream().filter(EditBox.class::isInstance)
+                        .map(EditBox.class::cast).findFirst().orElseThrow();
+                int scale = image.getWidth() / game.screen.width;
+                int x = (field.getX() - 1) * scale, y = (field.getY() + 10) * scale;
+                require((image.getPixelRGBA(x, y) & 255) >= 150, "Search border obscured by list");
+            }
         }
     }
 

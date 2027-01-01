@@ -19,7 +19,7 @@
   "mcfriend_kit.account_hint": "Для прохождения и создания карт зарегистрируйтесь в Borya Hub и подключите этот профиль Minecraft. Если вы уже зарегистрированы, войдите на сайте и подтвердите код из игры.",
   "mcfriend_kit.link": "Подключить профиль",
   "mcfriend_kit.need_devkit": "Для создания нужен DevKit",
-  "mcfriend_kit.replace_kit": "Скачайте DevKit для своей версии Minecraft из Borya Hub. Закройте игру и замените UserKit на DevKit в папке mods. С ним можно и создавать, и проходить карты. В учебном каталоге скачивание пока отключено.",
+  "mcfriend_kit.replace_kit": "Скачайте DevKit для своей версии Minecraft из Borya Hub. Закройте игру и замените UserKit на DevKit в папке mods. Для создания карты подключите аккаунт Borya Hub. В учебном каталоге скачивание пока отключено.",
   "mcfriend_kit.get_devkit": "Открыть Borya Hub",
   "mcfriend_kit.project.name": "Название карты",
   "mcfriend_kit.project.language": "Язык карты: %s",
