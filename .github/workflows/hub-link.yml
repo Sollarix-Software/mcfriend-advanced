@@ -50,7 +50,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p run
-          printf '%s\n' 'onboardAccessibility:false' 'guiScale:2' 'maxFps:45' \
+          printf '%s\n' 'onboardAccessibility:false' 'guiScale:2' 'maxFps:45' 'renderDistance:4' 'simulationDistance:5' \
             'pauseOnLostFocus:false' 'lang:en_us' > run/options.txt
           python3 -u "$GITHUB_WORKSPACE/tools/ci/hub-link/fixture.py" > hub-fixture.log &
           fixture=$!
@@ -62,6 +62,10 @@ jobs:
           grep -F 'CI_HUB_ROTATION_OK' hub-fixture.log
           grep -F 'CI_HUB_ROTATED_ACCESS_REVOKED' hub-fixture.log
           grep -F 'CI_HUB_WARDROBE_OK' hub-fixture.log
+          grep -F 'CI_HUB_PRESENCE_OK' hub-client.log
+          for frame in settings left-blue left-red right-red hidden companion-blue companion-red; do
+            test -s "run/ci-hub/$frame.png"
+          done
           test -s run/ci-hub/code.png
           test -s run/ci-hub/connected.png
           test -s run/ci-hub/summer.png

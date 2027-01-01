@@ -28,6 +28,14 @@ final class HubSession {
     HubSession(Executor game) { this.game = game; }
 
     Status status() { return status; }
+    HubClient.Access access() { return access; }
+    boolean renewing() { return paired() && now() >= expiresAt; }
+
+    void expireAccess() {
+        if (canRefresh()) {
+            expiresAt = nextRequest = now();
+        }
+    }
     HubClient.Device device() { return device; }
     HubClient.Appearance appearance() { return appearance; }
     boolean canRefresh() { return paired() && !busy && status != Status.THROTTLED; }

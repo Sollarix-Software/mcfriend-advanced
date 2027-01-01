@@ -56,7 +56,10 @@ mixin {
     add sourceSets.main, 'mcfriend.refmap.json'
     config 'mcfriend.mixins.json'
     config 'mcfriend.client.mixins.json'
-    if (!neoForge) config 'mcfriend.tacz-forge.mixins.json'
+    if (!neoForge) {
+        config 'mcfriend.tacz-forge.mixins.json'
+        config 'mcfriend.hub-forge.mixins.json'
+    }
 }
 
 repositories {
@@ -143,7 +146,7 @@ tasks.named('jar', Jar).configure {
     if (neoForge) exclude 'mcfriend.tacz-forge.mixins.json'
     manifest {
         def configs = 'mcfriend.mixins.json,mcfriend.client.mixins.json'
-        if (!neoForge) configs += ',mcfriend.tacz-forge.mixins.json'
+        if (!neoForge) configs += ',mcfriend.tacz-forge.mixins.json,mcfriend.hub-forge.mixins.json'
         attributes 'MixinConfigs': configs,
                    'Specification-Title': project.archives_base_name,
                    'Specification-Vendor': 'donila',

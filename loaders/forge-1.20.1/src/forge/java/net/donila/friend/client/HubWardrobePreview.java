@@ -4,6 +4,7 @@ import java.util.List;
 import net.donila.friend.entity.CompanionLooks;
 import net.donila.friend.entity.EarStyle;
 import net.donila.friend.forge.hub.HubClient;
+import net.donila.friend.forge.hub.PresenceClient;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
@@ -15,6 +16,10 @@ public final class HubWardrobePreview {
     private final WardrobePreview model = new WardrobePreview();
 
     public record Look(int skin, int scarf, int ears, List<Component> labels) {}
+
+    public static int ears(PresenceClient.Look look) {
+        return EarStyle.encode(SHAPES.indexOf(look.earShape()), look.moving());
+    }
 
     public static Look describe(HubClient.Appearance appearance) {
         HubClient.Preset preset = appearance.active();
