@@ -3,7 +3,8 @@ import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from time import monotonic
 
-SCOPES = ["appearance:read", "appearance:write", "presence:read", "presence:publish"]
+SCOPES = ["appearance:read", "appearance:write", "presence:read", "presence:publish",
+          "settings:read", "settings:write", "relationship:read", "relationship:write"]
 DEVICE = "f629a466-ab0e-404d-8807-261c4bf43575"
 RETRY_AFTER = 6
 PRESETS = [

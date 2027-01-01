@@ -4,6 +4,9 @@
   "package": "net.donila.friend.forge.hub.mixin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "mcfriend.refmap.json",
-  "client": ["HubTabIcon", "HubRenderStyle"],
+  "client": [
+    "HubTabIcon", "HubRenderStyle", "HubRelationEvents",
+    "HubBehavior", "HubWorkOptions", "HubWalking", "HubHitReactions"
+  ],
   "injectors": { "defaultRequire": 1 }
 }

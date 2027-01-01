@@ -32,6 +32,7 @@ public final class HubLinkScreen extends Screen {
     private Button action;
     private Button back;
     private Button inGame;
+    private Button cloud;
 
     @SubscribeEvent
     public static void menu(ScreenEvent.Init.Post event) {
@@ -59,6 +60,8 @@ public final class HubLinkScreen extends Screen {
         int row = height / 2 + 51;
         inGame = addRenderableWidget(Button.builder(text("game"), button -> HubPresence.gameSettings(this))
                 .bounds(left, height / 2 - 98, 91, 17).build());
+        cloud = addRenderableWidget(Button.builder(text("cloud"), button -> minecraft.setScreen(new HubCloudScreen(this)))
+                .bounds(left + 191, height / 2 - 98, 91, 17).build());
         toggle = addRenderableWidget(Button.builder(text("device"), button -> {
             details = !details;
             updateButtons();
@@ -106,7 +109,7 @@ public final class HubLinkScreen extends Screen {
         toggle.setMessage(text(details ? "wardrobe" : "device"));
         boolean pending = !SESSION.code().isEmpty();
         action.active = SESSION.status() != HubSession.Status.REQUESTING;
-        inGame.active = !pending && action.active;
+        cloud.active = inGame.active = !pending && action.active;
         action.setMessage(text(SESSION.paired() ? "forget" : pending ? "open" : "connect"));
         back.setMessage(Component.translatable(pending || !action.active ? "gui.cancel" : "gui.back"));
     }
@@ -162,7 +165,6 @@ public final class HubLinkScreen extends Screen {
         graphics.fill(x - 151, y - 104, x + 151, y + 104, 0xED141A22);
         graphics.fill(x - 151, y - 104, x + 151, y - 102, 0xFFFFB85B);
         graphics.drawCenteredString(font, title, x, y - 89, 0xFFFFFF);
-        graphics.drawString(font, "CI", x + 125, y - 89, 0xFFB85B);
         graphics.drawCenteredString(font, statusText(), x, y - 74,
                 SESSION.status() == HubSession.Status.CONNECTED ? 0x90EEB1 : 0xFFCF88);
 
@@ -180,10 +182,12 @@ public final class HubLinkScreen extends Screen {
                 HubClient.Device device = SESSION.device();
                 if (device != null) {
                     graphics.drawCenteredString(font, font.plainSubstrByWidth(device.name(), 275), x, y - 40, 0xFFFFFF);
-                    drawScopes(graphics, device, "appearance:", y - 11);
-                    drawScopes(graphics, device, "presence:", y + 3);
+                    drawScopes(graphics, device, "appearance:", y - 23);
+                    drawScopes(graphics, device, "presence:", y - 11);
+                    drawScopes(graphics, device, "settings:", y + 1);
+                    drawScopes(graphics, device, "relationship:", y + 13);
                 }
-                graphics.drawCenteredString(font, text("revoke"), x, y + 24, 0xCCD4DF);
+                graphics.drawCenteredString(font, text("revoke"), x, y + 31, 0xCCD4DF);
             } else if (currentLook() != null) {
                 preview.draw(graphics, font, look, x, y, mouseX, mouseY);
             } else if (SESSION.status() == HubSession.Status.CONNECTED) {
