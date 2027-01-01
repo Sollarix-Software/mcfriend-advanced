@@ -14,7 +14,7 @@ final class MyBoryaScreen extends Screen {
     private final Registration kit;
 
     MyBoryaScreen(Screen parent, Registration kit) {
-        super(Component.translatable("mcfriend.story.title"));
+        super(Component.translatable("mcfriend.hub.title"));
         this.parent = parent;
         this.kit = kit;
     }
@@ -22,7 +22,7 @@ final class MyBoryaScreen extends Screen {
     @Override
     protected void init() {
         int x = width / 2 - 100, y = height / 2 + (HubBinding.ENABLED ? -6 : 6);
-        addRenderableWidget(Button.builder(Component.translatable("mcfriend.story.open"),
+        addRenderableWidget(Button.builder(Component.translatable("mcfriend.hub.stories"),
                 button -> minecraft.setScreen(new StoriesScreen(this, kit))).bounds(x, y, 200, 20).build());
         if (HubBinding.ENABLED) {
             addRenderableWidget(Button.builder(Component.literal("Borya Hub"),

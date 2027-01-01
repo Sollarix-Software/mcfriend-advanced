@@ -41,8 +41,7 @@ public final class HubLinkScreen extends Screen {
         if (stories.isEmpty() && !HubBinding.ENABLED) return;
         Screen screen = event.getScreen();
         if (screen instanceof TitleScreen || (screen instanceof PauseScreen && !screen.children().isEmpty())) {
-            Component label = stories.isPresent() ? Component.translatable("mcfriend.story.title") : text("title");
-            event.addListener(Button.builder(label, button -> Minecraft.getInstance().setScreen(
+            event.addListener(Button.builder(text("title"), button -> Minecraft.getInstance().setScreen(
                     stories.<Screen>map(kit -> new MyBoryaScreen(screen, kit)).orElseGet(() -> new HubLinkScreen(screen))))
                     .bounds(8, 6, 94, 20).build());
         }

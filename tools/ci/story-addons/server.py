@@ -13,13 +13,16 @@ import zipfile
 CI = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(CI))
 from serene_seasons import FORGE, install_loader, running
+from shared_classes import verify_story_boundary
 
 
 TARGET = "forge-1.20.1"
 BASE = "mcfriend"
 USER = "mcfriend_userkit"
 DEV = "mcfriend_devkit"
-VERSION = "1.1.1"
+VERSION = next(line.partition("=")[2].strip()
+               for line in (CI.parents[1] / "version.properties").read_text(encoding="utf-8").splitlines()
+               if line.startswith("mod_version="))
 BASE_RANGE = "[1.1.1,1.2)"
 ADDON_VERSION = "0.1.0"
 PACKAGE = "net/donila/friend/"
@@ -45,6 +48,9 @@ def packages():
                 if len(names) != len(set(names)) or any(n.endswith(".jar") for n in names):
                     raise ValueError(f"{path}: duplicate entries or embedded JAR")
                 meta = tomllib.loads(jar.read(METADATA).decode("utf-8"))
+                if folder == "libs":
+                    verify_story_boundary(jar)
+                    print("CI_STORY_BOUNDARY_OK")
             mod, = meta["mods"]
             key = mod["modId"]
             if key not in expected or key in jars or meta["modLoader"] != "javafml":
@@ -85,11 +91,14 @@ def packages():
 
 
 def version_fixture(source, version, destination):
-    # Change only the version Forge reads. Never rewrite a build artifact in place.
+    # Keep the originals intact. Simulate an older API-less build with the same version
+    # or change only the version that Forge reads from mods.toml.
     with zipfile.ZipFile(source) as jar, zipfile.ZipFile(destination, "w") as fixture:
         for entry in jar.infolist():
+            if version is None and entry.filename.startswith(PACKAGE + "story/"):
+                continue
             data = jar.read(entry)
-            if entry.filename == METADATA:
+            if version is not None and entry.filename == METADATA:
                 data = data.replace(f'"{VERSION}"'.encode(), f'"{version}"'.encode(), 1)
                 if tomllib.loads(data.decode("utf-8"))["mods"][0]["version"] != version:
                     raise ValueError("Could not set the incompatible mod version")
@@ -107,7 +116,10 @@ def rejection(directory, command, expected):
     text = log.read_text(encoding="utf-8", errors="replace")
     if result.returncode < 0 or 'For help, type "help"' in text or "STORY_HOST_READY" in text:
         raise RuntimeError(f"{directory.name}: not a clean rejection ({result.returncode})")
-    if expected == "conflict":
+    if expected in ("UserKit", "DevKit"):
+        if f"host_incompatible: {expected} {ADDON_VERSION} requires MCFriend Advanced with StoryHost 1.0" not in text:
+            raise RuntimeError(f"Missing host API diagnostic for {expected}")
+    elif expected == "conflict":
         if f"addon_conflict: DevKit {ADDON_VERSION}, UserKit {ADDON_VERSION}" not in text:
             raise RuntimeError("Missing conflict diagnostic for the two story add-ons")
     else:
@@ -164,6 +176,7 @@ def main():
         install_loader(root, TARGET, "java")
         older = version_fixture(base, "1.1.0", root / "mcfriend-older.jar")
         newer = version_fixture(base, "1.2.0", root / "mcfriend-newer.jar")
+        previous = version_fixture(base, None, root / "mcfriend-before-storyhost.jar")
         cases = [
             ("base", [base], "base"),
             ("userkit", [base, user], "userkit"),
@@ -173,6 +186,8 @@ def main():
             ("devkit-alone", [dev], (DEV, "[MISSING]")),
             ("userkit-too-old", [older, user], (USER, "1.1.0")),
             ("devkit-too-new", [newer, dev], (DEV, "1.2.0")),
+            ("userkit-no-api", [previous, user], "UserKit"),
+            ("devkit-no-api", [previous, dev], "DevKit"),
         ]
         with ThreadPoolExecutor(max_workers=2) as pool:
             jobs = [pool.submit(scenario, root, *case) for case in cases]

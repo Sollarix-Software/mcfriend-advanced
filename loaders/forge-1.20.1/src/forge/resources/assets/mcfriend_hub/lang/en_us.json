@@ -1,6 +1,5 @@
 {
-  "mcfriend.story.title": "My Borya",
-  "mcfriend.story.open": "Stories",
+  "mcfriend.hub.stories": "Stories",
   "mcfriend.hub.cloud": "Cloud",
   "mcfriend.hub.behavior": "Behavior · %s",
   "mcfriend.hub.upload": "Upload local",

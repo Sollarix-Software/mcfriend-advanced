@@ -1,6 +1,5 @@
 {
-  "mcfriend.story.title": "Мой Боря",
-  "mcfriend.story.open": "Истории",
+  "mcfriend.hub.stories": "Истории",
   "mcfriend.hub.cloud": "Облако",
   "mcfriend.hub.behavior": "Поведение · %s",
   "mcfriend.hub.upload": "Загрузить местные",

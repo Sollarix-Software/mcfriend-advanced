@@ -15,7 +15,7 @@ final class StoriesScreen extends Screen {
     private final Component version;
 
     StoriesScreen(Screen parent, StoryHost.Registration kit) {
-        super(Component.translatable("mcfriend.story.open").append(" · ").append(kit.descriptor().kind().title()));
+        super(Component.translatable("mcfriend.hub.stories").append(" · ").append(kit.descriptor().kind().title()));
         this.parent = parent;
         this.description = Component.translatable(kit.menu().descriptionKey());
         var host = StoryHost.describe();

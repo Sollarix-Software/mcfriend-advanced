@@ -23,9 +23,8 @@ public final class StoryAcceptance {
     private enum Stage { TITLE, MENU, STORIES, BACK, RETURNED, DONE }
 
     private static final String CASE = System.getenv("MCFRIEND_STORY_CASE");
-    private static final String TITLE = "mcfriend.story.title";
-    private static final String OPEN = "mcfriend.story.open";
-    private static final String HUB = "mcfriend.hub.title";
+    private static final String TITLE = "mcfriend.hub.title";
+    private static final String OPEN = "mcfriend.hub.stories";
     private static Stage stage = Stage.TITLE;
     private static long entered = System.nanoTime();
     private static long visible;
@@ -63,8 +62,7 @@ public final class StoryAcceptance {
                 long count = screen.children().stream().filter(w -> w instanceof Button b
                         && "My Borya".equals(b.getMessage().getString())).count();
                 require(count == 1, "Expected exactly one My Borya button");
-                checkButton(screen, HUB, base);
-                checkButton(screen, TITLE, !base);
+                checkButton(screen, TITLE, true);
                 checkButton(screen, OPEN, false);
                 if (stage == Stage.RETURNED) {
                     stage = Stage.DONE;
@@ -72,7 +70,7 @@ public final class StoryAcceptance {
                     game.stop();
                     return;
                 }
-                click(screen, base ? HUB : TITLE);
+                click(screen, TITLE);
                 next(Stage.MENU);
             }
             case MENU -> {

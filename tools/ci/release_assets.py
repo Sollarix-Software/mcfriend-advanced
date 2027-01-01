@@ -103,9 +103,10 @@ def verify(path, version, mc, loader, *, check_client=False):
         if check_client:
             from client_assets import vanilla, verify_client
             verify_client(jar, mc, vanilla(mc), loader)
-        from shared_classes import verify_classes
+        from shared_classes import verify_classes, verify_story_boundary
         names = set(jar.namelist())
         verify_classes(names, target)
+        verify_story_boundary(jar)
         require(jar.testzip() is None and len(names) == len(jar.namelist()), path)
         require(jar.read(ICON).startswith(b'\x89PNG\r\n\x1a\n'), path)
         # BedPawRenderer draws directly. A block sprite here disables atlas mipmaps.
