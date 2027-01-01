@@ -16,10 +16,11 @@ import java.util.List;
 
 /** Blocking CI transport. The game calls it on a worker thread. */
 public final class HubClient {
-    private static final String API = "http://127.0.0.1:18080/v1";
+    static final String API = "http://127.0.0.1:18080/v1";
     public static final String VERIFICATION_URI = "http://127.0.0.1:4173/link";
     public static final List<String> SCOPES = List.of(
-            "appearance:read", "appearance:write", "presence:read", "presence:publish");
+            "appearance:read", "appearance:write", "presence:read", "presence:publish",
+            "settings:read", "settings:write", "relationship:read", "relationship:write");
 
     public record Link(String userCode, String deviceCode, String verificationUri, int expiresIn, int interval) {
         @Override public String toString() { return "Link[redacted]"; }

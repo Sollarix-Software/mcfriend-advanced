@@ -3,7 +3,8 @@ import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from time import monotonic
 
-SCOPES = ["appearance:read", "appearance:write", "presence:read", "presence:publish"]
+SCOPES = ["appearance:read", "appearance:write", "presence:read", "presence:publish",
+          "settings:read", "settings:write", "relationship:read", "relationship:write"]
 DEVICE = "f629a466-ab0e-404d-8807-261c4bf43575"
 RETRY_AFTER = 6
 PRESETS = [
@@ -45,11 +46,15 @@ class Hub(BaseHTTPRequestHandler):
             state.name = body["name"]
             state.attempt += 1
             state.scopes = ["appearance:write"] if state.attempt == 4 else ["appearance:read"]
+            if state.attempt == 7:
+                state.scopes = ["settings:read", "relationship:read", "relationship:write"]
+                state.actions = set()
+                state.applied = False
             state.wardrobe_reads = 0
             state.polls = 0
             state.generation = 0
             state.due = monotonic() + 1
-            # The last attempt deliberately violates the eight-letter contract.
+            # The sixth attempt deliberately violates the eight-letter contract.
             self.send(200, {
                 "user_code": "DEMO1234" if state.attempt == 6 else "DEMOLINK", "device_code": "test-device",
                 "verification_uri": "http://127.0.0.1:4173/link", "expires_in": 60, "interval": 1,
@@ -77,8 +82,37 @@ class Hub(BaseHTTPRequestHandler):
                 return
             print("CI_HUB_ROTATION_OK", flush=True)
             self.tokens(2)
+        elif self.memory(body):
+            return
         else:
             self.send(400, {"code": "unexpected_request"})
+
+    def memory(self, body=None):
+        state = self.server
+        if state.attempt != 7 or self.headers.get("Authorization") != "Bearer test-access-1":
+            return False
+        context = "ci-memory"
+        if self.path == "/v1/me/sync/capabilities" and "behavior.singleplayer.v1" in body["features"]:
+            self.send(200, {"settings": {"syncContext": context, "features": ["behavior.singleplayer.v1"]}})
+        elif self.path == "/v1/me/settings":
+            self.send(200, {"syncContext": context, "revision": 1, "behavior": {"reactToHits": False}})
+        elif self.path == "/v1/me/sync/ack":
+            state.applied |= "behavior" in body["saved"]
+            self.send_response(204)
+            self.end_headers()
+        elif self.path == "/v1/me/relationship/events":
+            for event in body["events"]:
+                state.actions.add(event["type"])
+            self.send(200, {"accepted": [event["eventId"] for event in body["events"]]})
+        elif self.path == "/v1/me/relationship":
+            actions = state.actions
+            self.send(200, {"revision": len(actions), "memories": [], "attitude": "known",
+                            "metAt": "2026-01-01T00:00:00Z" if "met" in actions else None,
+                            "friendship": 2 if "gift" in actions else int("fed" in actions),
+                            "trust": 5, "togetherSeconds": int("together" in actions and state.applied)})
+        else:
+            return False
+        return True
 
     def limited(self, operation):
         state = self.server
@@ -122,6 +156,8 @@ class Hub(BaseHTTPRequestHandler):
             self.send(400, {"code": "unexpected_request"})
         elif self.path == "/v1/me/appearance":
             self.wardrobe()
+        elif self.memory():
+            return
         elif self.path != "/v1/me/installation":
             self.send(400, {"code": "unexpected_request"})
         elif state.generation == 2:

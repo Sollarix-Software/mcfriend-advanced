@@ -63,6 +63,9 @@ jobs:
           grep -F 'CI_HUB_ROTATED_ACCESS_REVOKED' hub-fixture.log
           grep -F 'CI_HUB_WARDROBE_OK' hub-fixture.log
           grep -F 'CI_HUB_PRESENCE_OK' hub-client.log
+          grep -F 'CI_HUB_CLOUD_GAME_OK' hub-client.log
+          grep -F 'CI_HUB_CLOUD_WORLD_OK' hub-client.log
+          test -s run/ci-hub/cloud.png
           for frame in settings left-blue left-red right-red hidden companion-blue companion-red; do
             test -s "run/ci-hub/$frame.png"
           done

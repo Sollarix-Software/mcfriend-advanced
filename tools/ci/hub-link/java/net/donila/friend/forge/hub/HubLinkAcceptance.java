@@ -19,7 +19,7 @@ public final class HubLinkAcceptance {
     private enum Stage {
         TITLE, READY, DENIED, EXPIRED, CODE, SLOW, READ_LIMIT, CONNECTED,
         REFRESH_LIMIT, REVOKED, AGAIN, FORGOTTEN, DEFAULT, SUMMER, WINTER,
-        OFFLINE, RECOVERED, NO_ACCESS, LOST, INVALID_CODE, GAME, DONE
+        OFFLINE, RECOVERED, NO_ACCESS, LOST, INVALID_CODE, CLOUD, GAME, DONE
     }
     private static Stage stage = Stage.TITLE;
     private static long entered = System.nanoTime();
@@ -43,6 +43,18 @@ public final class HubLinkAcceptance {
                 }
                 return;
             }
+            if (stage == Stage.CLOUD) {
+                if (!(screen instanceof HubCloudScreen)) return;
+                if (visible == 0) visible = System.nanoTime();
+                if (System.nanoTime() - visible < 400_000_000L) return;
+                capture(game, "cloud");
+                click(screen, "Behavior · Off");
+                click(screen, "Behavior · On");
+                click(screen, "Back");
+                click(game.screen, "In game");
+                next(Stage.GAME);
+                return;
+            }
             if (stage == Stage.GAME) {
                 if (!(screen instanceof HubGameScreen)) return;
                 if (visible == 0) visible = System.nanoTime();
@@ -52,6 +64,8 @@ public final class HubLinkAcceptance {
                 click(screen, "Show my Borya to others · Off");
                 next(Stage.DONE);
                 PresenceChecks.run();
+                CloudGameChecks.run();
+                System.out.println("CI_HUB_CLOUD_GAME_OK");
                 PresenceRendering.start(game);
                 return;
             }
@@ -134,7 +148,7 @@ public final class HubLinkAcceptance {
                 case INVALID_CODE -> {
                     button(screen, "Link profile");
                     System.out.println("CI_HUB_LINK_OK");
-                    click(screen, "In game");
+                    click(screen, "Cloud");
                 }
             }
             next(Stage.values()[stage.ordinal() + 1]);
