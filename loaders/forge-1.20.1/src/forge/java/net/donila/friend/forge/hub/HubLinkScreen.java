@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
+import net.donila.friend.client.HubWardrobePreview;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -21,6 +22,12 @@ import net.minecraftforge.fml.common.Mod;
 public final class HubLinkScreen extends Screen {
     private static final HubSession SESSION = new HubSession(task -> Minecraft.getInstance().execute(task));
     private final Screen parent;
+    private final HubWardrobePreview preview = new HubWardrobePreview();
+    private HubClient.Appearance displayed;
+    private HubWardrobePreview.Look look;
+    private boolean details;
+    private Button toggle;
+    private Button refresh;
     private Button action;
     private Button back;
 
@@ -46,6 +53,16 @@ public final class HubLinkScreen extends Screen {
 
     @Override
     protected void init() {
+        int left = width / 2 - 141;
+        int row = height / 2 + 51;
+        toggle = addRenderableWidget(Button.builder(text("device"), button -> {
+            details = !details;
+            updateButtons();
+        }).bounds(left, row, 139, 20).build());
+        refresh = addRenderableWidget(Button.builder(text("refresh"), button -> {
+            SESSION.open();
+            updateButtons();
+        }).bounds(left + 143, row, 139, 20).build());
         action = addRenderableWidget(Button.builder(text("connect"), button -> {
             if (SESSION.paired()) {
                 SESSION.forget();
@@ -55,14 +72,18 @@ public final class HubLinkScreen extends Screen {
                 SESSION.start();
             }
             updateButtons();
-        }).bounds(width / 2 - 102, height / 2 + 47, 204, 20).build());
+        }).bounds(left, row + 25, 182, 20).build());
         back = addRenderableWidget(Button.builder(Component.translatable("gui.back"), button -> onClose())
-                .bounds(width / 2 - 102, height / 2 + 71, 204, 20).build());
+                .bounds(left + 186, row + 25, 96, 20).build());
         updateButtons();
     }
 
     @Override public void onClose() { minecraft.setScreen(parent); }
-    @Override public void removed() { SESSION.close(); }
+    @Override public void removed() {
+        SESSION.close();
+        displayed = null;
+        look = null;
+    }
 
     @Override
     public void tick() {
@@ -71,10 +92,26 @@ public final class HubLinkScreen extends Screen {
     }
 
     private void updateButtons() {
+        if (SESSION.appearance() == null) {
+            displayed = null;
+            look = null;
+        }
+        if (!SESSION.paired()) details = false;
+        toggle.visible = toggle.active = refresh.visible = SESSION.paired();
+        refresh.active = SESSION.canRefresh();
+        toggle.setMessage(text(details ? "wardrobe" : "device"));
         boolean pending = !SESSION.code().isEmpty();
         action.active = SESSION.status() != HubSession.Status.REQUESTING;
         action.setMessage(text(SESSION.paired() ? "forget" : pending ? "open" : "connect"));
         back.setMessage(Component.translatable(pending || !action.active ? "gui.cancel" : "gui.back"));
+    }
+
+    private HubWardrobePreview.Look currentLook() {
+        if (displayed != SESSION.appearance()) {
+            displayed = SESSION.appearance();
+            look = displayed == null ? null : HubWardrobePreview.describe(displayed);
+        }
+        return look;
     }
 
     private Component statusText() {
@@ -87,7 +124,22 @@ public final class HubLinkScreen extends Screen {
     @Override
     public Component getNarrationMessage() {
         var message = title.copy().append(". ").append(statusText());
-        if (SESSION.paired()) return message.append(" ID " + SESSION.installationId());
+        if (SESSION.paired()) {
+            message.append(" ID " + SESSION.installationId());
+            if (details) {
+                if (SESSION.device() != null) {
+                    message.append(" " + SESSION.device().name());
+                    message.append(" " + String.join(", ", SESSION.device().scopes()));
+                }
+                return message.append(". ").append(text("revoke"));
+            }
+            if (currentLook() != null) {
+                for (var label : look.labels()) message.append(". ").append(label);
+            } else if (SESSION.status() == HubSession.Status.CONNECTED) {
+                message.append(". ").append(text("noRead"));
+            }
+            return message;
+        }
         if (!SESSION.code().isEmpty()) message.append(" " + SESSION.code());
         if (showWarning()) message.append(". ").append(text("checkDevices"));
         return message;
@@ -106,7 +158,7 @@ public final class HubLinkScreen extends Screen {
         graphics.fill(x - 151, y - 104, x + 151, y - 102, 0xFFFFB85B);
         graphics.drawCenteredString(font, title, x, y - 89, 0xFFFFFF);
         graphics.drawString(font, "CI", x + 125, y - 89, 0xFFB85B);
-        graphics.drawCenteredString(font, statusText(), x, y - 65,
+        graphics.drawCenteredString(font, statusText(), x, y - 74,
                 SESSION.status() == HubSession.Status.CONNECTED ? 0x90EEB1 : 0xFFCF88);
 
         if (!SESSION.code().isEmpty()) {
@@ -118,14 +170,23 @@ public final class HubLinkScreen extends Screen {
             graphics.pose().popPose();
             graphics.drawCenteredString(font, text("expires", SESSION.secondsLeft()), x, y + 10, 0xCCD4DF);
         } else if (SESSION.paired()) {
-            HubClient.Device device = SESSION.device();
-            if (device != null) {
-                graphics.drawCenteredString(font, font.plainSubstrByWidth(device.name(), 275), x, y - 46, 0xFFFFFF);
-                drawScopes(graphics, device, "appearance:", y - 11);
-                drawScopes(graphics, device, "presence:", y + 3);
+            graphics.drawCenteredString(font, "ID " + SESSION.installationId(), x, y - 62, 0xBDD2E7);
+            if (details) {
+                HubClient.Device device = SESSION.device();
+                if (device != null) {
+                    graphics.drawCenteredString(font, font.plainSubstrByWidth(device.name(), 275), x, y - 40, 0xFFFFFF);
+                    drawScopes(graphics, device, "appearance:", y - 11);
+                    drawScopes(graphics, device, "presence:", y + 3);
+                }
+                graphics.drawCenteredString(font, text("revoke"), x, y + 24, 0xCCD4DF);
+            } else if (currentLook() != null) {
+                preview.draw(graphics, font, look, x, y, mouseX, mouseY);
+            } else if (SESSION.status() == HubSession.Status.CONNECTED) {
+                graphics.drawCenteredString(font, text("noRead"), x, y - 16, 0xFFFFFF);
+                graphics.drawCenteredString(font, text("readHint"), x, y + 3, 0xCCD4DF);
+            } else if (SESSION.status() != HubSession.Status.CHECKING) {
+                graphics.drawCenteredString(font, text("unavailable"), x, y - 10, 0xCCD4DF);
             }
-            graphics.drawCenteredString(font, "ID " + SESSION.installationId(), x, y - 30, 0xDDEAFF);
-            graphics.drawCenteredString(font, text("revoke"), x, y + 24, 0xCCD4DF);
         } else {
             graphics.drawCenteredString(font, text("hint"), x, y - 36, 0xFFFFFF);
             graphics.drawCenteredString(font, text("permissions"), x, y - 17, 0xDDEAFF);

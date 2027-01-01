@@ -6,6 +6,12 @@ from time import monotonic
 SCOPES = ["appearance:read", "appearance:write", "presence:read", "presence:publish"]
 DEVICE = "f629a466-ab0e-404d-8807-261c4bf43575"
 RETRY_AFTER = 6
+PRESETS = [
+    {"id": "p_winter", "title": "Snow", "skin": "silver", "scarf": "blue",
+     "ears": {"shape": "folded", "moving": False}},
+    {"id": "p_summer", "title": "Sunset", "skin": "ginger", "scarf": "red",
+     "ears": {"shape": "tufted", "moving": True}},
+]
 
 
 class Hub(BaseHTTPRequestHandler):
@@ -28,8 +34,8 @@ class Hub(BaseHTTPRequestHandler):
         self.send(200, {
             "access_token": f"test-access-{generation}",
             "refresh_token": f"test-refresh-{generation}",
-            "token_type": "Bearer", "expires_in": 12 if generation == 1 else 900,
-            "installationId": DEVICE, "scopes": SCOPES[:1],
+            "token_type": "Bearer", "expires_in": 12 if generation == 1 and self.server.attempt == 3 else 900,
+            "installationId": DEVICE, "scopes": self.server.scopes,
         })
 
     def do_POST(self):
@@ -38,12 +44,14 @@ class Hub(BaseHTTPRequestHandler):
         if self.path == "/v1/device-links" and body.get("scopes") == SCOPES and body.get("name"):
             state.name = body["name"]
             state.attempt += 1
+            state.scopes = ["appearance:write"] if state.attempt == 4 else ["appearance:read"]
+            state.wardrobe_reads = 0
             state.polls = 0
             state.generation = 0
             state.due = monotonic() + 1
             # The last attempt deliberately violates the eight-letter contract.
             self.send(200, {
-                "user_code": "DEMO1234" if state.attempt == 5 else "DEMOLINK", "device_code": "test-device",
+                "user_code": "DEMO1234" if state.attempt == 6 else "DEMOLINK", "device_code": "test-device",
                 "verification_uri": "http://127.0.0.1:4173/link", "expires_in": 60, "interval": 1,
             })
         elif self.path == "/v1/device-links/token" and body == {"device_code": "test-device"}:
@@ -83,10 +91,38 @@ class Hub(BaseHTTPRequestHandler):
             return True
         return False
 
+    def wardrobe(self):
+        state = self.server
+        if "appearance:read" not in state.scopes:
+            self.send(401, {"code": "unexpected_read"})
+            return
+        state.wardrobe_reads += 1
+        step = state.wardrobe_reads if state.attempt == 5 else 2
+        if step == 4:
+            self.send(503, {"code": "temporarily_unavailable"})
+            return
+        if step == 6:
+            self.send(403, {"code": "insufficient_scope"})
+            return
+        if step == 7:
+            print("CI_HUB_WARDROBE_OK", flush=True)
+            self.send(401, {"code": "authentication_required"})
+            return
+        selected = None if step == 1 else "p_summer" if step == 2 else "p_winter"
+        self.send(200, {
+            "schemaVersion": 1, "syncContext": "test-session", "revision": step, "omitted": [],
+            "appearanceRevision": step,
+            "appearance": {"name": "Mica" if step <= 2 else "Luna", "activePresetId": selected,
+                           "presets": PRESETS if selected else []},
+        })
+
     def do_GET(self):
         state = self.server
-        if (self.path != "/v1/me/installation"
-                or self.headers.get("Authorization") != f"Bearer test-access-{state.generation}"):
+        if self.headers.get("Authorization") != f"Bearer test-access-{state.generation}":
+            self.send(400, {"code": "unexpected_request"})
+        elif self.path == "/v1/me/appearance":
+            self.wardrobe()
+        elif self.path != "/v1/me/installation":
             self.send(400, {"code": "unexpected_request"})
         elif state.generation == 2:
             print("CI_HUB_ROTATED_ACCESS_REVOKED", flush=True)
@@ -97,7 +133,7 @@ class Hub(BaseHTTPRequestHandler):
             state.read_device = True
             self.send(200, {
                 "deviceId": DEVICE, "name": state.name, "revision": 0,
-                "lastSeenAt": "2026-01-01T00:00:00Z", "scopes": SCOPES[:1],
+                "lastSeenAt": "2026-01-01T00:00:00Z", "scopes": state.scopes,
             })
 
 

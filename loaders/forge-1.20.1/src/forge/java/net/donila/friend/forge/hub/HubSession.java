@@ -17,6 +17,7 @@ final class HubSession {
     private HubClient.Link link;
     private HubClient.Access access;
     private HubClient.Device device;
+    private HubClient.Appearance appearance;
     private Status status = Status.READY;
     private boolean busy;
     private long generation;
@@ -28,6 +29,8 @@ final class HubSession {
 
     Status status() { return status; }
     HubClient.Device device() { return device; }
+    HubClient.Appearance appearance() { return appearance; }
+    boolean canRefresh() { return paired() && !busy && status != Status.THROTTLED; }
     boolean paired() { return access != null; }
     String code() {
         if (link == null) return "";
@@ -41,7 +44,8 @@ final class HubSession {
     private static long now() { return System.nanoTime() / 1_000_000; }
 
     void open() {
-        if (paired() && !busy && status != Status.THROTTLED) {
+        if (canRefresh()) {
+            appearance = null;
             status = Status.CHECKING;
             nextRequest = now();
         }
@@ -72,6 +76,7 @@ final class HubSession {
         access = null;
         link = null;
         device = null;
+        appearance = null;
         status = message;
     }
 
@@ -88,17 +93,36 @@ final class HubSession {
                 if (now() >= expiresAt) {
                     request(() -> api.refresh(current), this::remember, error -> accessFailed(error, true));
                 } else {
-                    request(() -> api.installation(current), result -> {
-                        device = result;
-                        status = Status.CONNECTED;
-                        nextRequest = Math.min(now() + 15_000, expiresAt);
-                    }, error -> accessFailed(error, false));
+                    request(() -> api.installation(current), this::readAppearance, error -> accessFailed(error, false));
                 }
             }
         }
     }
 
+    private void readAppearance(HubClient.Device result) {
+        device = result;
+        if (!device.scopes().contains("appearance:read")) {
+            connected(null);
+            return;
+        }
+        HubClient.Access current = access;
+        request(() -> api.appearance(current), this::connected, error -> {
+            if (error instanceof HubClient.Failure failure && failure.status() == 403) {
+                connected(null);
+            } else {
+                accessFailed(error, false);
+            }
+        });
+    }
+
+    private void connected(HubClient.Appearance result) {
+        appearance = result;
+        status = Status.CONNECTED;
+        nextRequest = Math.min(now() + 15_000, expiresAt);
+    }
+
     private void accessFailed(Exception error, boolean refreshing) {
+        appearance = null;
         if (error instanceof HubClient.Failure failure && failure.status() == 429) {
             // The server rejects the request before consuming the refresh token.
             status = Status.THROTTLED;
@@ -116,6 +140,8 @@ final class HubSession {
 
     private void remember(HubClient.Access result) {
         link = null;
+        device = null;
+        appearance = null;
         access = result;
         int lifetime = result.expiresIn();
         expiresAt = now() + (lifetime - Math.min(30, lifetime / 4)) * 1000L;
