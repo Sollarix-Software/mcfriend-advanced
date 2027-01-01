@@ -102,7 +102,7 @@ def verify(path, version, mc, loader, *, check_client=False):
     with zipfile.ZipFile(path) as jar:
         if check_client:
             from client_assets import vanilla, verify_client
-            verify_client(jar, mc, vanilla(mc))
+            verify_client(jar, mc, vanilla(mc), loader)
         from shared_classes import verify_classes
         names = set(jar.namelist())
         verify_classes(names, target)
