@@ -2,7 +2,6 @@ package net.donila.friend.forge.hub;
 
 import java.net.URI;
 import java.util.Locale;
-import java.util.stream.Collectors;
 import net.donila.friend.client.HubWardrobePreview;
 import net.donila.friend.client.ModSettingsScreen;
 import net.donila.friend.client.SettingsPanel;
@@ -72,7 +71,7 @@ public final class HubPanel implements SettingsPanel.Page {
 
     private boolean pending() { return !SESSION.code().isEmpty() || SESSION.status() == HubSession.Status.REQUESTING; }
     private String state() {
-        return SESSION.status() + "/" + SESSION.paired() + "/" + pending() + "/" + SESSION.canExtend()
+        return SESSION.status() + "/" + SESSION.paired() + "/" + pending()
                 + "/" + SESSION.canRefresh() + "/" + (section == Section.CLOUD ? options.state() : "");
     }
 
@@ -101,10 +100,9 @@ public final class HubPanel implements SettingsPanel.Page {
             if (SESSION.paired() && !pending()) {
                 panel.action(0, bottom - 45, half, 20, label(details ? "wardrobe" : "device"), true, false,
                         () -> { details = !details; panel.refresh(); });
-                panel.action(half + 4, bottom - 45, w - half - 4, 20, label(details ? "extend" : "refresh"),
-                        details ? SESSION.canExtend() : SESSION.canRefresh(), true, () -> {
-                            if (details) SESSION.extend();
-                            else SESSION.open();
+                panel.action(half + 4, bottom - 45, w - half - 4, 20, label("refresh"),
+                        SESSION.canRefresh(), true, () -> {
+                            SESSION.open();
                             panel.refresh();
                         });
             }
@@ -152,12 +150,7 @@ public final class HubPanel implements SettingsPanel.Page {
             if (details) {
                 if (SESSION.device() != null) {
                     message.append(" " + SESSION.device().name());
-                    message.append(". ").append(text("revision", SESSION.device().revision()));
-                    message.append(" " + String.join(", ", SESSION.device().scopes()));
-                    message.append(". ").append(text("extendHint"));
-                    for (String scope : HubClient.SCOPES) {
-                        if (!SESSION.device().scopes().contains(scope)) message.append(" +" + scope);
-                    }
+                    message.append(". ").append(text(accessLabel(SESSION.device())));
                 }
                 return message.append(". ").append(text("revoke"));
             }
@@ -170,6 +163,10 @@ public final class HubPanel implements SettingsPanel.Page {
         }
         if (showWarning()) message.append(". ").append(text("checkDevices"));
         return message;
+    }
+
+    private static String accessLabel(HubClient.Device device) {
+        return device.scopes().containsAll(HubClient.SCOPES) ? "fullAccess" : "reconnect";
     }
 
     private boolean showWarning() {
@@ -196,17 +193,12 @@ public final class HubPanel implements SettingsPanel.Page {
             if (details) {
                 HubClient.Device device = SESSION.device();
                 if (device != null) {
-                    panel.line(24, device.name() + " · " + label("revision", device.revision()), WHITE);
+                    boolean full = device.scopes().containsAll(HubClient.SCOPES);
+                    panel.line(23, device.name(), WHITE);
                     panel.line(36, "ID " + SESSION.installationId(), MUTED);
-                    String[] groups = {"appearance:", "presence:", "settings:", "relationship:", "library:"};
-                    for (int i = 0; i < groups.length; i++) {
-                        String prefix = groups[i];
-                        String values = HubClient.SCOPES.stream().filter(scope -> scope.startsWith(prefix))
-                                .map(scope -> device.scopes().contains(scope) ? scope : "+" + scope)
-                                .collect(Collectors.joining("   "));
-                        panel.line(49 + i * Math.min(14, (height - 110) / 5), values, WHITE);
-                    }
-                    panel.line(height - 58, label("extendHint"), MUTED);
+                    panel.wrap(54, 2, label(accessLabel(device)), full ? GREEN : GOLD);
+                    if (full && height >= 176) panel.wrap(70, 3, label("permissions"), WHITE);
+                    panel.wrap(height - 70, 2, label("revoke"), MUTED);
                 }
             } else if (current != null) {
                 var lines = current.labels();

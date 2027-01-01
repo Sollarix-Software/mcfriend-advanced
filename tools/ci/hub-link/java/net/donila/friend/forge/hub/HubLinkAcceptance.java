@@ -94,12 +94,12 @@ public final class HubLinkAcceptance {
                 case READ_LIMIT, REFRESH_LIMIT -> "Rate limit. Retrying in";
                 case CONNECTED, SUMMER -> "Sunset";
                 case AGAIN, NO_ACCESS -> "No wardrobe access";
-                case REVIEW -> "Revision 0";
+                case REVIEW -> "Limited access";
                 case EXT_CODE -> "PLUS-CODE";
                 case EXT_DENIED -> "Link declined";
-                case EXPANDED -> "Revision 1";
+                case EXPANDED -> "Limited access";
                 case REDUCED, EMPTY -> "No wardrobe access";
-                case CONFLICT -> "Revision 4";
+                case CONFLICT -> "Access changed";
                 case REVOKED, LOST -> "Access ended";
                 case FORGOTTEN -> "Forgotten locally";
                 case DEFAULT -> "Default look";
@@ -110,6 +110,7 @@ public final class HubLinkAcceptance {
             };
             if (!narration.contains(expected)) return;
             var session = HubPanel.session();
+            if (stage == Stage.CONFLICT && (session.device() == null || session.device().revision() != 4)) return;
             if (stage == Stage.EXPANDED && (HubCloud.memory().relationship() == null
                     || session.status() != HubSession.Status.CONNECTED)) return;
             if (stage == Stage.REDUCED && HubCloud.memory().relationship() == null) return;
@@ -122,7 +123,12 @@ public final class HubLinkAcceptance {
                 }
             }
             switch (stage) {
-                case READY, DENIED, EXPIRED, REVOKED, FORGOTTEN, LOST -> click(screen, "Link profile");
+                case READY, DENIED, EXPIRED, REVOKED, FORGOTTEN, LOST -> {
+                    if (stage == Stage.DENIED) capture(game, "denied");
+                    if (stage == Stage.EXPIRED) capture(game, "expired");
+                    if (stage == Stage.REVOKED) capture(game, "revoked");
+                    click(screen, "Link profile");
+                }
                 case CODE -> {
                     if (!narration.contains("Check devices in Hub")) throw new IllegalStateException("Missing warning");
                     button(screen, "Open Hub in browser");
@@ -141,28 +147,31 @@ public final class HubLinkAcceptance {
                     click(screen, "Device details");
                 }
                 case REVIEW -> {
-                    labels(narration, "MCFriend Advanced", "appearance:write", "+appearance:read");
+                    labels(narration, "MCFriend Advanced", "Limited access");
+                    if (narration.contains("appearance:") || screen.children().stream().anyMatch(w ->
+                            w instanceof Button b && b.getMessage().getString().equals("Extend access"))) {
+                        throw new IllegalStateException("Unexpected technical permissions UI");
+                    }
+                    // Exercise compatibility with earlier services without exposing a grant picker.
                     capture(game, "access-review");
-                    click(screen, "Extend access");
+                    session.extend();
                 }
                 case EXT_CODE -> {
                     button(screen, "Open Hub in browser");
-                    capture(game, "access-code");
                 }
                 case EXT_DENIED -> {
-                    labels(narration, previousDevice, "Revision 0");
+                    labels(narration, previousDevice, "Limited access");
                     if (!session.access().scopes().equals(java.util.List.of("appearance:write"))) {
                         throw new IllegalStateException("Denial changed previous access");
                     }
-                    click(screen, "Extend access");
+                    session.extend();
                 }
                 case EXPANDED -> {
-                    labels(narration, previousDevice, "appearance:read", "+presence:read");
-                    if (session.access().scopes().size() != 3 || session.appearance() == null
+                    labels(narration, previousDevice, "Limited access");
+                    if (session.device().revision() != 1 || session.access().scopes().size() != 3 || session.appearance() == null
                             || HubCloud.memory().relationship().friendship() != 13) {
                         throw new IllegalStateException("Partial extension failed");
                     }
-                    capture(game, "access-expanded");
                     click(screen, "Wardrobe");
                     click(screen, "Refresh");
                 }
@@ -179,13 +188,12 @@ public final class HubLinkAcceptance {
                         throw new IllegalStateException("Removed permissions retained data");
                     }
                     click(screen, "Device details");
-                    labels(screen.getNarrationMessage().getString(), "Revision 3");
-                    click(screen, "Extend access");
+                    if (session.device().revision() != 3) throw new IllegalStateException("Wrong revision");
+                    session.extend();
                 }
                 case CONFLICT -> {
                     labels(narration, "Access changed", previousDevice);
                     if (!session.access().scopes().isEmpty()) throw new IllegalStateException("Stale grant");
-                    capture(game, "access-conflict");
                     click(screen, "Wardrobe");
                     click(screen, "Forget on this computer");
                 }

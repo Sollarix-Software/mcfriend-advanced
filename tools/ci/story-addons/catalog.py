@@ -23,6 +23,8 @@ ASSETS = Path(__file__).with_name("media")
 PAGE = "next=2&before=lights"
 READ = "library:read"
 WRITE = "library:write"
+SCOPES = ["appearance:read", "appearance:write", "presence:read", "presence:publish",
+          "settings:read", "settings:write", "relationship:read", "relationship:write", READ, WRITE]
 RENEWAL = Path("run/ci-story/renewal-visible")
 
 
@@ -119,36 +121,29 @@ class Catalog(BaseHTTPRequestHandler):
 
     def do_POST(self):
         size = int(self.headers.get("Content-Length", "0"))
-        extension = self.path == "/v1/device-links/extension"
+        if self.path == "/v1/me/sync/capabilities" and 0 < size <= 4096:
+            self.rfile.read(size)
+            if self.authorized("settings:read"):
+                self.reply(200, {"settings": {"syncContext": "ci-story", "features": []}, "writeRevision": 0})
+            return
         if (not 0 < size <= 4096 or "Cookie" in self.headers
-                or ("Authorization" in self.headers) != extension
+                or "Authorization" in self.headers
                 or self.headers.get("Content-Type") != "application/json"):
             return self.reject()
         data = json.loads(self.rfile.read(size))
-        if self.path == "/v1/device-links" or extension:
-            if extension and not self.authorized():
-                return
-            if (not {READ, WRITE}.issubset(data.get("scopes", [])) or Catalog.pending
-                    or (extension and data.get("baseRevision") != Catalog.revision)
-                    or (not extension and (Catalog.access or not data.get("name")))):
+        if self.path == "/v1/device-links":
+            if data.get("scopes") != SCOPES or Catalog.pending or Catalog.access or not data.get("name"):
                 return self.reject()
             Catalog.pending = secrets.token_hex(32)
             link = {
-                "user_code": "ABCDEFGH", "device_code": Catalog.pending, "expires_in": 600, "interval": 1,
+                "user_code": "ABCDEFGH", "device_code": Catalog.pending, "expires_in": 600, "interval": 3,
                 "verification_uri": "http://127.0.0.1:4173/link",
             }
-            if extension:
-                link["baseRevision"] = Catalog.revision
             self.reply(200, link)
         elif self.path == "/v1/device-links/token" and Catalog.pending and data == {"device_code": Catalog.pending}:
             Catalog.pending = None
-            if Catalog.access:
-                Catalog.scopes = [READ, WRITE]
-                Catalog.revision += 1
-                print("CI_STORY_EXTENDED", flush=True)
-            else:
-                Catalog.scopes = [READ]
-                print("CI_STORY_PAIRED", flush=True)
+            Catalog.scopes = SCOPES
+            print("CI_STORY_PAIRED", flush=True)
             self.issue_tokens()
         elif (self.path == "/v1/device-tokens/refresh" and Catalog.access
               and data == {"refresh_token": Catalog.refresh}):
@@ -218,6 +213,17 @@ class Catalog(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             print(f"CI_STORY_IMAGE {image}", flush=True)
+            return
+        if self.path == "/v1/me/appearance":
+            if self.authorized("appearance:read"):
+                self.reply(200, {"schemaVersion": 1, "syncContext": "ci-story", "revision": 0,
+                                 "appearanceRevision": 0, "omitted": [],
+                                 "appearance": {"name": "Боря", "activePresetId": None, "presets": []}})
+            return
+        if self.path == "/v1/me/relationship":
+            if self.authorized("relationship:read"):
+                self.reply(200, {"revision": 0, "memories": [], "attitude": "known", "metAt": None,
+                                 "friendship": 0, "trust": 0, "togetherSeconds": 0})
             return
         if self.path == "/v1/me/installation":
             if self.authorized():

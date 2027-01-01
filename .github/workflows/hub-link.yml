@@ -42,7 +42,7 @@ jobs:
           chmod +x gradlew
           bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew build --console=plain
 
-      - name: Link a profile, extend and remove access, then switch accounts in Minecraft
+      - name: Link a profile, handle legacy grants and switch accounts in Minecraft
         working-directory: loaders/forge-1.20.1
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
@@ -68,7 +68,7 @@ jobs:
           grep -F 'CI_HUB_CLOUD_GAME_OK' hub-client.log
           grep -F 'CI_HUB_CLOUD_WORLD_OK' hub-client.log
           test -s run/ci-hub/cloud.png
-          for frame in settings access-review access-code access-expanded access-conflict \
+          for frame in settings access-review denied expired revoked \
             left-blue left-red right-red hidden companion-blue companion-red; do
             test -s "run/ci-hub/$frame.png"
           done

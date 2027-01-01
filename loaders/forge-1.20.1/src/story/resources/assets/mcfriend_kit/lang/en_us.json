@@ -17,7 +17,7 @@
   "mcfriend_kit.empty_library": "No matching maps",
   "mcfriend_kit.library_hint": "Link your profile to view your maps. Select Story maps at the top left to browse the Workshop as a guest.",
   "mcfriend_kit.scope_required": "Library access required",
-  "mcfriend_kit.scope_hint": "In Borya Hub settings, allow reading to view your library and editing to add or remove maps.",
+  "mcfriend_kit.scope_hint": "Disconnect this installation in Borya Hub and link your profile again. Your library will be available as soon as you confirm.",
   "mcfriend_kit.add": "Add to library",
   "mcfriend_kit.added": "Map in library",
   "mcfriend_kit.remove": "Remove from library",

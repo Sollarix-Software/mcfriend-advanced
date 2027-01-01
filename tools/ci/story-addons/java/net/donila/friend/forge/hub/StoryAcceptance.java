@@ -34,9 +34,9 @@ public final class StoryAcceptance {
     private enum Stage {
         TITLE, PERSONALIZATION, SETTINGS, HUB_TAB, GAME, CLOUD, GAME_AGAIN, TITLE_AGAIN, NEXT_IMAGE,
         WORLDS, HELP, GUEST_LIBRARY, WORKSHOP, ONLINE_DETAIL, GUEST_ADD, ONLINE_AGAIN,
-        REFRESHED, SEARCH, MORE, CREATE, LINK, CONNECTED, LINKED_WORKSHOP, FORM, RENEW, SAVE, PROJECT,
-        CREATED, ADD_LOCKED, SCOPE_REQUIRED, EXTEND, RIGHTS, EXTENDED, ADD_READY, ADD, ADDED, RETURN_TO_WORLDS,
-        PAIRED_WORLDS, LIBRARY, NEXT_PAGE, PAIRED_DETAIL, DIRECT_PLAY, PAIRED_PLAY, FIND, FOUND, RESET_SEARCH,
+        REFRESHED, SEARCH, MORE, CREATE, LINK, CODE, CONNECTED, RIGHTS, LINKED_WORKSHOP, FORM, RENEW, SAVE, PROJECT,
+        CREATED, ADD, ADDED, RETURN_TO_WORLDS,
+        PAIRED_WORLDS, LIBRARY, NEXT_PAGE, PAIRED_DETAIL, DIRECT_PLAY, SELECTED, PAIRED_PLAY, FIND, FOUND, RESET_SEARCH,
         REMOVE_DETAIL, REMOVE, UNAVAILABLE, UNAVAILABLE_DETAIL, REMOVE_UNAVAILABLE, EMPTY,
         REOPEN, REVOKE, DENIED, WORKSHOP_AGAIN, FAILED, NO_RESULTS, REVOKED_WORLDS, SIGNED_OUT,
         WORLDS_AGAIN, DONE
@@ -267,15 +267,29 @@ public final class StoryAcceptance {
                 require(screen instanceof ModSettingsScreen && !HubPanel.session().paired(), "Expected unpaired Hub");
                 capture(game, "hub");
                 click(screen, "mcfriend.hub.connect");
+                next(Stage.CODE);
+            }
+            case CODE -> {
+                if (!settled(!HubPanel.session().code().isEmpty())) return;
+                capture(game, "code");
                 next(Stage.CONNECTED);
             }
             case CONNECTED -> {
                 var session = HubPanel.session();
                 if (!settled(session.status() == HubSession.Status.CONNECTED)) return;
-                require(session.device() != null && session.device().scopes().equals(List.of("library:read")),
-                        "Expected read-only library access");
+                require(session.device() != null && session.device().scopes().containsAll(HubClient.SCOPES)
+                        && session.device().revision() == 0 && !session.canExtend(), "Expected full initial access");
                 require(screen instanceof ModSettingsScreen, "Left the settings panel before pairing");
                 capture(game, "linked");
+                click(screen, "mcfriend.hub.device");
+                next(Stage.RIGHTS);
+            }
+            case RIGHTS -> {
+                String narration = screen.getNarrationMessage().getString();
+                require(narration.contains(Component.translatable("mcfriend.hub.fullAccess").getString())
+                        && !narration.contains("library:"), "Expected a plain-language device summary");
+                checkButton(screen, "mcfriend.hub.extend", false);
+                capture(game, "rights");
                 click(screen, "gui.back");
                 next(Stage.LINKED_WORKSHOP);
             }
@@ -327,42 +341,15 @@ public final class StoryAcceptance {
                 click(screen, "gui.back");
                 next(Stage.CREATED);
             }
-            case CREATED, ADD_READY -> {
+            case CREATED -> {
                 if (!card(screen, "Harbor Bridge", "Workshop Island")) return;
                 firstDetails(screen);
-                next(stage == Stage.CREATED ? Stage.ADD_LOCKED : Stage.ADD);
+                next(Stage.ADD);
             }
-            case ADD_LOCKED, ADD -> {
+            case ADD -> {
                 require(screen.getTitle().getString().equals("Harbor Lights"), "Wrong workshop selection");
                 click(screen, KIT + "add");
-                next(stage == Stage.ADD_LOCKED ? Stage.SCOPE_REQUIRED : Stage.ADDED);
-            }
-            case SCOPE_REQUIRED -> {
-                if (!settled(translated(screen.getTitle(), KIT + "scope_required"))) return;
-                capture(game, "scope-required");
-                click(screen, KIT + "link");
-                next(Stage.EXTEND);
-            }
-            case EXTEND -> {
-                require(screen instanceof ModSettingsScreen, "Expected settings to extend library access");
-                var session = HubPanel.session();
-                if (!settled(session.canExtend())) return;
-                click(screen, "mcfriend.hub.device");
-                next(Stage.RIGHTS);
-            }
-            case RIGHTS -> {
-                capture(game, "rights");
-                click(screen, "mcfriend.hub.extend");
-                next(Stage.EXTENDED);
-            }
-            case EXTENDED -> {
-                var session = HubPanel.session();
-                if (!settled(session.status() == HubSession.Status.CONNECTED && session.device() != null
-                        && session.device().scopes().containsAll(List.of("library:read", "library:write")))) return;
-                require(session.device().revision() == 1, "Expected installation revision after extension");
-                capture(game, "extended");
-                click(screen, "gui.back");
-                next(Stage.ADD_READY);
+                next(Stage.ADDED);
             }
             case ADDED -> {
                 if (!settled(translated(screen.getTitle(), KIT + "added"))) return;
@@ -408,6 +395,11 @@ public final class StoryAcceptance {
                 if (!card(screen, "Harbor Lights", "Local Hall")) return;
                 checkButton(screen, KIT + "search", false);
                 firstRow(screen);
+                next(Stage.SELECTED);
+            }
+            case SELECTED -> {
+                require(checkButton(screen, KIT + "play", true).active, "Play disabled after selection");
+                capture(game, "selected");
                 click(screen, KIT + "play");
                 next(Stage.PAIRED_PLAY);
             }

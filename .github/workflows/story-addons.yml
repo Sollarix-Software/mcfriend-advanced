@@ -161,7 +161,7 @@ jobs:
             else
               require_frames guest-library workshop workshop-details workshop-gallery guest more search create failed no-results
               if [[ "$variant" == devkit ]]; then
-                require_frames account hub linked form renewal project scope-required rights extended added library library-page \
+                require_frames account hub code linked rights form renewal project selected added library library-page \
                   library-details play library-search remove unavailable unavailable-details remove-unavailable \
                   empty revoked signed-out
               fi
@@ -173,7 +173,7 @@ jobs:
               rm "run/mods/mcfriend-$variant-development.jar"
             fi
           done
-          for event in PAIRED RENEWED EXTENDED ADDED 'LIBRARY list' 'LIBRARY page' 'LIBRARY search' \
+          for event in PAIRED RENEWED ADDED 'LIBRARY list' 'LIBRARY page' 'LIBRARY search' \
               'REMOVED harbor-lights' 'REMOVED unlisted' REVOKED; do
             grep -Fx "CI_STORY_$event" catalog-devkit.log
           done
