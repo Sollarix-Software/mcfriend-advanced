@@ -159,7 +159,8 @@ jobs:
               rm "run/mods/mcfriend-$variant-development.jar"
             fi
           done
-          for frame in account hub form project play revoked; do test -s "run/ci-story/devkit-$frame.png"; done
+          for frame in account hub form renewal project play revoked; do test -s "run/ci-story/devkit-$frame.png"; done
+          grep -F CI_STORY_RENEWED catalog-devkit.log
           grep -F CI_STORY_REVOKED catalog-devkit.log
       - uses: actions/upload-artifact@v4
         if: always()

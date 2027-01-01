@@ -36,6 +36,7 @@ public final class Creation extends Screen {
     private String saved;
     private boolean saving;
     private boolean failed;
+    private boolean retryAccess;
     private boolean denied;
     private EditBox input;
     private Button submit;
@@ -81,10 +82,10 @@ public final class Creation extends Screen {
             }).bounds(x - 129, y + 1, 258, 20).build());
             submit = addRenderableWidget(Button.builder(text("save"), button -> save())
                     .bounds(x - 129, y + 58, 158, 20).build());
-            submit.active = validName();
+            submit.active = account.active() && validName();
             input.setResponder(value -> {
                 name = value;
-                submit.active = validName();
+                submit.active = account.active() && validName();
             });
             setInitialFocus(input);
         }
@@ -98,8 +99,11 @@ public final class Creation extends Screen {
 
     @Override
     public void tick() {
-        if (!denied && !saving && !account.active()) deny();
-        if (input != null) input.tick();
+        if (!denied && !saving && !account.sameInstallation()) deny();
+        if (input != null) {
+            input.tick();
+            submit.active = account.active() && validName();
+        }
     }
 
     private void deny() {
@@ -124,12 +128,23 @@ public final class Creation extends Screen {
     }
 
     private void save() {
-        if (denied || saving || saved != null || !validName()) return;
+        if (denied || saving || saved != null || !validName() || !account.active()) return;
         saving = true;
         failed = false;
+        retryAccess = false;
         rebuildWidgets();
         account.verify().whenCompleteAsync((valid, problem) -> {
-            if (minecraft.screen != this || problem != null || !Boolean.TRUE.equals(valid) || !account.active()) {
+            if (minecraft.screen != this || !account.sameInstallation()) {
+                deny();
+                return;
+            }
+            if (problem != null || !account.active()) {
+                saving = false;
+                retryAccess = true;
+                rebuildWidgets();
+                return;
+            }
+            if (!Boolean.TRUE.equals(valid)) {
                 deny();
                 return;
             }
@@ -145,7 +160,7 @@ public final class Creation extends Screen {
                 throw new UncheckedIOException(error);
             }
         }).whenCompleteAsync((id, error) -> {
-            if (!account.active()) {
+            if (!account.sameInstallation()) {
                 deny();
                 return;
             }
@@ -164,7 +179,12 @@ public final class Creation extends Screen {
         if (saving) return message.append(text("saving"));
         if (saved != null) return message.append(text("saved")).append(". ").append(name.strip())
                 .append(". ").append(language()).append(". ").append(saved);
-        return message.append(text(failed ? "failed" : "local"));
+        return message.append(text(formStatus()));
+    }
+
+    private String formStatus() {
+        if (!account.active()) return "checking";
+        return retryAccess ? "retry_access" : failed ? "failed" : "local";
     }
 
     @Override
@@ -192,9 +212,10 @@ public final class Creation extends Screen {
             graphics.drawString(font, text("name"), x - 128, y - 42, 0xFFFFFF);
             String count = name.codePointCount(0, name.length()) + "/96";
             graphics.drawString(font, count, x + 128 - font.width(count), y - 42, 0xBDD2E7);
-            if (failed) {
+            String status = formStatus();
+            if (!status.equals("local")) {
                 int row = y + 29;
-                for (var line : font.split(text("failed"), 268)) {
+                for (var line : font.split(text(status), 268)) {
                     graphics.drawCenteredString(font, line, x, row, 0xFFB7A1);
                     row += font.lineHeight + 1;
                 }

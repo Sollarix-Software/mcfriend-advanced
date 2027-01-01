@@ -32,7 +32,7 @@ public final class StoryAcceptance {
     private enum Stage {
         TITLE, WORLDS, HELP, INSTALLED, LOCAL_DETAIL, PLAY, INSTALLED_AGAIN, EMPTY,
         WORKSHOP, ONLINE_DETAIL, ONLINE_AGAIN, REFRESHED,
-        SEARCH, MORE, CREATE, LINK, CONNECTED, LINKED_WORKSHOP, FORM, SAVE, PROJECT,
+        SEARCH, MORE, CREATE, LINK, CONNECTED, LINKED_WORKSHOP, FORM, RENEW, SAVE, PROJECT,
         CREATED, PAIRED_WORLDS, PAIRED_LOCAL, PAIRED_DETAIL, PAIRED_PLAY, PAIRED_AGAIN,
         REOPEN, REVOKE, DENIED, WORKSHOP_AGAIN, FAILED, NO_RESULTS, WORLDS_AGAIN, DONE
     }
@@ -234,10 +234,24 @@ public final class StoryAcceptance {
                     existingProjects = projects();
                     capture(game, "form");
                     type(screen, PROJECT);
-                    next(Stage.SAVE);
+                    HubLinkScreen.session().expireAccess();
+                    next(Stage.RENEW);
                 }
             }
+            case RENEW -> {
+                require(HubLinkScreen.session().renewing(), "Expected an in-progress renewal");
+                require(screen.children().stream().anyMatch(w -> w instanceof EditBox e && PROJECT.equals(e.getValue())),
+                        "Draft lost while refreshing");
+                require(screen.children().stream().anyMatch(w -> w instanceof Button b
+                        && translated(b.getMessage(), KIT + "project.save") && !b.active), "Can submit without access");
+                capture(game, "renewal");
+                Files.writeString(Path.of("ci-story", "renewal-visible"), "ok");
+                next(Stage.SAVE);
+            }
             case SAVE -> {
+                if (!settled(HubAccount.current() != null)) return;
+                require(screen.children().stream().anyMatch(w -> w instanceof EditBox e && PROJECT.equals(e.getValue())),
+                        "Draft lost after refreshing");
                 capture(game, "create");
                 click(screen, KIT + "project.save");
                 next(Stage.PROJECT);

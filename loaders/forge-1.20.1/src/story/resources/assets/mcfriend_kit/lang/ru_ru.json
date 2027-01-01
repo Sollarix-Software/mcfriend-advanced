@@ -26,6 +26,8 @@
   "mcfriend_kit.project.local": "Проект сохранится на этом компьютере.",
   "mcfriend_kit.project.save": "Создать проект",
   "mcfriend_kit.project.saving": "Сохраняем проект…",
+  "mcfriend_kit.project.checking": "Ожидаем подтверждения доступа к Borya Hub…",
+  "mcfriend_kit.project.retry_access": "Доступ пока не подтверждён. Повторите попытку.",
   "mcfriend_kit.project.saved": "Проект создан",
   "mcfriend_kit.project.failed": "Не удалось создать проект. Проверьте доступ к папке игры."
 }

@@ -83,7 +83,8 @@ public final class WorldPicker extends Screen {
         }
         String input = search == null ? query : search.getValue();
         search = addRenderableWidget(new EditBox(font, x - 100, 22, 200, 20, text("search")));
-        search.setMaxLength(128);
+        search.setMaxLength(256);
+        search.setFilter(value -> value.codePointCount(0, value.length()) <= 128);
         search.setHint(text("hint"));
         search.setValue(input);
         submit = addRenderableWidget(Button.builder(text("search"), b -> reload(false))

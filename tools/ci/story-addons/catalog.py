@@ -2,6 +2,7 @@
 import hashlib
 import json
 import secrets
+import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from io import BytesIO
 from pathlib import Path
@@ -17,6 +18,8 @@ OUTAGE = Path("run/ci-story/outage")
 INSTALLATION = str(uuid4())
 DEVICE = secrets.token_hex(32)
 ACCESS = secrets.token_hex(32)
+REFRESH = secrets.token_hex(32)
+RENEWAL = Path("run/ci-story/renewal-visible")
 
 
 def card(title, locale):
@@ -57,6 +60,8 @@ def install(title, *, missing_archive=False, malformed=False):
 
 class Catalog(BaseHTTPRequestHandler):
     requests = 0
+    access = ACCESS
+    refresh = REFRESH
     requested = False
     paired = False
 
@@ -92,16 +97,30 @@ class Catalog(BaseHTTPRequestHandler):
               and Catalog.requested and not Catalog.paired):
             Catalog.paired = True
             self.reply(200, {
-                "token_type": "Bearer", "access_token": ACCESS, "refresh_token": secrets.token_hex(32),
+                "token_type": "Bearer", "access_token": Catalog.access, "refresh_token": Catalog.refresh,
                 "expires_in": 900, "installationId": INSTALLATION, "scopes": [],
             })
             print("CI_STORY_PAIRED", flush=True)
+        elif (self.path == "/v1/device-tokens/refresh" and Catalog.paired
+              and data == {"refresh_token": Catalog.refresh}):
+            # Keep renewal visible until the game has rendered the disabled submit button.
+            for _ in range(150):
+                if RENEWAL.exists():
+                    break
+                time.sleep(0.02)
+            Catalog.access = secrets.token_hex(32)
+            Catalog.refresh = secrets.token_hex(32)
+            self.reply(200, {
+                "token_type": "Bearer", "access_token": Catalog.access, "refresh_token": Catalog.refresh,
+                "expires_in": 900, "installationId": INSTALLATION, "scopes": [],
+            })
+            print("CI_STORY_RENEWED", flush=True)
         else:
             self.send_error(400)
 
     def do_GET(self):
         if self.path == "/v1/me/installation":
-            valid = Catalog.paired and self.headers.get("Authorization") == "Bearer " + ACCESS
+            valid = Catalog.paired and self.headers.get("Authorization") == "Bearer " + Catalog.access
             if valid and REVOKE.is_file() and REVOKE.read_text(encoding="utf-8") == INSTALLATION:
                 print("CI_STORY_REVOKED", flush=True)
                 valid = False
@@ -150,6 +169,8 @@ class Catalog(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     with HTTPServer(("127.0.0.1", 18080), Catalog) as server:
         OUTAGE.unlink(missing_ok=True)
+        RENEWAL.unlink(missing_ok=True)
+        REVOKE.unlink(missing_ok=True)
         install("Local Hall")
         install("Incomplete Hall", missing_archive=True)
         install("Broken Hall", malformed=True)
