@@ -16,7 +16,10 @@ import net.minecraftforge.fml.common.Mod;
 /** Compiled only by the dedicated Forge client job. */
 @Mod.EventBusSubscriber(modid = "mcfriend", value = Dist.CLIENT)
 public final class HubLinkAcceptance {
-    private enum Stage { TITLE, READY, DENIED, EXPIRED, CODE, SLOW, CONNECTED, REVOKED, AGAIN, FORGOTTEN, DONE }
+    private enum Stage {
+        TITLE, READY, DENIED, EXPIRED, CODE, SLOW, READ_LIMIT, CONNECTED,
+        REFRESH_LIMIT, REVOKED, AGAIN, FORGOTTEN, INVALID_CODE, DONE
+    }
     private static Stage stage = Stage.TITLE;
     private static long entered = System.nanoTime();
     private static long visible;
@@ -44,28 +47,34 @@ public final class HubLinkAcceptance {
                 case READY -> "Profile not linked";
                 case DENIED -> "Link declined";
                 case EXPIRED -> "Code expired";
-                case CODE -> "DEMOLINK";
+                case CODE -> "DEMO-LINK";
                 case SLOW -> "Checking less often";
+                case READ_LIMIT, REFRESH_LIMIT -> "Rate limit. Retrying in";
                 case CONNECTED, AGAIN -> "Profile linked";
                 case REVOKED -> "Access ended";
                 case FORGOTTEN -> "Forgotten locally";
+                case INVALID_CODE -> "Hub unavailable";
                 default -> throw new IllegalStateException();
             };
             if (!narration.contains(expected)) return;
             if (visible == 0) visible = System.nanoTime();
             if (System.nanoTime() - visible < 300_000_000L) return;
             switch (stage) {
-                case READY, DENIED, EXPIRED, REVOKED -> click(screen, "Link profile");
+                case READY, DENIED, EXPIRED, REVOKED, FORGOTTEN -> click(screen, "Link profile");
                 case CODE -> {
+                    if (!narration.contains("Check devices in Hub")) throw new IllegalStateException("Missing warning");
                     button(screen, "Open Hub in browser");
                     capture(game, "code");
                 }
-                case CONNECTED -> {
+                case READ_LIMIT, CONNECTED, REFRESH_LIMIT -> {
+                    if (!narration.contains("ID f629a466-ab0e-404d-8807-261c4bf43575")) {
+                        throw new IllegalStateException("Installation identity missing");
+                    }
                     button(screen, "Forget on this computer");
-                    capture(game, "connected");
+                    if (stage == Stage.CONNECTED) capture(game, "connected");
                 }
                 case AGAIN -> click(screen, "Forget on this computer");
-                case FORGOTTEN -> {
+                case INVALID_CODE -> {
                     button(screen, "Link profile");
                     System.out.println("CI_HUB_LINK_OK");
                     game.stop();

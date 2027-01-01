@@ -55,7 +55,7 @@ public final class HubClient {
         body.add("scopes", scopes);
         JsonObject result = request("/device-links", body, null);
         String code = string(result, "user_code");
-        if (!code.matches("[A-Z0-9]{8}") || !VERIFICATION_URI.equals(string(result, "verification_uri"))) {
+        if (!code.matches("[A-Z]{8}") || !VERIFICATION_URI.equals(string(result, "verification_uri"))) {
             throw invalid();
         }
         return new Link(code, string(result, "device_code"), VERIFICATION_URI,

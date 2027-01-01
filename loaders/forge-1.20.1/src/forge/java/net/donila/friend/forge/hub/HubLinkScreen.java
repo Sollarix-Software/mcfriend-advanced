@@ -78,12 +78,24 @@ public final class HubLinkScreen extends Screen {
     }
 
     private Component statusText() {
+        if (SESSION.status() == HubSession.Status.THROTTLED) {
+            return text("status.throttled", SESSION.retryIn());
+        }
         return text("status." + SESSION.status().name().toLowerCase(Locale.ROOT));
     }
 
     @Override
     public Component getNarrationMessage() {
-        return title.copy().append(". ").append(statusText()).append(" " + SESSION.code());
+        var message = title.copy().append(". ").append(statusText());
+        if (SESSION.paired()) return message.append(" ID " + SESSION.installationId());
+        if (!SESSION.code().isEmpty()) message.append(" " + SESSION.code());
+        if (showWarning()) message.append(". ").append(text("checkDevices"));
+        return message;
+    }
+
+    private boolean showWarning() {
+        return !SESSION.code().isEmpty() || SESSION.status() == HubSession.Status.UNAVAILABLE
+                || SESSION.status() == HubSession.Status.RELINK;
     }
 
     @Override
@@ -104,17 +116,23 @@ public final class HubLinkScreen extends Screen {
             graphics.pose().scale(2, 2, 1);
             graphics.drawCenteredString(font, SESSION.code(), 0, 0, 0xFFFFFF);
             graphics.pose().popPose();
-            graphics.drawCenteredString(font, text("expires", SESSION.secondsLeft()), x, y + 17, 0xCCD4DF);
-        } else if (SESSION.status() == HubSession.Status.CONNECTED) {
+            graphics.drawCenteredString(font, text("expires", SESSION.secondsLeft()), x, y + 10, 0xCCD4DF);
+        } else if (SESSION.paired()) {
             HubClient.Device device = SESSION.device();
-            graphics.drawCenteredString(font, font.plainSubstrByWidth(device.name(), 275), x, y - 43, 0xFFFFFF);
-            drawScopes(graphics, device, "appearance:", y - 23);
-            drawScopes(graphics, device, "presence:", y - 9);
-            graphics.drawCenteredString(font, text("revoke"), x, y + 17, 0xCCD4DF);
+            if (device != null) {
+                graphics.drawCenteredString(font, font.plainSubstrByWidth(device.name(), 275), x, y - 46, 0xFFFFFF);
+                drawScopes(graphics, device, "appearance:", y - 11);
+                drawScopes(graphics, device, "presence:", y + 3);
+            }
+            graphics.drawCenteredString(font, "ID " + SESSION.installationId(), x, y - 30, 0xDDEAFF);
+            graphics.drawCenteredString(font, text("revoke"), x, y + 24, 0xCCD4DF);
         } else {
             graphics.drawCenteredString(font, text("hint"), x, y - 36, 0xFFFFFF);
             graphics.drawCenteredString(font, text("permissions"), x, y - 17, 0xDDEAFF);
-            graphics.drawCenteredString(font, text("memory"), x, y + 17, 0xCCD4DF);
+            graphics.drawCenteredString(font, text("memory"), x, y + 10, 0xCCD4DF);
+        }
+        if (showWarning()) {
+            graphics.drawCenteredString(font, text("checkDevices"), x, y + 27, 0xFFCF88);
         }
         super.render(graphics, mouseX, mouseY, delta);
     }

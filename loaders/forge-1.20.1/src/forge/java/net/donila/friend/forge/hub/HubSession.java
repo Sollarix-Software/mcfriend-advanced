@@ -9,7 +9,7 @@ import java.util.function.Consumer;
 final class HubSession {
     enum Status {
         READY, REQUESTING, WAITING, SLOW, DENIED, EXPIRED, UNAVAILABLE, LIMITED,
-        CHECKING, CONNECTED, OFFLINE, REVOKED, RELINK, FORGOTTEN
+        CHECKING, CONNECTED, THROTTLED, OFFLINE, REVOKED, RELINK, FORGOTTEN
     }
 
     private final HubClient api = new HubClient();
@@ -29,13 +29,19 @@ final class HubSession {
     Status status() { return status; }
     HubClient.Device device() { return device; }
     boolean paired() { return access != null; }
-    String code() { return link == null ? "" : link.userCode(); }
+    String code() {
+        if (link == null) return "";
+        String code = link.userCode();
+        return code.substring(0, 4) + "-" + code.substring(4);
+    }
+    String installationId() { return paired() ? access.installationId() : ""; }
+    long retryIn() { return Math.max(0, (nextRequest - now() + 999) / 1000); }
     int secondsLeft() { return (int) Math.max(0, (expiresAt - now() + 999) / 1000); }
 
     private static long now() { return System.nanoTime() / 1_000_000; }
 
     void open() {
-        if (paired() && !busy) {
+        if (paired() && !busy && status != Status.THROTTLED) {
             status = Status.CHECKING;
             nextRequest = now();
         }
@@ -80,29 +86,32 @@ final class HubSession {
             } else if (paired()) {
                 HubClient.Access current = access;
                 if (now() >= expiresAt) {
-                    // A lost response may have already rotated the pair. Do not retry the old secret.
-                    request(() -> api.refresh(current), this::remember, error ->
-                            clear(unauthorized(error) ? Status.REVOKED : Status.RELINK));
+                    request(() -> api.refresh(current), this::remember, error -> accessFailed(error, true));
                 } else {
                     request(() -> api.installation(current), result -> {
                         device = result;
                         status = Status.CONNECTED;
                         nextRequest = Math.min(now() + 15_000, expiresAt);
-                    }, error -> {
-                        if (unauthorized(error)) {
-                            clear(Status.REVOKED);
-                        } else {
-                            status = Status.OFFLINE;
-                            nextRequest = now() + 5000;
-                        }
-                    });
+                    }, error -> accessFailed(error, false));
                 }
             }
         }
     }
 
-    private static boolean unauthorized(Exception error) {
-        return error instanceof HubClient.Failure f && f.status() == 401;
+    private void accessFailed(Exception error, boolean refreshing) {
+        if (error instanceof HubClient.Failure failure && failure.status() == 429) {
+            // The server rejects the request before consuming the refresh token.
+            status = Status.THROTTLED;
+            nextRequest = now() + (failure.retryAfter() > 0 ? failure.retryAfter() : 5) * 1000L;
+        } else if (error instanceof HubClient.Failure failure && failure.status() == 401) {
+            clear(Status.REVOKED);
+        } else if (refreshing) {
+            // A lost response may have already rotated the pair. Never retry an uncertain refresh.
+            clear(Status.RELINK);
+        } else {
+            status = Status.OFFLINE;
+            nextRequest = now() + 5000;
+        }
     }
 
     private void remember(HubClient.Access result) {

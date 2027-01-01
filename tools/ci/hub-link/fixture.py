@@ -5,6 +5,7 @@ from time import monotonic
 
 SCOPES = ["appearance:read", "appearance:write", "presence:read", "presence:publish"]
 DEVICE = "f629a466-ab0e-404d-8807-261c4bf43575"
+RETRY_AFTER = 6
 
 
 class Hub(BaseHTTPRequestHandler):
@@ -18,7 +19,7 @@ class Hub(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         if status == 429:
-            self.send_header("Retry-After", "6")
+            self.send_header("Retry-After", str(RETRY_AFTER))
         self.end_headers()
         self.wfile.write(body)
 
@@ -27,7 +28,7 @@ class Hub(BaseHTTPRequestHandler):
         self.send(200, {
             "access_token": f"test-access-{generation}",
             "refresh_token": f"test-refresh-{generation}",
-            "token_type": "Bearer", "expires_in": 5 if generation == 1 else 900,
+            "token_type": "Bearer", "expires_in": 12 if generation == 1 else 900,
             "installationId": DEVICE, "scopes": SCOPES[:1],
         })
 
@@ -40,8 +41,9 @@ class Hub(BaseHTTPRequestHandler):
             state.polls = 0
             state.generation = 0
             state.due = monotonic() + 1
+            # The last attempt deliberately violates the eight-letter contract.
             self.send(200, {
-                "user_code": "DEMOLINK", "device_code": "test-device",
+                "user_code": "DEMO1234" if state.attempt == 5 else "DEMOLINK", "device_code": "test-device",
                 "verification_uri": "http://127.0.0.1:4173/link", "expires_in": 60, "interval": 1,
             })
         elif self.path == "/v1/device-links/token" and body == {"device_code": "test-device"}:
@@ -57,16 +59,29 @@ class Hub(BaseHTTPRequestHandler):
                 state.due = monotonic() + 1
                 self.send(400, {"code": "authorization_pending"})
             elif state.attempt == 3 and state.polls == 2:
-                state.due = monotonic() + 6
+                state.due = monotonic() + RETRY_AFTER
                 self.send(429, {"code": "slow_down"})
             else:
                 self.tokens(1)
         elif (self.path == "/v1/device-tokens/refresh" and body == {"refresh_token": "test-refresh-1"}
               and state.generation == 1 and state.attempt == 3 and state.read_device):
+            if self.limited("refresh"):
+                return
             print("CI_HUB_ROTATION_OK", flush=True)
             self.tokens(2)
         else:
             self.send(400, {"code": "unexpected_request"})
+
+    def limited(self, operation):
+        state = self.server
+        if operation not in state.deadlines:
+            state.deadlines[operation] = monotonic() + RETRY_AFTER
+            self.send(429, {"code": "rate_limited"})
+            return True
+        if monotonic() + 0.05 < state.deadlines[operation]:
+            self.send(401, {"code": "too_early"})
+            return True
+        return False
 
     def do_GET(self):
         state = self.server
@@ -76,6 +91,8 @@ class Hub(BaseHTTPRequestHandler):
         elif state.generation == 2:
             print("CI_HUB_ROTATED_ACCESS_REVOKED", flush=True)
             self.send(401, {"code": "authentication_required"})
+        elif state.attempt == 3 and self.limited("read"):
+            return
         else:
             state.read_device = True
             self.send(200, {
@@ -87,5 +104,6 @@ class Hub(BaseHTTPRequestHandler):
 if __name__ == "__main__":
     with HTTPServer(("127.0.0.1", 18080), Hub) as server:
         server.attempt = 0
+        server.deadlines = {}
         server.read_device = False
         server.serve_forever()
