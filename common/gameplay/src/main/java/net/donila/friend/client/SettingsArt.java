@@ -16,6 +16,10 @@ final class SettingsArt {
         "....##....", ".##.##.##.", ".########.", "..##..##..", "###....###",
         "###....###", "..##..##..", ".########.", ".##.##.##.", "....##...."
     };
+    private static final String[] CLOUD = {
+        "...####....", "..##..##...", ".##....###.", "##.......##",
+        "##..###..##", ".##..#..##.", "..#######.."
+    };
     private final ModSettingsScreen ui;
 
     SettingsArt(ModSettingsScreen ui) { this.ui = ui; }
@@ -56,16 +60,21 @@ final class SettingsArt {
         if (!label.isEmpty()) center(label, x + 3, y + (h - 8) / 2, w - 6, primary ? INK : selected ? GOLD : WHITE);
     }
 
-    void tab(int x, int y, int w, String label, boolean profile, boolean active, boolean hover) {
+    void tab(int x, int y, int w, String label, int index, boolean active, boolean hover) {
         button(x, y, w, 22, "", hover, false, false);
         if (active) ui.rect(x + 2, y + 19, w - 4, 2, GOLD);
         int color = active ? GOLD : WHITE;
-        String[] icon = profile ? PAW : GEAR;
-        String text = ui.fit(label, w - 22);
-        int start = x + (w - ui.measure(text) - 16) / 2;
+        String[] icon = index == 0 ? PAW : index == 1 ? GEAR : CLOUD;
+        boolean compact = ui.measure(label) > w - 22;
+        String text = ui.fit(label, w - (compact ? 6 : 22));
+        int start = x + (w - ui.measure(text) - (compact ? 0 : 16)) / 2;
+        if (compact) {
+            ui.text(text, start, y + 6, color);
+            return;
+        }
         for (int row = 0; row < icon.length; row++) {
             for (int i = 0; i < icon[row].length(); i++) {
-                if (icon[row].charAt(i) == '#') ui.rect(start + i, y + 5 + row, 1, 1, color);
+                if (icon[row].charAt(i) == '#') ui.rect(start + i, y + (22 - icon.length) / 2 + row, 1, 1, color);
             }
         }
         ui.text(text, start + 16, y + 6, color);

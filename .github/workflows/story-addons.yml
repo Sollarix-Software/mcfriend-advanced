@@ -1,0 +1,196 @@
+name: Forge 1.20.1 story add-ons
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: &paths
+      - '.github/workflows/story-addons.yml'
+      - 'version.properties'
+      - 'loaders/forge-1.20.1/build.gradle'
+      - 'loaders/forge-1.20.1/src/forge/**'
+      - 'loaders/forge-1.20.1/src/main/resources/META-INF/mods.toml'
+      - 'loaders/forge-1.20.1/src/userkit/**'
+      - 'loaders/forge-1.20.1/src/devkit/**'
+      - 'loaders/forge-1.20.1/src/story/**'
+      - 'common/shared/src/main/java/net/donila/friend/client/ModSettingsScreen.java'
+      - 'common/gameplay/src/main/java/net/donila/friend/client/SettingsPanel.java'
+      - 'tools/ci/story-addons/**'
+      - 'tools/ci/lua-probe/**'
+      - 'tools/ci/shared_classes.py'
+      - 'tools/ci/serene_seasons.py'
+  push:
+    branches: [main]
+    paths: *paths
+
+permissions:
+  contents: read
+
+concurrency:
+  group: story-kits-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: loaders/forge-1.20.1
+    shell: bash
+
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - name: Check host compatibility, concurrent offers and failed initialization
+        run: |
+          javac -d "$RUNNER_TEMP" src/forge/java/net/donila/friend/story/StoryHost.java \
+            "$GITHUB_WORKSPACE/tools/ci/story-addons/StoryHostChecks.java"
+          java -cp "$RUNNER_TEMP" net.donila.friend.story.StoryHostChecks
+      - name: Build the host and both kits separately
+        run: |
+          chmod +x gradlew
+          bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew build storyAddons --console=plain
+          sha256sum build/libs/*.jar build/story-addons/*.jar > build/SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forge-1.20.1-story-jars
+          path: |
+            loaders/forge-1.20.1/build/libs/*.jar
+            loaders/forge-1.20.1/build/story-addons/*.jar
+            loaders/forge-1.20.1/build/SHA256SUMS
+          if-no-files-found: error
+          retention-days: 14
+
+  servers:
+    needs: packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: forge-1.20.1-story-jars
+          path: loaders/forge-1.20.1/build
+      - name: Load the packaged mods and verify seven rejected combinations
+        run: |
+          sha256sum -c build/SHA256SUMS
+          python3 -u "$GITHUB_WORKSPACE/tools/ci/story-addons/server.py"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forge-1.20.1-story-logs
+          path: loaders/forge-1.20.1/build/story-server/*/server.log
+          retention-days: 7
+
+  client:
+    needs: packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.event_name == 'pull_request' }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: forge-1.20.1-story-jars
+          path: loaders/forge-1.20.1/build
+      - name: Check world selection, profile library, Workshop and project creation on the real clients
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: |
+          sha256sum -c build/SHA256SUMS
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xauth libgl1-mesa-dri liblua5.4-dev libseccomp-dev pkg-config
+          export MCFRIEND_LUA_PROBE="$RUNNER_TEMP/lua-ci-worker"
+          cc -std=c17 -O2 -Wall -Wextra -Werror -Wl,-z,now,-z,noexecstack \
+            "$GITHUB_WORKSPACE/tools/ci/lua-probe/worker.c" -o "$MCFRIEND_LUA_PROBE" \
+            $(pkg-config --cflags --libs lua5.4 libseccomp)
+          dpkg-query -W liblua5.4-dev libseccomp-dev
+          uname -sm
+          sha256sum "$MCFRIEND_LUA_PROBE"
+          chmod +x gradlew
+          mkdir -p run/mods
+          require_frames() {
+            local frame
+            for frame in "$@"; do
+              test -s "run/ci-story/$variant-$frame.png" || { echo "Missing $variant-$frame.png"; exit 1; }
+            done
+          }
+          for variant in base userkit devkit; do
+            export MCFRIEND_STORY_CASE="$variant"
+            if [[ "$variant" != userkit ]]; then
+              export MCFRIEND_HUB_CI=1
+            else
+              unset MCFRIEND_HUB_CI
+            fi
+            python3 -u "$GITHUB_WORKSPACE/tools/ci/story-addons/catalog.py" > "catalog-$variant.log" &
+            fixture=$!
+            trap 'kill "$fixture" 2>/dev/null || true' EXIT
+            for attempt in {1..50}; do
+              if grep -Fq CI_STORY_CATALOG_READY "catalog-$variant.log"; then break; fi
+              sleep 0.1
+            done
+            grep -F CI_STORY_CATALOG_READY "catalog-$variant.log"
+            language=ru_ru
+            printf '%s\n' 'onboardAccessibility:false' 'guiScale:2' 'maxFps:45' 'renderDistance:4' \
+              'overrideWidth:1280' 'overrideHeight:720' 'pauseOnLostFocus:false' 'tutorialStep:none' "lang:$language" > run/options.txt
+            timeout 8m xvfb-run -a -s '-screen 0 1280x720x24' \
+              bash "$GITHUB_WORKSPACE/tools/ci/gradle-retry.sh" ./gradlew runClient \
+                --console=plain -PstoryAcceptance="$variant" 2>&1 | tee "story-$variant.log"
+            grep -F "CI_STORY_OK $variant" "story-$variant.log"
+            grep -F "CI_STORY_WORLDS_OK $variant" "story-$variant.log"
+            kill "$fixture"
+            wait "$fixture" || true
+            trap - EXIT
+            cat "catalog-$variant.log"
+            if grep -q CI_STORY_CATALOG_REJECTED "catalog-$variant.log"; then exit 1; fi
+            require_frames title worlds
+            if [[ "$variant" == base ]]; then
+              require_frames help personalization native-settings hub-tab game-controls cloud
+              if grep -q CI_STORY_CATALOG_REQUEST "catalog-$variant.log"; then exit 1; fi
+            else
+              grep -F "CI_LUA_PROBE_OK $variant" "story-$variant.log"
+              grep -F "CI_LUA_MENU_OK $variant" "story-$variant.log"
+              require_frames guest-library workshop workshop-details workshop-gallery guest more search create failed no-results
+              if [[ "$variant" == devkit ]]; then
+                require_frames account hub code linked rights form renewal project selected added library library-page \
+                  library-details play library-search remove unavailable unavailable-details remove-unavailable \
+                  empty revoked signed-out
+              fi
+              grep -F "CI_STORY_CATALOG_REQUEST 4 ${language%_*}" "catalog-$variant.log"
+              grep -F CI_STORY_CATALOG_OUTAGE "catalog-$variant.log"
+              for image in avatar lighthouse bridge; do
+                grep -Fx "CI_STORY_IMAGE $image.png" "catalog-$variant.log"
+              done
+              rm "run/mods/mcfriend-$variant-development.jar"
+            fi
+          done
+          for event in PAIRED RENEWED ADDED 'LIBRARY list' 'LIBRARY page' 'LIBRARY search' \
+              'REMOVED harbor-lights' 'REMOVED unlisted' REVOKED; do
+            grep -Fx "CI_STORY_$event" catalog-devkit.log
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: forge-1.20.1-story-screenshots
+          path: loaders/forge-1.20.1/run/ci-story/*.png
+          if-no-files-found: error
+          retention-days: 7

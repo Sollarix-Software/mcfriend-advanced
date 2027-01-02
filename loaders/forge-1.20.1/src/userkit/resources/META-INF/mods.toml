@@ -1,0 +1,31 @@
+modLoader = "javafml"
+loaderVersion = "[47,48)"
+license = "All-Rights-Reserved"
+
+[[mods]]
+modId = "mcfriend_userkit"
+version = "${version}"
+displayName = "MCFriend UserKit"
+authors = "DoNila"
+description = "Menu for story players in MCFriend."
+
+[[dependencies.mcfriend_userkit]]
+modId = "forge"
+mandatory = true
+versionRange = "[47,48)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.mcfriend_userkit]]
+modId = "minecraft"
+mandatory = true
+versionRange = "[1.20.1]"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.mcfriend_userkit]]
+modId = "mcfriend"
+mandatory = true
+versionRange = "[1.1.1,1.2)"
+ordering = "AFTER"
+side = "BOTH"

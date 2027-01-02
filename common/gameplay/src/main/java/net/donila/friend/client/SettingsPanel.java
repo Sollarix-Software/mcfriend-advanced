@@ -21,7 +21,20 @@ import static net.donila.friend.client.SettingsArt.*;
 
 /** One draft survives tab changes and resize. Only the Save button writes to disk. */
 @ClientOnly
-final class SettingsPanel {
+public final class SettingsPanel {
+    /** Optional loader page. The shared editor still owns its draft, frame and input focus. */
+    public interface Page {
+        String title();
+        void enter();
+        void leave();
+        void init(SettingsPanel panel);
+        void draw(SettingsPanel panel);
+        boolean tick();
+        String narration();
+    }
+
+    Page page;
+    boolean showingPage;
     private static final String[] PAGES = {"speech", "glow", "behavior", "ai", "integrations", "guide"};
     private static final String[] POSITIONS = {"head", "inventory", "both", "chat"};
     private final ModSettingsScreen ui;
@@ -60,13 +73,28 @@ final class SettingsPanel {
         bottom = y + h - 40;
         body = bottom - top;
         left = x + 11;
-        split = left + (w - 22) * (flow.view == View.APPEARANCE ? 38 : 32) / 100;
+        split = left + (w - 22) * (showingPage ? 34 : flow.view == View.APPEARANCE ? 38 : 32) / 100;
         right = split + 10;
         pane = x + w - 11 - right;
-        int half = (w - 26) / 2;
+        int third = (w - 34) / 3;
+        int half = page == null ? (w - 26) / 2 : (w - 30) / 3;
         boolean dressing = flow.view == View.APPEARANCE;
-        tab(left, half, tr("title"), true, dressing, () -> open(View.APPEARANCE));
-        tab(left + half + 4, half, tr("settings"), false, !dressing, () -> open(flow.settings()));
+        tab(left, half, tr("title"), 0, !showingPage && dressing, () -> open(View.APPEARANCE));
+        tab(left + half + 4, half, tr("settings"), 1, !showingPage && !dressing, () -> open(flow.settings()));
+        if (page != null) {
+            tab(left + 2 * (half + 4), w - 30 - 2 * half, page.title(), 2, showingPage, () -> {
+                if (!showingPage) {
+                    showingPage = true;
+                    error = null;
+                    page.enter();
+                    ui.rebuildPanel();
+                }
+            });
+        }
+        if (showingPage) {
+            page.init(this);
+            return;
+        }
         if (dressing) appearance();
         else {
             int stride = (body + 3) / PAGES.length;
@@ -84,7 +112,6 @@ final class SettingsPanel {
                 default: break;
             }
         }
-        int third = (w - 34) / 3;
         int footer = y + h - 29;
         if (dressing) button(left, footer, third, 20, tr("reset"), false, () -> {
             flow.reset();
@@ -97,15 +124,52 @@ final class SettingsPanel {
     }
 
     private void open(View page) {
+        leavePage();
         error = null;
         flow.open(page);
         ui.rebuildPanel();
     }
 
+    void leavePage() {
+        if (showingPage) page.leave();
+        showingPage = false;
+    }
+
+    public void refresh() { ui.rebuildPanel(); }
+    public int width() { return pane; }
+    public int height() { return body; }
+    public void line(int row, String text, int color) { art.center(text, right, top + row, pane, color); }
+    public void wrap(int row, int lines, String text, int color) {
+        ui.wrap(text, right, top + row, pane, lines, color);
+    }
+    public void portrait(String label, int skin, int scarf, int ears) {
+        ui.preview(left, top, split - left, body, skin, scarf, rotation, ears, EarStyle.IDLE, false);
+        art.tag(label, left, top + 5, split - left);
+    }
+    public void draft() { portrait(name(), flow.skin, flow.scarf, flow.ears); }
+
+    public void action(int dx, int dy, int width, int height, String label, boolean enabled, boolean primary, Runnable press) {
+        if (enabled) {
+            control(right + dx, top + dy, width, height, () -> label, () -> false, primary, null, press);
+        } else {
+            paint.add(() -> {
+                art.button(right + dx, top + dy, width, height, label, false, false, false);
+                ui.rect(right + dx, top + dy, width, height, 0x88000000);
+            });
+        }
+    }
+
+    public void footer(int index, String label, boolean selected, Runnable press) {
+        int third = (w - 34) / 3;
+        button(left + index * (third + 6), bottom + 11, third, 20, label, selected, press);
+    }
+    public void closeButton() { footer(2, ui.tr("gui.back"), false, ui::onClose); }
+
     void background() { art.frame(x, y, w, h); }
 
     void draw(int mouseX, int mouseY) {
         hint = null;
+        if (showingPage) page.draw(this);
         for (Runnable layer : paint) layer.run();
         if (error != null) art.tag(ui.tr(error), x + 6, bottom - 10, w - 12);
         if (hint != null) ui.hint(hint, mouseX, mouseY);
@@ -113,7 +177,7 @@ final class SettingsPanel {
 
     private String tr(String key) { return ui.tr("mcfriend.menu." + key); }
 
-    private void tab(int at, int width, String label, boolean profile, boolean active, Runnable select) {
+    private void tab(int at, int width, String label, int profile, boolean active, Runnable select) {
         BooleanSupplier hover = ui.button(at, y + 9, width, 22, label, select);
         paint.add(() -> art.tab(at, y + 9, width, label, profile, active, hover.getAsBoolean()));
     }
@@ -219,7 +283,7 @@ final class SettingsPanel {
     }
 
     boolean startDrag(double mx, double my) {
-        dragging = flow.view == View.APPEARANCE && mx >= left && mx < split && my >= top && my < bottom - 22;
+        dragging = (showingPage || flow.view == View.APPEARANCE) && mx >= left && mx < split && my >= top && my < bottom - 22;
         return dragging;
     }
 

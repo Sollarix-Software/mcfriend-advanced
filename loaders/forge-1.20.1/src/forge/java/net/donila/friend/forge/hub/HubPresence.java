@@ -12,7 +12,6 @@ import java.util.function.Function;
 import net.donila.friend.entity.BoryaEntity;
 import net.donila.friend.entity.WorldLoaded;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
@@ -47,10 +46,6 @@ public final class HubPresence {
 
     public static boolean enabled() { return HubBinding.ENABLED; }
 
-    public static void gameSettings(Screen parent) {
-        if (HubBinding.ENABLED) Minecraft.getInstance().setScreen(new HubGameScreen(parent));
-    }
-
     public static PresenceClient.Status status() {
         return client == null ? PresenceClient.Status.OFF : client.status();
     }
@@ -82,7 +77,7 @@ public final class HubPresence {
             if (world != null) disconnect();
             return;
         }
-        HubSession session = HubLinkScreen.session();
+        HubSession session = HubPanel.session();
         var access = session.access();
         if (renderingAccess != null && renderingAccess != access) disconnect();
         renderingAccess = access;

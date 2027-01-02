@@ -1,16 +1,39 @@
 """Offline checks for source roots, build routing and release coverage."""
+from io import BytesIO
 from pathlib import Path
 import re
 import unittest
+from zipfile import ZipFile
 
 from changes import ALL, BACKPORT, CURRENT, TARGETS, affected, experimental_targets
 from release_assets import TARGETS as RELEASE
-from shared_classes import verify_classes
+from shared_classes import verify_classes, verify_story_boundary
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 class TargetTests(unittest.TestCase):
+    def test_story_delivery_stays_out_of_base_mod(self):
+        host = "net/donila/friend/story/StoryHost.class"
+        def verify(path, content):
+            with ZipFile(BytesIO(), "w") as jar:
+                jar.writestr(path, content)
+                verify_story_boundary(jar)
+
+        verify(host, b"stories.menu")
+        verify("HubClient.class", b"java/net/HttpURLConnection /device-links")
+        verify("Voice.class", b"()Lsu/plo/voice/api/addon/AddonsLoader;")
+        for path, content in (
+                (host, b"java/net/URL"), (host, b"java/nio/file/Files"),
+                ("assets/mcfriend/lang/en_us.json", b"https://example.test/addons"),
+                ("Catalog.class", b"/addons?target=forge"),
+                ("other.class", b"/v1/stories/test/versions/1/download"),
+                ("other.class", b"https://example.test/task.lua"),
+                ("other.class", b"org/luaj/vm2/Globals"), ("data/story.lua", b""),
+                ("mods/mcfriend-devkit-0.1.0.jar", b""), ("org/luaj/vm2/Globals.class", b"")):
+            with self.subTest(path=path, content=content), self.assertRaises(ValueError):
+                verify(path, content)
+
     def test_release(self):
         stable = {loader + "-" + mc: bytecode - 44 for mc, loaders in RELEASE.items()
                   for loader, bytecode in loaders.items()}
