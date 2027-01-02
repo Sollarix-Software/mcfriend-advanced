@@ -48,6 +48,8 @@ def packages():
                 names = jar.namelist()
                 if len(names) != len(set(names)) or any(n.endswith(".jar") for n in names):
                     raise ValueError(f"{path}: duplicate entries or embedded JAR")
+                if any("lua-ci-worker" in n.lower() or "lua-probe/" in n.lower() for n in names):
+                    raise ValueError(f"{path}: CI interpreter in a packaged JAR")
                 meta = tomllib.loads(jar.read(METADATA).decode("utf-8"))
                 if folder == "libs":
                     verify_story_boundary(jar)
