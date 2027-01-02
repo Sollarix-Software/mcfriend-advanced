@@ -167,6 +167,7 @@ jobs:
               grep -F "CI_LUA_MENU_OK $variant" "story-$variant.log"
               grep -F "CI_LUA_WATCHDOG_OK" "story-$variant.log"
               grep -F "CI_LUA_DISCARD_OK $variant" "story-$variant.log"
+              grep -F "CI_LUA_CAMERA_RESTORED $variant" "story-$variant.log"
               grep -F "CI_LUA_CONTROL $variant" "story-$variant.log"
               grep -F "CI_LUA_PLAN $variant lit=true" "story-$variant.log"
               grep -F "CI_LUA_WORLD_OK $variant" "story-$variant.log"

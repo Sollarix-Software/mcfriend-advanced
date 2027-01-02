@@ -6,9 +6,12 @@ import net.donila.friend.entity.CompanionMode;
 import net.donila.friend.settings.Onboarding;
 import net.minecraft.client.CameraType;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.Input;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
@@ -36,6 +39,11 @@ final class StoryAcceptanceWorld {
     private CompletableFuture<Boolean> success;
     private CompletableFuture<Void> applied;
     private BlockPos fire;
+    private LocalPlayer controlled;
+    private Input savedInput;
+    private final Input blockedInput = new Input();
+    private ArmorStand camera;
+    private boolean cameraRendered;
     private int firstTick;
     private int pendingTicks;
     private int frames;
@@ -56,6 +64,39 @@ final class StoryAcceptanceWorld {
 
     void rendered() {
         if (stage == Stage.FRAME) frames++;
+        if (stage == Stage.FAILURE && controlled != null
+                && Minecraft.getInstance().gameRenderer.getMainCamera().getEntity() == camera) {
+            cameraRendered = true;
+        }
+    }
+
+    private void startCutaway(Minecraft game, LocalPlayer player) {
+        require(game.getCameraEntity() == player && game.options.getCameraType() == CameraType.FIRST_PERSON
+                && !game.options.keyUp.isDown(), "Expected an idle first-person player");
+        // A detached viewpoint never enters the level, the entity list or the server.
+        camera = new ArmorStand(game.level, player.getX() + 2, player.getY() + 1, player.getZ() + 1);
+        camera.moveTo(camera.getX(), camera.getY(), camera.getZ(), 34, 30);
+        controlled = player;
+        savedInput = player.input;
+        player.input = blockedInput;
+        game.setCameraEntity(camera);
+        game.options.keyUp.setDown(true);
+        // Even exceptional completion runs the release on the client thread before join() can succeed or throw.
+        failure = StoryAcceptanceLua.worldFailure(kit, started, observed)
+                .whenCompleteAsync((ignored, error) -> restoreControls(game), game);
+    }
+
+    private void restoreControls(Minecraft game) {
+        game.options.keyUp.setDown(false);
+        if (controlled == null) return;
+        controlled.input = savedInput;
+        if (game.getCameraEntity() == camera) game.setCameraEntity(game.player);
+        controlled = null;
+    }
+
+    void abort(Minecraft game) {
+        restoreControls(game);
+        observed.cancel(false);
     }
 
     private static BlockPos prepare(ServerPlayer player) {
@@ -95,14 +136,16 @@ final class StoryAcceptanceWorld {
             if (game.screen != null || game.getOverlay() != null || !unchanged(game.level)
                     || !player.onGround() || !player.blockPosition().equals(fire.offset(0, 0, -4))
                     || game.gameRenderer.getMainCamera().getEntity() != player) return false;
-            failure = StoryAcceptanceLua.worldFailure(kit, started, observed);
+            startCutaway(game, player);
             stage = Stage.FAILURE;
             return false;
         }
 
         require(game.screen == null && game.getOverlay() == null && !game.isPaused(), "Lost in-game controls");
-        require(game.getCameraEntity() == player && game.gameRenderer.getMainCamera().getEntity() == player
-                && game.options.getCameraType() == CameraType.FIRST_PERSON, "Player camera was replaced");
+        if (stage != Stage.FAILURE) {
+            require(game.getCameraEntity() == player && game.gameRenderer.getMainCamera().getEntity() == player
+                    && game.options.getCameraType() == CameraType.FIRST_PERSON, "Player camera was replaced");
+        }
         if (stage != Stage.APPLY && stage != Stage.FRAME) {
             require(unchanged(game.level), "Partial Lua effect before commit");
         }
@@ -110,7 +153,10 @@ final class StoryAcceptanceWorld {
         switch (stage) {
             case FAILURE -> {
                 if (!failure.isDone()) {
-                    if (started.isDone() && !observed.isDone()) {
+                    require(game.getCameraEntity() == camera && player.input == blockedInput
+                            && game.options.keyUp.isDown() && player.input.forwardImpulse == 0
+                            && Math.abs(advance) < 0.1, "Cutaway failed to retain camera or block movement");
+                    if (cameraRendered && started.isDone() && !observed.isDone()) {
                         started.join();
                         if (++pendingTicks == 1) firstTick = player.tickCount;
                         if (player.tickCount - firstTick >= 3) observed.complete(null);
@@ -119,6 +165,11 @@ final class StoryAcceptanceWorld {
                 }
                 failure.join();
                 require(observed.isDone() && Math.abs(advance) < 0.1, "Missing pending ticks or unexpected movement");
+                require(cameraRendered && game.getCameraEntity() == player && player.input == savedInput
+                        && !game.options.keyUp.isDown(), "Lua completion did not restore camera and input");
+                // Multiple client ticks can run between frames. Wait for the camera used for rendering too.
+                if (game.gameRenderer.getMainCamera().getEntity() != player) return false;
+                System.out.println("CI_LUA_CAMERA_RESTORED " + kit);
                 game.options.keyUp.setDown(true);
                 stage = Stage.MOVE;
             }

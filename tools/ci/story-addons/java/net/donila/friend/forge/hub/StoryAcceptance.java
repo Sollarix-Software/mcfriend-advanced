@@ -96,7 +96,7 @@ public final class StoryAcceptance {
             if (now - visible < (stage == Stage.TITLE ? 2_500_000_000L : 450_000_000L)) return;
             advance(game, game.screen);
         } catch (Exception failure) {
-            if (stage == Stage.LUA_WORLD) game.options.keyUp.setDown(false);
+            if (stage == Stage.LUA_WORLD) world.abort(game);
             System.err.println("CI_STORY_FAILED " + CASE + " " + stage);
             failure.printStackTrace();
             stage = Stage.DONE;

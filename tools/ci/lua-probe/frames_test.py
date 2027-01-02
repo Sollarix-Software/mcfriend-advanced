@@ -85,13 +85,13 @@ def check_reply(request, body):
         assert type(usage[key]) is int and 0 <= usage[key] <= maximum
 
 
-def session(binary, count, invalid=None):
+def session(binary, count, invalid=None, *, source=SOURCE):
     transcript = []
     with subprocess.Popen([binary], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE, bufsize=0) as worker:
         try:
             for index in range(1, count + 1):
-                packet = frame(index)
+                packet = frame(index, body=encode(source) if index == 2 else None)
                 if invalid is None and index == 1:
                     # Split inside the header and again inside the JSON.
                     for part in (packet[:5], packet[5:31]):
@@ -176,6 +176,11 @@ def rejected():
 
 def main(binary):
     frames = session(binary, len(COMMANDS))
+    # Count bytes after JSON decoding, including the two-byte UTF-8 characters in the comment.
+    text = (SOURCE["text"] + "--" + "я" * 10)
+    text += " " * (65536 - len(text.encode("utf-8")))
+    session(binary, len(COMMANDS), source={**SOURCE, "text": text})
+    session(binary, 1, frame(2, body=encode({**SOURCE, "text": text + " "})))
     for name, count, invalid in rejected():
         try:
             session(binary, count, invalid)
