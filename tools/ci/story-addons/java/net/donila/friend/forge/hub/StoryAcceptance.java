@@ -22,13 +22,14 @@ import net.minecraft.nbt.NbtIo;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
 
-/** Included only in the three Forge 1.20.1 story menu acceptance runs. */
+/** Included only in the three Forge 1.20.1 story acceptance runs. */
 @Mod.EventBusSubscriber(modid = "mcfriend", value = Dist.CLIENT)
 public final class StoryAcceptance {
     private enum Stage {
@@ -39,7 +40,7 @@ public final class StoryAcceptance {
         PAIRED_WORLDS, LIBRARY, NEXT_PAGE, PAIRED_DETAIL, DIRECT_PLAY, SELECTED, PAIRED_PLAY, FIND, FOUND, RESET_SEARCH,
         REMOVE_DETAIL, REMOVE, UNAVAILABLE, UNAVAILABLE_DETAIL, REMOVE_UNAVAILABLE, EMPTY,
         REOPEN, REVOKE, DENIED, WORKSHOP_AGAIN, FAILED, NO_RESULTS, REVOKED_WORLDS, SIGNED_OUT,
-        WORLDS_AGAIN, DONE
+        WORLDS_AGAIN, LUA_WORLD, DONE
     }
 
     private static final String CASE = System.getenv("MCFRIEND_STORY_CASE");
@@ -51,6 +52,7 @@ public final class StoryAcceptance {
     private static List<Path> existingProjects;
     private static Screen panel;
     private static java.util.concurrent.CompletableFuture<Void> probe;
+    private static StoryAcceptanceWorld world;
     private static int responsiveTicks;
     private static Stage stage = Stage.TITLE;
     private static long entered = System.nanoTime();
@@ -59,11 +61,25 @@ public final class StoryAcceptance {
     private static long ready;
 
     @SubscribeEvent
+    public static void rendered(RenderGuiEvent.Post event) {
+        if (stage == Stage.LUA_WORLD) world.rendered();
+    }
+
+    @SubscribeEvent
     public static void tick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END || stage == Stage.DONE) return;
         Minecraft game = Minecraft.getInstance();
         try {
             long now = System.nanoTime();
+            if (stage == Stage.LUA_WORLD) {
+                require(now - entered < 210_000_000_000L, "Timed out in " + world.stage() + " at " + game.screen);
+                if (world.tick(game)) {
+                    capture(game, "lua-world");
+                    System.out.println("CI_LUA_WORLD_OK " + CASE);
+                    finish(game);
+                }
+                return;
+            }
             require(now - entered < 60_000_000_000L, "Timed out waiting for " + game.screen);
             if (game.getOverlay() != null || game.screen == null) {
                 visible = 0;
@@ -80,6 +96,7 @@ public final class StoryAcceptance {
             if (now - visible < (stage == Stage.TITLE ? 2_500_000_000L : 450_000_000L)) return;
             advance(game, game.screen);
         } catch (Exception failure) {
+            if (stage == Stage.LUA_WORLD) game.options.keyUp.setDown(false);
             System.err.println("CI_STORY_FAILED " + CASE + " " + stage);
             failure.printStackTrace();
             stage = Stage.DONE;
@@ -156,10 +173,12 @@ public final class StoryAcceptance {
                 checkMode(screen, base ? null : "worlds");
                 checkButton(screen, HELP, base);
                 if (stage == Stage.WORLDS_AGAIN) {
-                    stage = Stage.DONE;
                     System.out.println("CI_STORY_WORLDS_OK " + CASE);
-                    System.out.println("CI_STORY_OK " + CASE);
-                    game.stop();
+                    if (base) finish(game);
+                    else {
+                        world = new StoryAcceptanceWorld(game, CASE);
+                        next(Stage.LUA_WORLD);
+                    }
                     return;
                 }
                 if (stage == Stage.PAIRED_WORLDS || stage == Stage.REVOKED_WORLDS) {
@@ -499,7 +518,7 @@ public final class StoryAcceptance {
     }
 
     // A real Anvil level header keeps the vanilla singleplayer list from redirecting to world creation.
-    // No chunks are needed because the probe only visits the picker and never joins the world.
+    // This menu fixture is never joined. Each add-on creates its own playable Lua test world.
     private static void saveWorld() throws IOException {
         Path directory = Files.createDirectories(Path.of("saves")).resolve("CI-Ordinary-Meadow");
         if (Files.exists(directory)) return;
@@ -679,6 +698,12 @@ public final class StoryAcceptance {
                 require((image.getPixelRGBA(x, y) & 255) >= 150, "Search border obscured by list");
             }
         }
+    }
+
+    private static void finish(Minecraft game) {
+        stage = Stage.DONE;
+        System.out.println("CI_STORY_OK " + CASE);
+        game.stop();
     }
 
     private static void next(Stage target) {
