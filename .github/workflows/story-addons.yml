@@ -171,7 +171,7 @@ jobs:
               grep -F "CI_LUA_CONTROL $variant" "story-$variant.log"
               grep -F "CI_LUA_PLAN $variant lit=true" "story-$variant.log"
               grep -F "CI_LUA_WORLD_OK $variant" "story-$variant.log"
-              require_frames lua-world guest-library workshop workshop-details workshop-gallery guest more search create failed no-results
+              require_frames lua-cutaway lua-restored lua-world guest-library workshop workshop-details workshop-gallery guest more search create failed no-results
               if [[ "$variant" == devkit ]]; then
                 require_frames account hub code linked rights form renewal project selected added library library-page \
                   library-details play library-search remove unavailable unavailable-details remove-unavailable \

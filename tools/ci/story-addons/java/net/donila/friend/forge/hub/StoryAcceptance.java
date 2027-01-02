@@ -684,7 +684,7 @@ public final class StoryAcceptance {
         screen.mouseReleased(x, y, 0);
     }
 
-    private static void capture(Minecraft game, String name) throws IOException {
+    static void capture(Minecraft game, String name) throws IOException {
         Path directory = Files.createDirectories(Path.of("ci-story"));
         try (NativeImage image = Screenshot.takeScreenshot(game.getMainRenderTarget())) {
             require(image.getWidth() >= 1280 && image.getHeight() >= 720, "Expected 1280x720 or larger");

@@ -22,6 +22,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /** CI parent for a single BL v1 play session. No calls from the Minecraft thread. */
@@ -126,6 +127,7 @@ final class StoryAcceptanceLuaProbe implements AutoCloseable {
         long limit = TimeUnit.MILLISECONDS.toNanos(code == 4 ? 250 : 2000);
         // Keep writes and reads under the same deadline. On timeout, close() kills the
         // process before closing its streams to release even a thread blocked in read.
+        var sent = new AtomicBoolean();
         var future = io.submit(() -> {
             commands.writeInt(0x424c0100 | code);
             commands.writeInt(body.length);
@@ -135,11 +137,19 @@ final class StoryAcceptanceLuaProbe implements AutoCloseable {
             commands.writeInt(serial);
             commands.write(body);
             commands.flush();
+            sent.set(true);
             return reply(replies, error == null ? 0x80 | code : 0xff, run, tick, step, serial);
         });
-        JsonObject result = future.get(limit - (System.nanoTime() - start), TimeUnit.NANOSECONDS);
+        JsonObject result;
+        try {
+            result = future.get(limit - (System.nanoTime() - start), TimeUnit.NANOSECONDS);
+        } catch (TimeoutException timeout) {
+            // Queueing or writing too slowly does not demonstrate a blocked worker.
+            check(sent.get() && !future.isDone(), "Timeout outside a pending reply");
+            throw timeout;
+        }
         long elapsed = System.nanoTime() - start;
-        if (elapsed > limit) throw new TimeoutException("Late Lua reply");
+        check(elapsed <= limit, "Late Lua reply");
         if (error != null) {
             check(result.size() == 1 && new JsonPrimitive(error).equals(result.get("reason")), "Expected " + error);
         } else if (code != 3 && code != 4) {

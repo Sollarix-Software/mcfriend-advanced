@@ -1,5 +1,6 @@
 package net.donila.friend.forge.hub;
 
+import java.io.IOException;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import net.donila.friend.entity.CompanionMode;
@@ -116,7 +117,7 @@ final class StoryAcceptanceWorld {
         return level.getBlockState(fire) == UNLIT && level.getBlockState(fire.below()).is(Blocks.GOLD_BLOCK);
     }
 
-    boolean tick(Minecraft game) {
+    boolean tick(Minecraft game) throws IOException {
         var server = game.getSingleplayerServer();
         var player = game.player;
         if (stage == Stage.LOAD) {
@@ -159,7 +160,10 @@ final class StoryAcceptanceWorld {
                     if (cameraRendered && started.isDone() && !observed.isDone()) {
                         started.join();
                         if (++pendingTicks == 1) firstTick = player.tickCount;
-                        if (player.tickCount - firstTick >= 3) observed.complete(null);
+                        if (player.tickCount - firstTick >= 3) {
+                            StoryAcceptance.capture(game, "lua-cutaway");
+                            observed.complete(null);
+                        }
                     }
                     return false;
                 }
@@ -169,6 +173,7 @@ final class StoryAcceptanceWorld {
                         && !game.options.keyUp.isDown(), "Lua completion did not restore camera and input");
                 // Multiple client ticks can run between frames. Wait for the camera used for rendering too.
                 if (game.gameRenderer.getMainCamera().getEntity() != player) return false;
+                StoryAcceptance.capture(game, "lua-restored");
                 System.out.println("CI_LUA_CAMERA_RESTORED " + kit);
                 game.options.keyUp.setDown(true);
                 stage = Stage.MOVE;
